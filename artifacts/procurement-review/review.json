@@ -1,0 +1,37 @@
+{
+  "feature": "Center-wise procurement requests, approval and processing",
+  "routes": [
+    "/center-incharge/procurement",
+    "/project-head/procurement",
+    "/admin/procurement",
+    "/admin/financial-management/procurement",
+    "/super-admin/procurement"
+  ],
+  "workflow": [
+    "SUBMITTED",
+    "APPROVED or REJECTED",
+    "PROCESSING",
+    "ORDERED",
+    "RECEIVED"
+  ],
+  "verification": [
+    "33 tests pass",
+    "Store permissions prevent Center Incharge/Admin approval and cross-center requests",
+    "Vertical scope excludes other vertical procurement",
+    "No skipped or duplicate stages; rejection reason and order details validated",
+    "Persistence checked before publishing changes",
+    "Rendered requester form and Super Admin detail/rejection controls",
+    "Center filter reduces Super Admin list from two requests to one matching center",
+    "Admin route renders request-only controls",
+    "1440x900 desktop and 390x844 mobile reviewed; mobile page width equals viewport"
+  ],
+  "limits": [
+    "Data is browser-local; no backend or external purchasing/payment integration",
+    "Browser end-to-end submission was not completed because native date input automation left an incomplete date; full lifecycle verified using isolated store tests",
+    "No browser demo request was saved; original procurement records remain unchanged"
+  ],
+  "artifacts": [
+    "super-admin.jpg",
+    "mobile.jpg"
+  ]
+}

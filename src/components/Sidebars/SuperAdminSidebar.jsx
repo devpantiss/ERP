@@ -2,6 +2,7 @@ import { useState, memo } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
   ShieldAlert,
+  ShoppingCart,
   Bell,
   UserPlus,
   FolderKanban,
@@ -29,6 +30,7 @@ import {
 /* ================= MENU CONFIG ================= */
 
 const SECTIONS = [
+  { key: "procurement", title: "Procurement", icon: ShoppingCart, items: [{ label: "Approvals & Processing", path: "/super-admin/procurement", icon: ShoppingCart }] },
   { key: "project-lead-monitoring", title: "Project Lead Monitoring", icon: FileCheck, items: [{ label: "Project Lead Work", path: "/super-admin/project-lead-monitoring", icon: FileCheck }] },
   { key: "alerts", title: "Alerts", icon: Bell, items: [{ label: "Alerts", path: "/super-admin/alerts", icon: Bell }] },
   {

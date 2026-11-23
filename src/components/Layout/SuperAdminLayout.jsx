@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import SuperAdminSidebar from "../Sidebars/SuperAdminSidebar";
 import MobileBottomDock from "../common/MobileBottomDock";
 import {
+  ShoppingCart,
   LayoutDashboard,
   Bell,
   FolderKanban,
@@ -30,6 +31,7 @@ const DOCK_ITEMS = [
 ];
 
 const DRAWER_ITEMS = [
+  { label: "Procurement Approvals", path: "/super-admin/procurement", icon: ShoppingCart },
   { label: "Project Lead Monitoring", path: "/super-admin/project-lead-monitoring", icon: FileCheck },
   { label: "Alerts", path: "/super-admin/alerts", icon: Bell },
   {

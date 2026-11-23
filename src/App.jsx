@@ -263,6 +263,7 @@ function App() {
             </Route>
 
             <Route path="/project-head" element={<AdminLayout />}>
+              <Route path="procurement" element={<AdminProcurement />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
               <Route path="alerts" element={<OperationalAlerts level="project" />} />
               <Route path="tranche-invoices" element={<TrancheInvoiceWorkspace />} />
@@ -275,6 +276,7 @@ function App() {
               <Route path="qc-audits" element={<ProjectLeadOperations key="audits" kind="audits" />} />
             </Route>
             <Route path="/center-incharge" element={<AdminLayout role="center" />}>
+              <Route path="procurement" element={<AdminProcurement />} />
               <Route path="alerts" element={<OperationalAlerts level="center" />} />
               <Route index element={<AdminDashboard level="center" />} />
               <Route path="dashboard" element={<AdminDashboard level="center" />} />
@@ -291,6 +293,7 @@ function App() {
             </Route>
             {/* Admin Layout Routes */}
             <Route path="/admin" element={<AdminLayout />}>
+              <Route path="procurement" element={<AdminProcurement />} />
               <Route index element={<AdminDashboard />} />
 
               <Route path="dashboard" element={<AdminDashboard />} />
@@ -352,6 +355,7 @@ function App() {
 
             {/* Super Admin Layout Routes */}
             <Route path="/super-admin" element={<SuperAdminLayout />}>
+              <Route path="procurement" element={<AdminProcurement />} />
               <Route path="project-lead-monitoring" element={<ProjectLeadMonitoring />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
               <Route path="tranche-invoices" element={<TrancheInvoiceWorkspace />} />

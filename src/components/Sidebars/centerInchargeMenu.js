@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Briefcase, ShieldCheck, ReceiptText, Quote, CalendarCheck, CalendarDays, Wallet, HandCoins, UserRoundPen, Bell } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, ShieldCheck, ReceiptText, Quote, CalendarCheck, CalendarDays, Wallet, HandCoins, UserRoundPen, Bell, ShoppingCart } from "lucide-react";
 
 export const CENTER_MENU_ITEMS = [
   { label: "Dashboard", shortLabel: "Home", path: "/center-incharge/dashboard", icon: LayoutDashboard },
@@ -6,6 +6,7 @@ export const CENTER_MENU_ITEMS = [
   { label: "Center Team", shortLabel: "Team", path: "/center-incharge/team", icon: Users },
   { label: "Project Details", path: "/center-incharge/project-details", icon: Briefcase },
   { label: "PPE Upload", path: "/center-incharge/ppe-upload", icon: ShieldCheck },
+  { label: "Procurement Requests", path: "/center-incharge/procurement", icon: ShoppingCart },
   { label: "Raise Invoices", path: "/center-incharge/invoices", icon: ReceiptText },
   { label: "HR Entitlement", key: "hr-entitlement", icon: CalendarCheck, children: [
     { label: "Attendance", path: "/center-incharge/hr/attendance", icon: CalendarCheck },
