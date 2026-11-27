@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -162,14 +163,10 @@ export default function CompanyDatabase() {
 
   return (
     <>
-    <section className={`mt-8 rounded-2xl p-8 bg-[#111827] border ${theme.border}`}>
+    <section className={`inner-directory-page mt-8 rounded-2xl p-8 bg-[#111827] border ${theme.border}`}>
 
       {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-slate-100">
-          {theme.title}
-        </h2>
-
+      <PageHeading title={theme.title} eyebrow="Employer network">
         {!isTrackingMode && (
           <button
             onClick={() => setShowForm(true)}
@@ -178,10 +175,10 @@ export default function CompanyDatabase() {
             + Enter Company Details
           </button>
         )}
-      </div>
+      </PageHeading>
 
       {/* SUMMARY */}
-      <div className="grid grid-cols-4 gap-6 mb-6">
+      <div className="inner-summary-grid grid grid-cols-4 gap-6 mb-6">
         <SummaryCard label="Total Companies" value={summary.total} />
         <SummaryCard label="Odisha" value={summary.odisha} />
         <SummaryCard label="India" value={summary.india} />
@@ -189,7 +186,7 @@ export default function CompanyDatabase() {
       </div>
 
       {/* FILTERS */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="inner-toolbar inner-toolbar-grid grid grid-cols-3 gap-4 mb-6">
 
         <select
           value={filters.segment}

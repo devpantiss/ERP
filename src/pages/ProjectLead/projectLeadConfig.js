@@ -1,6 +1,7 @@
 import { CalendarCheck, FileUp, ShieldCheck, Users, Bell, ReceiptText, ShoppingCart } from "lucide-react";
 
 export const PROJECT_LEAD_MENU = [
+  { label: "Central Openings", path: "/project-head/central-openings", icon: Users },
   { label: "Procurement Requests", path: "/project-head/procurement", icon: ShoppingCart },
   { label: "Alerts", path: "/project-head/alerts", icon: Bell },
   { label: "Tranche Invoices", path: "/project-head/tranche-invoices", icon: ReceiptText },

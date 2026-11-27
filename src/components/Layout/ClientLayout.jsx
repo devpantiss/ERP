@@ -1,17 +1,14 @@
-import { useMemo, useState } from "react";
+import BrandMark from "../common/BrandMark";
+import useSidebarExpansion from "../Sidebars/useSidebarExpansion";
+import GroupedNavigation from "../Sidebars/GroupedNavigation";
+import { ROLE_NAVIGATION, getMobileNavigation } from "../Sidebars/roleNavigation";
+import "../Sidebars/groupedNavigation.css";
+import WorkspacePage from "../common/WorkspacePage";
+import WorkspaceHeader from "../common/WorkspaceHeader";
+import useRoleTheme from "../../theme/useRoleTheme";
+import { useMemo } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import {
-  Building2,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  FolderKanban,
-  LayoutDashboard,
-  LogOut,
-  PlayCircle,
-  Radio,
-  UserRound,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, FolderKanban, LayoutDashboard, LogOut, PlayCircle, Radio, UserRound } from "lucide-react";
 import MobileBottomDock from "../common/MobileBottomDock";
 import { getStoredClient } from "../../pages/Client/clientPortalData";
 
@@ -31,9 +28,10 @@ const ACCENT = {
 };
 
 export default function ClientLayout() {
+  useRoleTheme("client");
   const navigate = useNavigate();
   const client = useMemo(() => getStoredClient(), []);
-  const [collapsed, setCollapsed] = useState(true);
+  const { collapsed, setCollapsed, onPointerEnter, onPointerLeave } = useSidebarExpansion();
 
   const logout = () => {
     localStorage.removeItem("clientSession");
@@ -41,14 +39,16 @@ export default function ClientLayout() {
   };
 
   return (
-    <div className="client-portal flex min-h-screen bg-[#06090d] text-white">
+    <div className="role-shell client-portal flex min-h-screen bg-[#06090d] text-white">
       <aside
         data-collapsed={collapsed}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="perf-sidebar sticky top-0 hidden h-screen flex-col border-r border-slate-700/60 bg-[#0b1118]/95 md:flex [--sidebar-expanded-width:18rem]"
       >
-        <div className="flex h-16 items-center justify-between gap-3 border-b border-slate-700/60 px-4">
+        <div className="client-sidebar-header flex h-16 items-center justify-between gap-3 border-b border-slate-700/60 px-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-teal-300/20 bg-teal-500/10">
-            <Building2 size={20} className="shrink-0 text-teal-100" />
+            <BrandMark />
           </div>
             <div className="perf-sidebar-label min-w-0 flex-1">
               <p className="text-sm font-semibold text-white">Client Portal</p>
@@ -59,35 +59,16 @@ export default function ClientLayout() {
             onClick={() => setCollapsed((current) => !current)}
             className="rounded-xl p-2 text-white/55 transition hover:bg-white/[0.06] hover:text-white"
             aria-label={collapsed ? "Expand client sidebar" : "Collapse client sidebar"}
+            aria-expanded={!collapsed}
           >
             {collapsed ? <ChevronRight size={17} className="shrink-0" /> : <ChevronLeft size={17} className="shrink-0" />}
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-teal-500/10 text-teal-100"
-                      : "text-white/60 hover:bg-white/[0.04] hover:text-white"
-                  }`
-                }
-              >
-                <Icon size={18} className="h-[18px] w-[18px] shrink-0" />
-                <span className="perf-sidebar-label">{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
+        <GroupedNavigation groups={ROLE_NAVIGATION.client} label="Client navigation" collapsed={collapsed} onExpand={() => setCollapsed(false)} />
 
         <div className="border-t border-slate-700/60 p-4">
-            <div className="perf-sidebar-label mb-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+            <div className="client-sidebar-account perf-sidebar-label mb-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
             <UserRound size={18} className="mb-2 text-teal-200" />
             <p className="text-sm font-semibold text-white">{client.contact}</p>
             <p className="text-xs text-white/40">{client.designation}</p>
@@ -112,21 +93,16 @@ export default function ClientLayout() {
         </div>
 
         <main className="relative z-10 pb-24 md:pb-0">
+          <WorkspaceHeader role="Client" basePath="/client" />
           <div className="mx-auto w-full max-w-[1500px] px-4 py-6 md:px-8 md:py-8">
-            <Outlet />
+            <WorkspacePage><Outlet /></WorkspacePage>
           </div>
         </main>
       </div>
 
       <MobileBottomDock
-        dockItems={NAV_ITEMS}
-        drawerItems={[
-          {
-            label: "Account",
-            icon: UserRound,
-            children: [{ label: "Client Login", path: "/client-login", icon: LogOut }],
-          },
-        ]}
+        dockItems={NAV_ITEMS.slice(0, 3)}
+        drawerItems={[...getMobileNavigation("client", NAV_ITEMS.slice(0, 3)), { heading: "Account" }, { label: "Client Login", path: "/client-login", icon: LogOut }]}
         accentClass={ACCENT}
         roleLabel={`${client.name} Portal`}
       />

@@ -16,7 +16,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Sidebar hover expansion is CSS-only so pointer movement does not re-render pages. */
+/* Sidebar width and labels follow the explicit toggle state. */
 .perf-sidebar {
   width: 5rem;
   contain: layout paint;
@@ -24,8 +24,7 @@ body {
   transition: width 180ms ease;
 }
 
-.perf-sidebar[data-collapsed="false"],
-.perf-sidebar[data-collapsed="true"]:hover {
+.perf-sidebar[data-collapsed="false"] {
   width: var(--sidebar-expanded-width, 16rem);
 }
 
@@ -37,8 +36,7 @@ body {
   transition: max-width 180ms ease, opacity 140ms ease;
 }
 
-.perf-sidebar[data-collapsed="false"] .perf-sidebar-label,
-.perf-sidebar[data-collapsed="true"]:hover .perf-sidebar-label {
+.perf-sidebar[data-collapsed="false"] .perf-sidebar-label {
   max-width: 14rem;
   opacity: 1;
 }
@@ -54,7 +52,7 @@ body {
   margin-top: 0;
 }
 
-.perf-sidebar[data-collapsed="true"]:hover .perf-sidebar-panel {
+.perf-sidebar[data-collapsed="false"] .perf-sidebar-panel {
   max-height: 32rem;
   opacity: 1;
   pointer-events: auto;

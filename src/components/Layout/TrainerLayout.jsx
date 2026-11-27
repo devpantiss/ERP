@@ -1,18 +1,11 @@
+import { getMobileNavigation } from "../Sidebars/roleNavigation";
+import WorkspacePage from "../common/WorkspacePage";
+import WorkspaceHeader from "../common/WorkspaceHeader";
+import useRoleTheme from "../../theme/useRoleTheme";
 import { Outlet } from "react-router-dom";
 import TrainerSidebar from "../Sidebars/TrainerSidebar";
 import MobileBottomDock from "../common/MobileBottomDock";
-import {
-  LayoutDashboard,
-  GraduationCap,
-  MapPin,
-  CalendarDays,
-  Briefcase,
-  IndianRupee,
-  Receipt,
-  MessageSquareWarning,
-  UserRoundPen,
-  Quote,
-} from "lucide-react";
+import { LayoutDashboard, GraduationCap, MapPin } from "lucide-react";
 
 /* ─── Dock config ─── */
 const DOCK_ITEMS = [
@@ -21,20 +14,6 @@ const DOCK_ITEMS = [
   { label: "Visits", path: "/trainer/exposure-visits", icon: MapPin },
 ];
 
-const DRAWER_ITEMS = [
-  { label: "Testimonials", path: "/trainer/testimonials", icon: Quote },
-  {
-    label: "HR Entitlement",
-    icon: Briefcase,
-    children: [
-      { label: "Leave Management", path: "/trainer/hr/leave", icon: CalendarDays },
-      { label: "Salary", path: "/trainer/hr/salary", icon: IndianRupee },
-      { label: "Reimbursement", path: "/trainer/hr/reimbursement", icon: Receipt },
-    ],
-  },
-  { label: "Grievance Portal", path: "/trainer/grievance", icon: MessageSquareWarning },
-  { label: "Profile", path: "/trainer/profile", icon: UserRoundPen },
-];
 
 const ACCENT = {
   activeBg: "bg-emerald-500/10",
@@ -44,8 +23,9 @@ const ACCENT = {
 };
 
 const TrainerLayout = () => {
+  useRoleTheme("trainer");
   return (
-    <div className="flex min-h-screen bg-[#030712] text-white relative">
+    <div className="role-shell flex min-h-screen bg-[#030712] text-white relative">
 
       {/* ================= SIDEBAR ================= */}
       <TrainerSidebar />
@@ -77,8 +57,9 @@ const TrainerLayout = () => {
 
         {/* ================= CONTENT AREA ================= */}
         <main className="relative z-10 flex-1 min-w-0 pb-20 md:pb-0">
+          <WorkspaceHeader role="Trainer" basePath="/trainer" />
           <div className="mx-auto w-full max-w-[1600px] min-w-0 px-4 md:px-6 py-6">
-            <Outlet />
+            <WorkspacePage><Outlet /></WorkspacePage>
           </div>
         </main>
 
@@ -87,7 +68,7 @@ const TrainerLayout = () => {
       {/* ================= MOBILE DOCK ================= */}
       <MobileBottomDock
         dockItems={DOCK_ITEMS}
-        drawerItems={DRAWER_ITEMS}
+        drawerItems={getMobileNavigation("trainer", DOCK_ITEMS)}
         accentClass={ACCENT}
         roleLabel="Teach Hub"
       />

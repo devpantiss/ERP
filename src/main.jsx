@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './theme/roleThemes.css'
+import './theme/workspace.css'
+import './theme/workspaceLayout.css'
+import './theme/innerPages.css'
+import './theme/workspaceRevamp.css'
 import App from './App.jsx'
 import "leaflet/dist/leaflet.css";
 

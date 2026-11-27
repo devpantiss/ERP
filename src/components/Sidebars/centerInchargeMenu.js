@@ -1,6 +1,7 @@
 import { LayoutDashboard, Users, Briefcase, ShieldCheck, ReceiptText, Quote, CalendarCheck, CalendarDays, Wallet, HandCoins, UserRoundPen, Bell, ShoppingCart } from "lucide-react";
 
 export const CENTER_MENU_ITEMS = [
+  { label: "Central Openings", path: "/center-incharge/central-openings", icon: Briefcase },
   { label: "Dashboard", shortLabel: "Home", path: "/center-incharge/dashboard", icon: LayoutDashboard },
   { label: "Alerts", path: "/center-incharge/alerts", icon: Bell },
   { label: "Center Team", shortLabel: "Team", path: "/center-incharge/team", icon: Users },

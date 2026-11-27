@@ -305,13 +305,13 @@ export default function SuperAdminCreateProjects() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="project-register-page space-y-6">
+      <div className="inner-heading-row flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <PageHeader
             icon={FolderKanban}
             title="Create Projects"
-            subtitle="Access Control -> Project table -> Project form -> Batch setup"
+            subtitle="Create projects, assign Project Heads and organize center batches."
           />
           <Breadcrumb items={["Super Admin", "Access Control", "Create Projects"]} />
         </div>
@@ -325,8 +325,14 @@ export default function SuperAdminCreateProjects() {
         </button>
       </div>
 
-      <section className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5">
-        <div className="grid gap-3 lg:grid-cols-[minmax(280px,1fr)_180px_220px_auto] lg:items-end">
+      <div className="project-register-metrics" aria-label="Project portfolio summary">
+        <div><span>Portfolio</span><strong>{projects.length}<small>projects</small></strong></div>
+        <div><span>Active projects</span><strong>{projects.filter((project) => project.status === "Active").length}</strong></div>
+        <div><span>Training batches</span><strong>{projects.reduce((total, project) => total + project.batches.length, 0)}</strong></div>
+        <div><span>Enrolled learners</span><strong>{projects.reduce((total, project) => total + project.batches.reduce((sum, batch) => sum + Number(batch.learners || 0), 0), 0).toLocaleString("en-IN")}</strong></div>
+      </div>
+      <section className="project-register-filters rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5">
+        <div className="inner-toolbar-grid grid gap-3 lg:grid-cols-[minmax(280px,1fr)_180px_220px_auto] lg:items-end">
           <label className="block">
             <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
               Search Projects
@@ -367,77 +373,61 @@ export default function SuperAdminCreateProjects() {
         </div>
       </section>
 
-      <section className="overflow-visible rounded-2xl border border-slate-700/50 bg-[#111827]/80">
-        <div className="flex flex-col gap-2 border-b border-slate-700/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="inner-panel overflow-visible rounded-2xl border border-slate-700/50 bg-[#111827]/80">
+        <div className="inner-panel-heading flex flex-col gap-2 border-b border-slate-700/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.18em] text-white/85">Projects</h2>
             <p className="mt-1 text-xs text-slate-500">{filteredProjects.length} project records in current view.</p>
           </div>
           <span className="rounded-full border border-slate-700 bg-[#0b1220] px-3 py-1.5 text-xs font-black text-slate-400">
-            Batch setup is available from each row
+            Project directory
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1560px] text-left text-sm">
-            <thead className="bg-[#0b1220] text-xs font-black uppercase tracking-[0.14em] text-slate-500">
-              <tr>
-                <th className="px-5 py-4">Project</th>
-                <th className="px-5 py-4">Funding Agency</th>
-                <th className="px-5 py-4">Center</th>
-                <th className="px-5 py-4">Training Plan</th>
-                <th className="px-5 py-4">Project Head</th>
-                <th className="px-5 py-4">Client Portal</th>
-                <th className="px-5 py-4">Timeline</th>
-                <th className="px-5 py-4">Batches</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-700/50">
+        <div className="project-dossier-grid" role="region" aria-label="Project register">
               {filteredProjects.map((project) => {
                 const learners = project.batches.reduce((sum, batch) => sum + Number(batch.learners || 0), 0);
                 const targetMentioned = Number(project.totalBatchTarget || 0);
                 return (
-                  <tr key={project.id} className="text-slate-300 transition hover:bg-white/[0.025]">
-                    <td className="px-5 py-4">
+                  <article key={project.id} className="project-dossier">
+                    <div className="project-dossier-field project-dossier-field--0"><span className="project-dossier-label">Project</span>
                       <p className="font-black text-white">{project.name}</p>
                       <p className="mt-1 text-xs text-slate-500">{project.id}</p>
-                    </td>
-                    <td className="px-5 py-4">{project.fundingAgency}</td>
-                    <td className="px-5 py-4">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--1"><span className="project-dossier-label">Funding agency</span>{project.fundingAgency}</div>
+                    <div className="project-dossier-field project-dossier-field--2"><span className="project-dossier-label">Center</span>
                       {project.centerName}
-                    </td>
-                    <td className="px-5 py-4">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--3"><span className="project-dossier-label">Training plan</span>
                       <p className="max-w-[240px] truncate font-bold text-white">{project.jobRoles || "Not set"}</p>
                       <p className="mt-1 text-xs text-slate-500">
                         Mentioned target {targetMentioned ? targetMentioned.toLocaleString("en-IN") : "Not mentioned"}
                         {project.plannedBatches ? ` · ${project.plannedBatches} planned batch(es)` : ""}
                       </p>
-                    </td>
-                    <td className="min-w-72 px-5 py-4 align-top">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--4"><span className="project-dossier-label">Project Head</span>
                       <InlineAdminAssign
                         values={project.lead}
                         people={adminUsers}
                         onChange={(people) => updateProjectLead(project.id, people.slice(-1))}
                       />
-                    </td>
-                    <td className="min-w-72 px-5 py-4 align-top">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--5"><span className="project-dossier-label">Client portal</span>
                       <ClientCredentialsCell credentials={project.clientCredentials || buildClientCredentials(project)} />
-                    </td>
-                    <td className="px-5 py-4">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--6"><span className="project-dossier-label">Timeline</span>
                       {formatDate(project.startDate)} - {formatDate(project.endDate)}
-                    </td>
-                    <td className="px-5 py-4">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--7"><span className="project-dossier-label">Batches</span>
                       <p className="font-black text-white">{project.batches.length} batch(es)</p>
                       <p className="mt-1 text-xs text-slate-500">{learners.toLocaleString("en-IN")} learners</p>
-                    </td>
-                    <td className="px-5 py-4">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--8"><span className="project-dossier-label">Status</span>
                       <span className="rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-black text-emerald-300">
                         {project.status}
                       </span>
-                    </td>
-                    <td className="w-44 px-5 py-4 text-right align-top">
+                    </div>
+                    <div className="project-dossier-field project-dossier-field--9"><span className="project-dossier-label">Actions</span>
                       <div className="flex flex-col items-end gap-2">
                         <button
                           type="button"
@@ -456,19 +446,13 @@ export default function SuperAdminCreateProjects() {
                           Add Batch
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                  </article>
                 );
               })}
               {!filteredProjects.length && (
-                <tr>
-                  <td colSpan={10} className="px-5 py-10 text-center text-sm font-bold text-slate-500">
-                    No projects match the selected filters.
-                  </td>
-                </tr>
+                <p className="project-register-empty">No projects match the selected filters.</p>
               )}
-            </tbody>
-          </table>
         </div>
       </section>
 
@@ -629,7 +613,7 @@ function ClientCredentialsCell({ credentials }) {
 
 function ProjectModal({ adminUsers, project, canSave, onClose, onSave, onUpdate, saveError }) {
   return (
-    <SlideOver title="New Project" subtitle="Create a project shell and assign an Project Head." onClose={onClose}>
+    <SlideOver title="New Project" subtitle="Set up the project and assign a Project Head." onClose={onClose}>
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Project Name" value={project.name} onChange={(value) => onUpdate("name", value)} placeholder="PMKVY 5.0" />
@@ -786,12 +770,12 @@ function SlideOver({ title, subtitle, children, onClose }) {
   return (
     <div className="fixed inset-0 z-[9999] flex justify-end bg-black/55" onMouseDown={onClose}>
       <aside
-        className="h-full w-full max-w-2xl overflow-y-auto border-l border-slate-700 bg-[#111827] p-6 shadow-2xl shadow-black/60"
+        className="inner-project-drawer h-full w-full max-w-2xl overflow-y-auto border-l border-slate-700 bg-[#111827] p-6 shadow-2xl shadow-black/60"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="mb-6 flex items-start justify-between gap-4 border-b border-slate-700/50 pb-5">
+        <div className="inner-drawer-heading mb-6 flex items-start justify-between gap-4 border-b border-slate-700/50 pb-5">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-red-300">Zoho Projects Style</p>
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-red-300">Project setup</p>
             <h2 className="mt-1 text-2xl font-black text-white">{title}</h2>
             {subtitle && <p className="mt-1 text-sm font-bold text-slate-500">{subtitle}</p>}
           </div>

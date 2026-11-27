@@ -61,7 +61,7 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
       <div
         ref={panelRef}
         className={`
-          relative w-full ${WIDTH_MAP[width] || WIDTH_MAP.md}
+          workspace-slide-panel relative w-full ${WIDTH_MAP[width] || WIDTH_MAP.md}
           h-full bg-[#0b1220] border-l border-white/10
           shadow-[-8px_0_32px_rgba(0,0,0,0.5)]
           flex flex-col
@@ -71,9 +71,10 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
       >
         {/* ─── Header ───────────────────────────── */}
         {title && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] shrink-0">
+          <div className="workspace-slide-panel-heading flex items-center justify-between px-6 py-4 border-b border-white/[0.08] shrink-0">
             <h3 className="text-lg font-semibold text-white truncate pr-4">{title}</h3>
             <button
+              aria-label="Close panel"
               onClick={onClose}
               className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
             >
@@ -85,6 +86,7 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
         {/* Close button when no title */}
         {!title && (
           <button
+            aria-label="Close panel"
             onClick={onClose}
             className="absolute top-4 right-4 z-10 p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
           >
@@ -93,7 +95,7 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
         )}
 
         {/* ─── Body (scrollable) ────────────────── */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-6">
+        <div className="workspace-slide-panel-content flex-1 overflow-y-auto overflow-x-hidden p-6">
           {children}
         </div>
       </div>

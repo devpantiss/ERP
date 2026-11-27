@@ -1,42 +1,11 @@
+import useRoleTheme from "../../theme/useRoleTheme";
+import { getMobileNavigation } from "../Sidebars/roleNavigation";
 import { Outlet } from "react-router-dom";
 import ExecutiveSidebar from "../Sidebars/ExecutiveSidebar";
 import MobileBottomDock from "../common/MobileBottomDock";
-import {
-  LayoutDashboard,
-  Globe,
-  TrendingUp,
-  Gem,
-  Wallet,
-  Boxes,
-  Scale,
-  ShieldAlert,
-  Milestone,
-  FileText,
-  Activity,
-  UserCheck,
-  Settings,
-  UserRoundPen,
-} from "lucide-react";
+import { LayoutDashboard, Globe, TrendingUp } from "lucide-react";
 
 /* ─── Custom icon re-used from sidebar ─── */
-const ClipboardCheck = (props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-    <path d="m9 14 2 2 4-4" />
-  </svg>
-);
 
 /* ─── Dock config ─── */
 const DOCK_ITEMS = [
@@ -45,45 +14,6 @@ const DOCK_ITEMS = [
   { label: "Performance", shortLabel: "ROI", path: "/executive/performance", icon: TrendingUp },
 ];
 
-const DRAWER_ITEMS = [
-  {
-    label: "Grants & Financials",
-    icon: Wallet,
-    children: [
-      { label: "Grant Management", path: "/executive/grants", icon: Gem },
-      { label: "Expenditure Tracking", path: "/executive/expenditure", icon: Wallet },
-      { label: "Funding Pipeline", path: "/executive/funding", icon: Boxes },
-    ],
-  },
-  {
-    label: "Compliance & Audit",
-    icon: Scale,
-    children: [
-      { label: "ISO/NSDC Standards", path: "/executive/compliance", icon: Scale },
-      { label: "Periodic Audits", path: "/executive/audits", icon: ClipboardCheck },
-      { label: "Risk Management", path: "/executive/risk", icon: ShieldAlert },
-    ],
-  },
-  {
-    label: "Strategic Roadmap",
-    icon: Milestone,
-    children: [
-      { label: "Expansion Goals", path: "/executive/roadmap", icon: Milestone },
-      { label: "Strategic Planning", path: "/executive/strategy", icon: FileText },
-      { label: "Forecasting", path: "/executive/forecast", icon: Activity },
-    ],
-  },
-  {
-    label: "Access Control",
-    icon: UserCheck,
-    children: [
-      { label: "Credentials Manager", path: "/executive/credentials", icon: UserCheck },
-      { label: "Role Authority", path: "/executive/roles", icon: ShieldAlert },
-    ],
-  },
-  { label: "Platform Settings", path: "/executive/settings", icon: Settings },
-  { label: "Executive Profile", path: "/executive/profile", icon: UserRoundPen },
-];
 
 const ACCENT = {
   activeBg: "bg-amber-500/10",
@@ -93,6 +23,7 @@ const ACCENT = {
 };
 
 const ExecutiveLayout = () => {
+  useRoleTheme("executive");
   return (
     <div className="flex min-h-screen bg-[#030712] text-white relative">
 
@@ -140,7 +71,7 @@ const ExecutiveLayout = () => {
       {/* ================= MOBILE DOCK ================= */}
       <MobileBottomDock
         dockItems={DOCK_ITEMS}
-        drawerItems={DRAWER_ITEMS}
+        drawerItems={getMobileNavigation("executive", DOCK_ITEMS)}
         accentClass={ACCENT}
         roleLabel="Executive Console"
       />

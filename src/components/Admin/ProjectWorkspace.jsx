@@ -1,3 +1,4 @@
+import PageHeading from "../common/PageHeading";
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, Users } from "lucide-react";
 
 export function ProjectCards({
@@ -60,11 +61,7 @@ export function ProjectCards({
 
 export function WorkspaceHeader({ title, subtitle, selectedProject, onBack }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-white/60">{subtitle}</p>}
-      </div>
+    <PageHeading title={title} description={subtitle} eyebrow="Project workspace">
       {selectedProject && (
         <button
           type="button"
@@ -75,14 +72,14 @@ export function WorkspaceHeader({ title, subtitle, selectedProject, onBack }) {
           Back
         </button>
       )}
-    </div>
+    </PageHeading>
   );
 }
 
 export function DataTable({ columns, rows, minWidth = "900px", emptyMessage = "No records found." }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-700 bg-[#111827]">
-      <div className="overflow-x-auto">
+    <div className="inner-records-panel overflow-hidden rounded-2xl border border-slate-700 bg-[#111827]">
+      <div className="inner-table-scroll overflow-x-auto" role="region" aria-label="Project records" tabIndex={0}>
         <table className="w-full text-sm" style={{ minWidth }}>
           <thead className="bg-[#0b1220] text-white/60">
             <tr>

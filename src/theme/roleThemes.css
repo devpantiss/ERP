@@ -1,22 +1,40 @@
+:root[data-role-theme="executive"] {
+  --role-accent:#e8c58a; --role-primary:#916006; --role-primary-hover:#795005;
+  --role-soft:#91600620; --role-glow:#9160060a;
+}
 /* Brand identity follows the active role, including body-mounted portals.
    Semantic success/warning/error tokens remain independent of role branding. */
 :root[data-role-theme="vertical"] {
-  --role-accent:#fda4af; --role-primary:#be123c; --role-primary-hover:#9f1239;
-  --role-canvas:#0d080d; --role-panel:#19121c; --role-surface:#120d16;
-  --role-line:#49303d; --role-soft:#fb718512; --role-glow:#fb71850c;
+  --role-accent:#f0aaaa; --role-primary:#c73d3d; --role-primary-hover:#ad3030;
+  --role-soft:#c73d3d20; --role-glow:#c73d3d0a;
 }
 :root[data-role-theme="project"] {
-  --role-accent:#c4b5fd; --role-primary:#6d28d9; --role-primary-hover:#5b21b6;
-  --role-canvas:#0c0913; --role-panel:#191323; --role-surface:#120d1c;
-  --role-line:#3f3156; --role-soft:#a78bfa14; --role-glow:#a78bfa0c;
+  --role-accent:#c6acee; --role-primary:#7044ba; --role-primary-hover:#6036a5;
+  --role-soft:#7044ba20; --role-glow:#7044ba0a;
 }
 :root[data-role-theme="center"] {
-  --role-accent:#5eead4; --role-primary:#0f766e; --role-primary-hover:#115e59;
-  --role-canvas:#070f10; --role-panel:#101e20; --role-surface:#0b1618;
-  --role-line:#294849; --role-soft:#2dd4bf12; --role-glow:#2dd4bf0c;
+  --role-accent:#edafd4; --role-primary:#a33578; --role-primary-hover:#8c2966;
+  --role-soft:#a3357820; --role-glow:#a335780a;
+}
+:root[data-role-theme="mobilizer"] {
+  --role-accent:#e8c58a; --role-primary:#916006; --role-primary-hover:#795005;
+  --role-soft:#91600620; --role-glow:#9160060a;
+}
+:root[data-role-theme="trainer"] {
+  --role-accent:#a9cc86; --role-primary:#286343; --role-primary-hover:#1e5035;
+  --role-soft:#28634320; --role-glow:#2863430a;
+}
+:root[data-role-theme="placement"] {
+  --role-accent:#9cd6ed; --role-primary:#08719a; --role-primary-hover:#075d7f;
+  --role-soft:#08719a20; --role-glow:#08719a0a;
+}
+:root[data-role-theme="client"] {
+  --role-accent:#93dfcf; --role-primary:#227d6a; --role-primary-hover:#196353;
+  --role-soft:#227d6a20; --role-glow:#227d6a0a;
 }
 :root[data-role-theme] {
-  --role-text:#f1f5f9; --role-muted:#a3afc1; --role-on-primary:#fff;
+  --role-canvas:#0b0e13; --role-panel:#131820; --role-surface:#0f141b;
+  --role-line:#29313c; --role-text:#edf0f5; --role-muted:#a0aaba; --role-on-primary:#fff;
   --role-shadow:0 12px 36px #00000020;
   --color-violet-200:var(--role-accent); --color-violet-300:var(--role-accent); --color-violet-400:var(--role-accent);
   --color-violet-500:var(--role-primary); --color-violet-600:var(--role-primary); --color-violet-700:var(--role-primary-hover);
@@ -41,7 +59,7 @@
 :root[data-role-theme] .admin-future-sidebar__footer { border-color:var(--role-line); }
 :root[data-role-theme] .admin-future-sidebar__brand span { background:none; color:var(--role-accent); }
 :root[data-role-theme] .admin-future-sidebar nav :is(a,button)::before { background:var(--role-accent); }
-:root[data-role-theme] .perf-sidebar :is(a[aria-current=page], button[class*="bg-violet"], button[class*="bg-red"]) { color:var(--role-accent); background:var(--role-soft); }
+:root[data-role-theme] .perf-sidebar :is(a[aria-current=page], button[class~="bg-violet-500/10"], button[class~="bg-red-500/10"]) { color:var(--role-accent); background:var(--role-soft); }
 :root[data-role-theme] .perf-sidebar :is(.text-red-500, .text-violet-400) { color:var(--role-accent); }
 :root[data-role-theme] .admin-future :is(h1,h2) { color:var(--role-text); background-image:none; -webkit-text-fill-color:currentColor; }
 :root[data-role-theme] .admin-future :is([class*="border-slate-700"], [class*="border-slate-800"]) { border-color:var(--role-line); }
@@ -65,13 +83,12 @@
 :root[data-role-theme] .mobile-dock__item--active { color:var(--role-accent); }
 :root[data-role-theme] .mobile-dock__dot { background:var(--role-accent); }
 @media(prefers-color-scheme:light) {
-  :root[data-role-theme] { --role-text:#182132; --role-muted:#526074; --role-shadow:0 8px 24px #0f172a08; }
-  :root[data-role-theme="vertical"] { --role-accent:#be123c; --role-canvas:#fff8fa; --role-panel:#fff; --role-surface:#fff1f4; --role-line:#e8cbd3; --role-soft:#be123c0c; }
-  :root[data-role-theme="project"] { --role-accent:#6d28d9; --role-canvas:#faf8ff; --role-panel:#fff; --role-surface:#f5f1ff; --role-line:#dcd2ee; --role-soft:#6d28d90c; }
-  :root[data-role-theme="center"] { --role-accent:#0f766e; --role-canvas:#f5fcfa; --role-panel:#fff; --role-surface:#eefaF6; --role-line:#c2ded8; --role-soft:#0f766e0c; }
-  :root[data-role-theme] :where(.text-white,.text-slate-100,.text-slate-200,.text-white\/80,.text-white\/90) { color:var(--role-text); }
-  :root[data-role-theme] :where(.text-slate-400,.text-slate-500,.text-white\/50,.text-white\/60) { color:var(--role-muted); }
-  :root[data-role-theme] :is(button,a)[class*="bg-violet-5"], :root[data-role-theme] .lead-primary { color:var(--role-on-primary); }
+  :root[data-role-theme] {
+    --role-canvas:#f5f6f8; --role-panel:#fff; --role-surface:#f8fafc;
+    --role-line:#dce2e9; --role-text:#202936; --role-muted:#5d697b;
+    --role-shadow:0 4px 16px #0f172a05;
+    --role-accent:var(--role-primary);
+  }
 }
 :root[data-role-theme] .role-status-overview { background:var(--role-panel); border-color:var(--role-line); }
 :root[data-role-theme] .role-status-overview > .pointer-events-none { background:radial-gradient(ellipse at top left,var(--role-glow),transparent 60%); }

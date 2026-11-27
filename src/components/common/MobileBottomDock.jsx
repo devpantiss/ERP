@@ -149,14 +149,16 @@ const MobileBottomDock = ({
 
                 // Group with children
                 if (item.children) {
-                  const isExpanded = expandedGroups.includes(item.label);
+
                   const isChildActive = item.children.some(
                     (c) => c.path && location.pathname.startsWith(c.path)
                   );
 
+                  const isExpanded = expandedGroups.includes(item.label) || isChildActive;
                   return (
                     <div key={item.label} className="mobile-drawer__group">
                       <button
+                        aria-expanded={isExpanded}
                         onClick={() => toggleGroup(item.label)}
                         className={`mobile-drawer__group-btn ${
                           isChildActive

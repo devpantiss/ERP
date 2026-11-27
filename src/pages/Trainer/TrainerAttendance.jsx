@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import { toast } from "react-toastify";
@@ -277,9 +278,7 @@ export default function TrainerAttendance() {
     <section className="min-h-screen bg-[#0f172a] text-white/90 p-10">
       <div className="max-w-7xl mx-auto space-y-10">
 
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Manage Classes
-        </h1>
+        <PageHeading title="Manage Classes" description="Track your training sessions, attendance and completed hours." eyebrow="Training delivery" />
 
         {/* SUMMARY */}
         <div className="grid md:grid-cols-3 gap-6">

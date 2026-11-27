@@ -1,3 +1,4 @@
+import MetricCard from "../../common/MetricCard";
 import { useState, useEffect } from "react";
 import { Users, Megaphone, ArrowRightLeft, TrendingUp } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
@@ -97,7 +98,7 @@ export default function Section1({ project }) {
   ];
 
   return (
-    <section className="relative w-full rounded-2xl p-6 bg-transparent border border-cyan-400">
+    <section className="workspace-overview relative w-full rounded-2xl p-6 bg-transparent border border-cyan-400">
 
       <h2 className="text-slate-100 text-lg font-semibold mb-6">
         {project} — Placement Performance
@@ -147,34 +148,24 @@ export default function Section1({ project }) {
 function KpiCard({ title, value, target, icon, pie }) {
 
   return (
-    <div className="bg-[#111827] border border-cyan-400 rounded-xl p-5">
-
-      <div className="flex justify-between mb-3">
-        <p className="text-sm text-white/60">{title}</p>
-        {icon}
-      </div>
-
-      <div className="flex items-center gap-4">
-
+    <MetricCard
+      title={title}
+      icon={icon}
+      value={value}
+      detail={<span>{target}</span>}
+      chart={
         <div className="w-24 h-24">
           <ResponsiveContainer>
             <PieChart>
-              <Pie data={pie} innerRadius={30} outerRadius={40} dataKey="value">
-                <Cell fill="#22d3ee" />
-                <Cell fill="#1f2937" />
+              <Pie stroke="none" data={pie} innerRadius={30} outerRadius={40} dataKey="value">
+                <Cell fill="var(--role-primary)" />
+                <Cell fill="var(--role-line)" />
               </Pie>
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
         </div>
-
-        <div>
-          <p className="text-lg font-bold text-slate-100">{value}</p>
-          <p className="text-xs text-cyan-400">{target}</p>
-        </div>
-
-      </div>
-
-    </div>
+      }
+    />
   );
 }

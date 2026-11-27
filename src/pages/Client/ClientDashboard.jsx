@@ -624,7 +624,7 @@ function TargetDonut({ metrics, percentage }) {
 
 export function Header({ eyebrow, title, description }) {
   return (
-    <div className="rounded-3xl border border-violet-200/10 bg-[#12071f]/75 p-6 shadow-xl shadow-black/20">
+    <div className="inner-client-heading rounded-3xl border border-violet-200/10 bg-[#12071f]/75 p-6 shadow-xl shadow-black/20">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
         {eyebrow}
       </p>

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import React from 'react'
 import Section1 from '../../components/Mobilizer/Dashboard/Section1'
 import Section2 from '../../components/Mobilizer/Dashboard/Section2'
@@ -5,7 +6,8 @@ import Section2 from '../../components/Mobilizer/Dashboard/Section2'
 
 const MobilizerDashboard = () => {
   return (
-    <div className='bg-transparent'>
+    <div className='workspace-dashboard bg-transparent'>
+        <PageHeading title="Mobilization dashboard" eyebrow="Outreach & enrollment" description="Track community outreach, candidate enrollment, and your daily activity." />
         <Section1 
           mobilized={1240}
           drives={86}

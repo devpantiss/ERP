@@ -1,0 +1,86 @@
+:root[data-role-theme] .workspace-slide-panel-content:has(> .guided-stepper) { padding: 0; overflow: hidden; }
+.guided-stepper { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--role-text); background: var(--role-panel); }
+.enrollment-progress-heading { display: flex; align-items: center; gap: 12px; padding: 18px 28px; border-bottom: 1px solid var(--role-line); background: var(--role-surface); flex-shrink: 0; }
+.enrollment-progress-icon { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--role-line); border-radius: 11px; background: var(--role-soft); color: var(--role-accent); }
+.enrollment-progress-heading p { font-size: 10px; color: var(--role-muted); margin: 0 0 2px; }
+.enrollment-progress-heading strong { font-size: 13px; font-weight: 550; }
+.enrollment-step-count { margin-left: auto; color: var(--role-accent); font-size: 11px; background: var(--role-soft); border-radius: 100px; padding: 7px 12px; white-space: nowrap; }
+.enrollment-layout { display: grid; grid-template-columns: 210px minmax(0,1fr); min-height: 0; flex: 1; }
+.enrollment-step-rail { padding: 30px 18px; background: var(--role-surface); border-right: 1px solid var(--role-line); overflow: auto; }
+.enrollment-step-rail ol { list-style: none; margin: 0; padding: 0; }
+.enrollment-step { display: flex; align-items: flex-start; position: relative; gap: 12px; padding: 14px 10px 30px; color: var(--role-muted); }
+.enrollment-step:not(:last-child)::after { content: ""; position: absolute; width: 1px; top: 48px; bottom: -8px; left: 25px; background: var(--role-line); }
+.enrollment-step-number { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--role-line); border-radius: 10px; font-size: 12px; font-weight: 550; background: var(--role-panel); }
+.enrollment-step-label { display: block; font-size: 12px; line-height: 1.5; font-weight: 500; margin-top: 1px; }
+.enrollment-step small { display: block; font-size: 10px; margin-top: 5px; color: var(--role-muted); }
+.enrollment-step.is-current { color: var(--role-text); }
+.enrollment-step.is-current .enrollment-step-number { color: var(--role-on-primary); background: var(--role-primary); border-color: var(--role-primary); box-shadow: 0 0 0 4px var(--role-soft); }
+.enrollment-step.is-current small { color: var(--role-accent); }
+.enrollment-step.is-complete .enrollment-step-number { background: var(--role-soft); border-color: var(--role-accent); color: var(--role-accent); }
+.enrollment-step.is-complete::after { background: var(--role-accent); }
+.enrollment-content { padding: 30px 28px 38px; overflow-y: auto; min-width: 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--role-line) transparent; }
+.enrollment-content-heading { border-bottom: 1px solid var(--role-line); padding-bottom: 24px; margin-bottom: 26px; }
+.enrollment-content-heading > p { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--role-accent); margin-bottom: 8px; }
+:root[data-role-theme] .enrollment-content-heading h2 { font-size: clamp(21px,2vw,26px); line-height: 1.4; letter-spacing: -.035em; font-weight: 550; margin: 0 0 9px; }
+.enrollment-content-heading > span { display: block; color: var(--role-muted); font-size: 12px; line-height: 1.7; max-width: 520px; }
+.enrollment-fields { min-width: 0; }
+:root[data-role-theme] .guided-stepper .enrollment-program-options { gap: 30px; }
+:root[data-role-theme] .guided-stepper .enrollment-option-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+:root[data-role-theme] .guided-stepper .enrollment-program-options h3 { margin-bottom: 14px; color: var(--role-text); font-size: 13px; font-weight: 550; }
+:root[data-role-theme] .guided-stepper .enrollment-option { width: 100%; min-height: 88px; padding: 18px; text-align: left; border-radius: 13px; border-color: var(--role-line); background: var(--role-surface) !important; box-shadow: none; }
+:root[data-role-theme] .guided-stepper .enrollment-option[aria-pressed="true"] { background: var(--role-soft) !important; border-color: var(--role-accent); box-shadow: inset 0 0 0 1px var(--role-accent); }
+:root[data-role-theme] .guided-stepper .enrollment-option > div { gap: 12px; }
+:root[data-role-theme] .guided-stepper .enrollment-option > div > div { padding: 9px; border-radius: 9px; border: 0; background: var(--role-soft); color: var(--role-accent); }
+:root[data-role-theme] .guided-stepper .enrollment-option p { font-size: 12px; font-weight: 500; padding-right: 9px; }
+:root[data-role-theme] .guided-stepper .enrollment-option > svg { top: 9px; right: 9px; width: 14px; height: 14px; }
+:root[data-role-theme] .guided-stepper .enrollment-option:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 4px; }
+:root[data-role-theme] .guided-stepper .enrollment-basic-layout { height: auto; gap: 20px; }
+:root[data-role-theme] .enrollment-basic-layout > div:first-child { width: 100%; border: 0; border-radius: 0; padding: 0; overflow: visible; background: transparent !important; }
+:root[data-role-theme] .enrollment-basic-layout > div:last-child { width: 140px; flex-shrink: 0; }
+:root[data-role-theme] .enrollment-basic-layout > div:last-child > div { width: 140px; height: 140px; }
+:root[data-role-theme] .enrollment-basic-layout h2 { font-size: 15px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--1 > div { gap: 18px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--1 > div > div { border-color: var(--role-line); border-radius: 13px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--1 .leaflet-container { height: 450px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--1 > div > div:last-child { padding: 18px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--3 > div { gap: 18px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields--3 > div > div { border-color: var(--role-line); padding: 20px; border-radius: 13px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields :is(input,select,textarea) { border-color: var(--role-line); font-size: 13px; }
+:root[data-role-theme] .guided-stepper .enrollment-fields label { font-size: 12px; }
+:root[data-role-theme] .guided-stepper .enrollment-actions { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 20px; padding: 20px 28px; margin: 0; border-top: 1px solid var(--role-line); background: var(--role-surface); }
+.enrollment-actions > p { font-size: 11px; line-height: 1.6; color: var(--role-muted); margin: 0; }
+.enrollment-actions > div { flex-shrink: 0; }
+:root[data-role-theme] .enrollment-actions button { min-height: 42px; min-width: 100px; border-radius: 10px; font-size: 12px; }
+:root[data-role-theme] .enrollment-actions button:last-child:not(:disabled) { background: var(--role-primary); color: var(--role-on-primary); border: 1px solid var(--role-primary); }
+:root[data-role-theme] .enrollment-actions button:disabled { background: var(--role-panel); color: var(--role-muted); border: 1px solid var(--role-line); opacity: .55; }
+@media(max-width:767px) {
+  .enrollment-progress-heading { padding: 14px 20px; }
+  .enrollment-layout { display: flex; flex-direction: column; }
+  .enrollment-step-rail { flex-shrink: 0; padding: 18px 16px; border-right: 0; border-bottom: 1px solid var(--role-line); overflow: visible; }
+  .enrollment-step-rail ol { display: grid; grid-template-columns: repeat(var(--stepper-count,4),minmax(0,1fr)); gap: 8px; }
+  .enrollment-step { flex-direction: column; gap: 10px; padding: 0; }
+  .enrollment-step-number { position: relative; z-index: 1; }
+  .enrollment-step:not(:last-child)::after { left: 40px; right: 0; top: 16px; height: 1px; width: auto; bottom: auto; }
+  .enrollment-step-label { font-size: 10px; line-height: 1.5; }
+  .enrollment-step small { display: none; }
+  .enrollment-content { padding: 24px 20px 30px; flex: 1; }
+  :root[data-role-theme] .guided-stepper .enrollment-option-grid { grid-template-columns: minmax(0,1fr); }
+  :root[data-role-theme] .guided-stepper .enrollment-actions { padding: 16px 20px; }
+  .enrollment-actions > p { display: none; }
+  .enrollment-actions > div { width: 100%; }
+  :root[data-role-theme] .enrollment-actions button { flex: 1; }
+  :root[data-role-theme] .guided-stepper .enrollment-fields--1 > div { grid-template-columns: minmax(0,1fr); }
+  :root[data-role-theme] .guided-stepper .enrollment-fields--1 .leaflet-container { height: 280px; }
+}
+/* Enrollment must sit above the fixed mobile navigation, including its action footer. */
+:root[data-role-theme] .fixed:has(> .workspace-slide-panel > .workspace-slide-panel-content > .guided-stepper) { z-index: 1200; }
+.enrollment-content-heading h2:focus { outline: none; }
+@media(min-width:768px) {
+  :root[data-role-theme] .enrollment-basic-layout > div:first-child { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 18px; }
+  :root[data-role-theme] .enrollment-basic-layout > div:first-child > * { grid-column: 1/-1; margin-top: 0; }
+  :root[data-role-theme] .enrollment-basic-layout > div:first-child > :nth-child(2),
+  :root[data-role-theme] .enrollment-basic-layout > div:first-child > :nth-child(3) { grid-column: auto; }
+}
+/* The app dock belongs behind the modal's own navigation. */
+:root[data-role-theme] .role-shell:has(.guided-stepper) .mobile-dock { visibility: hidden; pointer-events: none; }
+.enrollment-content { min-height: 0; }

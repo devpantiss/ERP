@@ -1,3 +1,4 @@
+import MetricCard from "../../common/MetricCard";
 import { useState, useEffect } from "react";
 import SlidePanel from "../../common/SlidePanel";
 import {
@@ -112,7 +113,7 @@ export default function Section1({
   }
 
   return (
-    <section className="relative w-full rounded-2xl p-6
+    <section className="workspace-overview relative w-full rounded-2xl p-6
       bg-transparent border border-yellow-400 overflow-hidden">
 
       {/* ===== GRID BACKGROUND (SAME AS Section4) ===== */}
@@ -275,21 +276,17 @@ function KpiCard({ title, value, target, icon, pie, currency, onAction }) {
       : 0;
 
   return (
-    <div className="bg-[#111827] border border-yellow-400 rounded-xl p-5
-      hover:shadow-[0_0_30px_rgba(250,204,21,0.15)] transition">
-
-      <div className="flex items-center justify-between mb-3">
-        <p className="text-sm text-white/60">{title}</p>
-        <div className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center">
-          {icon}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
+    <MetricCard
+      title={title}
+      icon={icon}
+      value={value}
+      detail={<button onClick={onAction} className="workspace-metric-action">{target}</button>}
+      chart={
         <div className="w-24 h-24">
           <ResponsiveContainer>
             <PieChart>
               <Pie
+                stroke="none"
                 data={pie}
                 innerRadius={32}
                 outerRadius={42}
@@ -299,8 +296,8 @@ function KpiCard({ title, value, target, icon, pie, currency, onAction }) {
                 onMouseEnter={(_, i) => setActiveIndex(i)}
                 onMouseLeave={() => setActiveIndex(null)}
               >
-                <Cell fill="#22c55e" />
-                <Cell fill="#dc2626" />
+                <Cell fill="var(--role-primary)" />
+                <Cell fill="var(--role-line)" />
               </Pie>
 
               <text
@@ -317,18 +314,8 @@ function KpiCard({ title, value, target, icon, pie, currency, onAction }) {
             </PieChart>
           </ResponsiveContainer>
         </div>
-
-        <div>
-          <p className="text-lg font-bold text-slate-100">{value}</p>
-          <button
-            onClick={onAction}
-            className="text-xs text-yellow-400 hover:underline"
-          >
-            {target}
-          </button>
-        </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
 

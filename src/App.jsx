@@ -70,6 +70,7 @@ const PlacementDrivesDetails = lazy(() => import("./pages/Placement/PlacementDri
 const PlacementDriveStepper = lazy(() => import("./pages/Placement/PlacementDriveStepper"));
 const PlacementStudentsList = lazy(() => import("./pages/Placement/PlacementsStudentsList"));
 const PlacementStudentDetailsStepper = lazy(() => import("./pages/Placement/PlacementStudentDetailsStepper"));
+const CentralOpenings = lazy(() => import("./pages/Placement/CentralOpenings"));
 const PlacementOpeningsDashboard = lazy(() => import("./pages/Placement/PlacementOpeningsDashboard"));
 const PlacementRevenue = lazy(() => import("./pages/Placement/PlacementRevenue"));
 const PlacementProfile = lazy(() => import("./pages/Placement/PlacementProfile"));
@@ -190,6 +191,7 @@ function App() {
 
             {/* Mobilizer Layout Routes */}
             <Route path="/mobilizer" element={<MobilizerLayout />}>
+              <Route path="central-openings" element={<CentralOpenings />} />
               {/* Default page */}
               <Route index element={<MobilizerDashboard />} />
 
@@ -214,6 +216,7 @@ function App() {
 
             {/* Trainer Layout Routes */}
             <Route path="/trainer" element={<TrainerLayout />}>
+              <Route path="central-openings" element={<CentralOpenings />} />
               <Route index element={<TrainerDashboard />} />
 
               <Route path="dashboard" element={<TrainerDashboard />} />
@@ -240,6 +243,7 @@ function App() {
 
             {/* Placement Layout Routes */}
             <Route path="/placement-officer" element={<PlacementLayout />}>
+              <Route path="central-openings" element={<CentralOpenings />} />
               <Route index element={<PlacementDashboard />} />
 
               <Route path="dashboard" element={<PlacementDashboard />} />
@@ -263,6 +267,7 @@ function App() {
             </Route>
 
             <Route path="/project-head" element={<AdminLayout />}>
+              <Route path="central-openings" element={<CentralOpenings />} />
               <Route path="procurement" element={<AdminProcurement />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
               <Route path="alerts" element={<OperationalAlerts level="project" />} />
@@ -276,6 +281,7 @@ function App() {
               <Route path="qc-audits" element={<ProjectLeadOperations key="audits" kind="audits" />} />
             </Route>
             <Route path="/center-incharge" element={<AdminLayout role="center" />}>
+              <Route path="central-openings" element={<CentralOpenings />} />
               <Route path="procurement" element={<AdminProcurement />} />
               <Route path="alerts" element={<OperationalAlerts level="center" />} />
               <Route index element={<AdminDashboard level="center" />} />

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useCenterIncharge } from "./useCenterIncharge";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -161,19 +162,8 @@ export default function LeaveManagement() {
           to { transform: translateX(0); }
         }
       `}</style>
-      <div className="mx-auto max-w-7xl space-y-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className={`mb-2 text-xs font-medium uppercase tracking-widest ${a.text}`}>
-              HR Entitlement
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
-              Leave Management
-            </h1>
-            <p className="mt-1 text-sm text-white/50">
-              Apply for leave, track approvals, and monitor available balances.
-            </p>
-          </div>
+      <div className="hr-leave-layout mx-auto max-w-7xl space-y-8">
+        <PageHeading title="Leave Management" description="Apply for leave, track approvals, and monitor available balances." eyebrow="HR Entitlement">
           <button
             onClick={() => setShowForm(true)}
             className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition active:scale-95 ${a.btn}`}
@@ -181,22 +171,22 @@ export default function LeaveManagement() {
             <Plus size={16} />
             Apply Leave
           </button>
-        </div>
+        </PageHeading>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="hr-metric-rail grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={CalendarDays} label="Total Yearly Leaves" value={`${stats.annual} days`} accent={a} />
           <StatCard icon={CheckCircle2} label="Used" value={`${stats.used} days`} accent={a} />
           <StatCard icon={Clock} label="Pending" value={`${stats.pending} days`} accent={a} />
           <StatCard icon={FileText} label="Leaves Left" value={`${stats.available} days`} accent={a} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <aside className="hr-balance-rail"><h2>Your leave balances</h2><div className="grid gap-4">
           {leaveBalances.map((balance) => (
             <LeaveBalanceCard key={balance.type} balance={balance} accent={a} />
           ))}
-        </div>
+        </div></aside>
 
-        <div>
+        <div className="hr-request-workspace">
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] shadow-xl shadow-black/20">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
               <div>
@@ -217,6 +207,7 @@ export default function LeaveManagement() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
+                  {!roleLeaves.length && <tr><td colSpan={6}><div className="hr-request-empty"><CalendarDays size={28} aria-hidden="true" /><strong>No leave requests yet</strong><p>Your applications and approval status will appear here.</p></div></td></tr>}
                   {roleLeaves.map((leave) => (
                     <tr key={leave.id} className="hover:bg-white/[0.03]">
                       <td className="px-5 py-4">
@@ -248,9 +239,9 @@ export default function LeaveManagement() {
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
           <form
             onSubmit={handleSubmit}
-            className="flex h-full w-full max-w-3xl animate-[leavePanelIn_0.22s_ease-out] flex-col border-l border-white/10 bg-[#060b16] shadow-2xl shadow-black/50"
+            className="inner-custom-drawer flex h-full w-full max-w-3xl animate-[leavePanelIn_0.22s_ease-out] flex-col border-l border-white/10 bg-[#060b16] shadow-2xl shadow-black/50"
           >
-            <div className="shrink-0 flex items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-6 py-5">
+            <div className="inner-drawer-heading shrink-0 flex items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-6 py-5">
               <div>
                 <p className={`mb-2 text-xs font-medium uppercase tracking-widest ${a.text}`}>
                   New Leave Request
@@ -388,7 +379,7 @@ function FormSection({ title, subtitle, children }) {
 
 function StatCard({ icon: Icon, label, value, accent }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 shadow-lg shadow-black/20">
+    <div className="inner-summary-card rounded-2xl border border-white/10 bg-white/[0.02] p-5 shadow-lg shadow-black/20">
       <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${accent.border} ${accent.bg}`}>
         <Icon size={20} className={accent.text} />
       </div>

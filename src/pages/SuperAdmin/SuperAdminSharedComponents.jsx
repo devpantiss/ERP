@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 /* ═══════════════════════════════════════════════════════════════
    Super Admin — Shared Reusable UI Components
    ═══════════════════════════════════════════════════════════════ */
@@ -194,26 +195,14 @@ export function ProgressBar({ value, max = 100, label, color = "bg-red-500" }) {
 }
 
 /* ── Page Header ── */
-export function PageHeader({ icon: Icon, title, subtitle }) {
-  return (
-    <div>
-      <h1 className="flex items-center gap-3 text-2xl font-black tracking-tighter text-slate-100">
-        <Icon size={28} className="text-red-500" />
-        {title}
-      </h1>
-      {subtitle && (
-        <p className="mt-1 text-sm font-bold uppercase tracking-widest text-white/60">
-          {subtitle}
-        </p>
-      )}
-    </div>
-  );
+export function PageHeader({ title, subtitle }) {
+  return <PageHeading title={title} description={subtitle} eyebrow="Administration" />;
 }
 
 /* ── Breadcrumb Trail ── */
 export function Breadcrumb({ items }) {
   return (
-    <div className="mb-4 flex items-center gap-1 text-xs font-bold text-slate-500">
+    <div className="inner-breadcrumb mb-4 flex items-center gap-1 text-xs font-bold text-slate-500">
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <ChevronRight size={12} className="text-slate-600" />}

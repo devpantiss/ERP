@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import React, { useState } from "react";
 import Section1 from "../../components/PlacementPage/PlacementDashboard/Section1";
 import Section2 from "../../components/PlacementPage/PlacementDashboard/Section2";
@@ -14,15 +15,10 @@ const PlacementDashboard = () => {
   const [selectedProject, setSelectedProject] = useState(projects[0]);
 
   return (
-    <div className="space-y-6">
+    <div className="workspace-dashboard space-y-6">
 
-      {/* Header + Project Selector */}
-      <div className="flex items-center justify-between bg-[#111827] border border-cyan-400 rounded-xl p-4">
-
-        <h1 className="text-lg font-semibold text-slate-100">
-          Placement Dashboard
-        </h1>
-
+      <PageHeading title="Placement Dashboard" eyebrow="Careers & opportunities" description="Monitor placement outcomes, employer activity, and candidate progress.">
+        <label className="workspace-project-filter"><span>Current project</span>
         <select
           value={selectedProject}
           onChange={(e) => setSelectedProject(e.target.value)}
@@ -34,7 +30,8 @@ const PlacementDashboard = () => {
             </option>
           ))}
         </select>
-      </div>
+        </label>
+      </PageHeading>
 
       {/* Sections */}
       <Section1 project={selectedProject} />

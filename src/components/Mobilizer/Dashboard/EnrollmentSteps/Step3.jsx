@@ -129,7 +129,7 @@ export default function Step3({ value = {}, onChange, onValidChange }) {
   /* ===================== UI ===================== */
 
   return (
-    <div className="flex w-full gap-10 text-white/90 h-[calc(100vh-96px)]">
+    <div className="enrollment-basic-layout flex w-full gap-10 text-white/90 h-[calc(100vh-96px)]">
 
       {/* ================= FORM (SCROLLABLE) ================= */}
       <div className="w-full lg:w-2/3 bg-[#020617] border border-yellow-400 rounded-2xl p-8 space-y-8 overflow-y-auto">

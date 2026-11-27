@@ -1,3 +1,4 @@
+import MetricCard from "../../common/MetricCard";
 import { useState, useEffect } from "react";
 import {
   Clock,
@@ -101,7 +102,7 @@ export default function TrainerPerformanceSection({
   ];
 
   return (
-    <section className="relative w-full rounded-2xl p-8
+    <section className="workspace-overview relative w-full rounded-2xl p-8
       bg-[#111827] border border-slate-700 overflow-hidden">
 
       {/* ================= PROJECT MARQUEE ================= */}
@@ -242,22 +243,17 @@ function KpiCard({ title, value, target, icon, pie }) {
       : 0;
 
   return (
-    <div className="bg-[#0f172a] border border-slate-700 rounded-xl p-5
-      hover:border-emerald-500/40 transition">
-
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-white/60">{title}</p>
-        <div className="w-9 h-9 rounded-full bg-transparent flex items-center justify-center text-emerald-400">
-          {icon}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
-
+    <MetricCard
+      title={title}
+      icon={icon}
+      value={value}
+      detail={<span>{target}</span>}
+      chart={
         <div className="w-24 h-24">
           <ResponsiveContainer>
             <PieChart>
               <Pie
+                stroke="none"
                 data={pie}
                 innerRadius={32}
                 outerRadius={42}
@@ -267,8 +263,8 @@ function KpiCard({ title, value, target, icon, pie }) {
                 onMouseEnter={(_, i) => setActiveIndex(i)}
                 onMouseLeave={() => setActiveIndex(null)}
               >
-                <Cell fill="#10b981" />
-                <Cell fill="#1f2937" />
+                <Cell fill="var(--role-primary)" />
+                <Cell fill="var(--role-line)" />
               </Pie>
 
               <text
@@ -285,14 +281,7 @@ function KpiCard({ title, value, target, icon, pie }) {
             </PieChart>
           </ResponsiveContainer>
         </div>
-
-        <div>
-          <p className="text-lg font-semibold text-slate-100">
-            {value}
-          </p>
-          <p className="text-xs text-white/60 mt-1">{target}</p>
-        </div>
-      </div>
-    </div>
+      }
+    />
   );
 }

@@ -113,7 +113,7 @@ export default function Section1({ trackingMode }) {
   };
 
   return (
-    <div className="bg-[#0B1120] text-white/90 p-6 space-y-6">
+    <div className="inner-opening-page bg-[#0B1120] text-white/90 p-6 space-y-6">
 
       {/* ================= SUMMARY ================= */}
 

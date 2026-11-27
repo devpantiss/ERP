@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import TableExportActions from "../../components/common/TableExportActions";
@@ -225,19 +226,10 @@ export default function CommunityHistory() {
 
   return (
     <>
-      <section className="rounded-2xl border border-yellow-400/20 bg-transparent p-6 shadow-xl">
+      <section className="inner-directory-page rounded-2xl border border-yellow-400/20 bg-transparent p-6 shadow-xl">
 
         {/* HEADER */}
-        <div className="flex items-center mb-6">
-          <div>
-            <h2 className="text-xl font-semibold text-white">
-              Community Events
-            </h2>
-            <p className="text-sm text-white/60">
-              Monitor mobilizer activities & uploads
-            </p>
-          </div>
-
+        <PageHeading title="Community Events" description="Monitor mobilizer activities & uploads" eyebrow="Community engagement">
           <div className="ml-auto flex flex-wrap gap-2">
             <TableExportActions
               moduleName="Community Events"
@@ -258,7 +250,7 @@ export default function CommunityHistory() {
               + Create Event
             </button>
           </div>
-        </div>
+        </PageHeading>
 
         {/* SUMMARY */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

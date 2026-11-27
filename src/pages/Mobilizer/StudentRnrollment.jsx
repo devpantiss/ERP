@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import TableExportActions from "../../components/common/TableExportActions";
@@ -294,7 +295,9 @@ export default function CandidatesTableDark() {
 
   return (
     <>
-      <section className="rounded-2xl border border-yellow-400/30 bg-transparent p-6">
+      <section className="inner-directory-page rounded-2xl border border-yellow-400/30 bg-transparent p-6">
+
+        <PageHeading title="Candidate Enrollment" description="Manage candidate records, enrollment status and supporting documents." eyebrow="Mobilization" />
 
         {/* ================= STATS ================= */}
 

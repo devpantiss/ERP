@@ -1,0 +1,109 @@
+.central-openings { color: var(--role-text); }
+.openings-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.openings-levels { display: flex; padding: 4px; border: 1px solid var(--role-line); background: var(--role-panel); border-radius: 12px; gap: 4px; }
+.central-openings button, .central-openings select { font: inherit; font-size: 13px; }
+.openings-levels button { padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--role-muted); cursor: pointer; }
+.openings-levels button[aria-pressed="true"] { background: var(--role-primary); color: var(--role-on-primary); }
+.central-openings :is(button, select, summary):focus-visible { outline: 2px solid var(--role-accent); outline-offset: 3px; }
+.openings-location { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--role-panel); border: 1px solid var(--role-line); border-radius: 10px; }
+.openings-location select { min-width: 0; width: 150px; max-width: 100%; border: 0; background: var(--role-panel); color: var(--role-text); }
+.openings-clear, .openings-empty button, .openings-notice button, .openings-map-status button { background: transparent; border: 0; color: var(--role-accent); cursor: pointer; padding: 8px; }
+.openings-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.openings-map-panel, .openings-results { min-width: 0; border: 1px solid var(--role-line); border-radius: 18px; background: var(--role-panel); overflow: hidden; }
+.openings-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid var(--role-line); }
+.openings-panel-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.openings-panel-heading p { margin: 6px 0 0; color: var(--role-muted); font-size: 12px; }
+.openings-panel-heading > svg { color: var(--role-accent); flex-shrink: 0; }
+.openings-map { height: 580px; position: relative; isolation: isolate; background: var(--role-surface); }
+.openings-map .leaflet-container { height: 100%; width: 100%; background: var(--role-surface); }
+.openings-map .leaflet-tooltip { color: var(--role-text); background: var(--role-panel); border-color: var(--role-line); }
+.openings-map-status { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--role-muted); }
+.openings-map-caption { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px 20px; color: var(--role-muted); font-size: 11px; }
+.openings-map-caption > span:last-child { width: 100%; }
+.openings-map-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--role-primary); }
+.central-openings .openings-table-scroll { overflow-x: hidden; overflow-y: auto; max-height: 540px; scrollbar-width: thin; scrollbar-color: var(--role-line) transparent; padding: 0 12px 12px; }
+:root[data-role-theme] .central-openings .openings-table-scroll > table.openings-table { width: 100%; min-width: 0; max-width: 100%; border-collapse: separate; border-spacing: 0 10px; table-layout: fixed; font-size: 12px; }
+:root[data-role-theme] .central-openings .openings-table-scroll .openings-table td { min-width: 0; padding: 0; border: 0; background: transparent; overflow-wrap: anywhere; }
+.openings-results-hero { padding: 22px 22px 20px; background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--role-primary) 20%, transparent), transparent 75%), var(--role-panel); border-bottom: 1px solid var(--role-line); }
+.openings-results-eyebrow { display: flex; align-items: center; justify-content: space-between; color: var(--role-accent); font-size: 10px; font-weight: 600; letter-spacing: .035em; }
+.openings-results-eyebrow > span:first-child { display: flex; align-items: center; gap: 6px; }
+.openings-live-dot, .opening-status i { display: inline-block; width: 6px; height: 6px; background: var(--role-accent); border-radius: 50%; }
+.openings-live-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--role-accent) 10%, transparent); }
+.openings-results-title-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-top: 18px; }
+.openings-results-title-row h2 { margin: 0; font-size: 26px; font-weight: 550; letter-spacing: -.04em; text-wrap: balance; }
+.openings-count { padding: 5px 8px; background: color-mix(in srgb, var(--role-accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--role-accent) 20%, transparent); border-radius: 6px; font-size: 10px; color: var(--role-accent); white-space: nowrap; }
+.openings-results-hero > p { color: var(--role-muted); font-size: 11px; margin: 8px 0 22px; }
+.openings-results-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.openings-results-stats > div { display: flex; flex-direction: column; gap: 5px; }
+.openings-results-stats > div + div { padding-left: 20px; border-left: 1px solid var(--role-line); }
+.openings-results-stats strong { font-size: 27px; font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.openings-results-stats strong span { font-size: 16px; margin-left: 6px; color: var(--role-accent); }
+.openings-results-stats > div > span { font-size: 10px; color: var(--role-muted); }
+.openings-list-label { display: flex; justify-content: space-between; gap: 8px; padding: 18px 22px 4px; color: var(--role-text); font-size: 10px; font-weight: 500; }
+.openings-list-label > span:last-child { color: var(--role-muted); font-weight: 400; }
+.opening-opportunity { padding: 16px 16px 0; border: 1px solid var(--role-line); border-radius: 12px; background: color-mix(in srgb, var(--role-surface) 65%, var(--role-panel)); transition: border-color 180ms ease, box-shadow 180ms ease; }
+.opening-opportunity:hover, .opening-opportunity:focus-within { border-color: color-mix(in srgb, var(--role-accent) 50%, var(--role-line)); box-shadow: 0 4px 18px color-mix(in srgb, var(--role-canvas) 35%, transparent); }
+.opening-employer { display: flex; align-items: center; gap: 10px; }
+.opening-monogram { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; border-radius: 9px; background: color-mix(in srgb, var(--role-primary) 16%, var(--role-panel)); border: 1px solid color-mix(in srgb, var(--role-accent) 18%, var(--role-line)); color: var(--role-accent); font-size: 11px; font-weight: 600; letter-spacing: -.04em; }
+.opening-employer-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.opening-employer-name > span:first-child { font-size: 11px; font-weight: 500; line-height: 1.4; }
+.opening-status { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--role-muted); }
+.opening-status i { width: 4px; height: 4px; }
+.opening-sample { margin-left: auto; align-self: start; font-size: 8px; border: 1px solid var(--role-line); color: var(--role-muted); padding: 2px 5px; border-radius: 4px; }
+:root[data-role-theme] .opening-opportunity h3 { margin: 15px 0 7px; color: var(--role-text); font-size: 16px; font-weight: 550; letter-spacing: -.025em; line-height: 1.35; text-wrap: balance; }
+.opening-location { display: flex; align-items: center; gap: 5px; color: var(--role-muted); font-size: 10px; margin: 0; }
+.opening-location svg { flex-shrink: 0; }
+.opening-offer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 17px 0 16px; }
+.opening-offer > div { display: flex; flex-direction: column; gap: 4px; }
+.opening-offer-label { font-size: 9px; color: var(--role-muted); }
+.opening-offer > div > strong { font-size: 19px; font-weight: 550; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--role-accent); }
+.opening-positions { display: flex; align-items: center; gap: 5px; padding: 7px 9px; border-radius: 7px; background: color-mix(in srgb, var(--role-accent) 7%, transparent); font-size: 10px; color: var(--role-muted); }
+.opening-positions svg { color: var(--role-accent); }
+.opening-positions strong { color: var(--role-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.opening-requirements { border-top: 1px solid var(--role-line); }
+.opening-requirements summary { display: flex; align-items: center; justify-content: space-between; min-height: 43px; cursor: pointer; list-style: none; color: var(--role-text); font-size: 10px; }
+.opening-requirements summary::-webkit-details-marker { display: none; }
+.opening-requirements summary > span { display: flex; align-items: center; gap: 6px; }
+.opening-requirements summary > span svg { color: var(--role-accent); }
+.opening-disclosure { color: var(--role-muted); transition: transform 180ms ease; }
+.opening-requirements[open] .opening-disclosure { transform: rotate(180deg); }
+.opening-requirement-body { padding-bottom: 14px; font-size: 11px; line-height: 1.7; color: var(--role-muted); }
+.opening-requirement-body p { display: flex; gap: 8px; margin: 0 0 12px; text-wrap: pretty; }
+.opening-requirement-body svg { flex-shrink: 0; margin-top: 3px; color: var(--role-accent); }
+.opening-requirement-body .opening-description { display: block; margin: 0; font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .opening-opportunity, .opening-disclosure { transition: none; } }
+.openings-empty { padding: 48px 24px; text-align: center; color: var(--role-muted); }
+.openings-empty > svg { margin: 0 auto 16px; color: var(--role-accent); }
+.openings-empty h3 { font-size: 15px; color: var(--role-text); }
+.openings-empty p { font-size: 12px; line-height: 1.7; }
+.openings-notice { padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--role-line); border-radius: 10px; }
+@media (max-width: 900px) { .openings-split { grid-template-columns: minmax(0, 1fr); } .openings-map { height: 420px; } .openings-table-scroll { max-height: none; } }
+@media (max-width: 480px) { .openings-location { width: 100%; } .openings-location select { flex: 1; min-width: 0; } .openings-map { height: 340px; } .openings-panel-heading { padding: 16px; } }
+
+/* Darken only the basemap imagery; overlays retain the active role's colors. */
+.openings-map .openings-dark-tiles { filter: grayscale(1) invert(1) brightness(.72) contrast(1.15); }
+.openings-map .leaflet-control-zoom a { background: var(--role-panel); color: var(--role-text); border-color: var(--role-line); }
+.openings-map .leaflet-control-zoom a:hover { background: var(--role-surface); color: var(--role-accent); }
+.openings-map .leaflet-control-attribution { background: var(--role-panel); color: var(--role-muted); }
+.openings-map .leaflet-control-attribution a { color: var(--role-accent); }
+.openings-vacancy-marker { display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--role-accent) 35%, transparent); background: color-mix(in srgb, var(--role-primary) 20%, transparent); box-shadow: 0 4px 16px var(--role-canvas); }
+.openings-vacancy-marker > span { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border-radius: 50%; background: var(--role-primary); color: var(--role-on-primary); border: 1px solid var(--role-accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; transition: transform 150ms ease, background 150ms ease; }
+.openings-vacancy-marker:hover > span, .openings-vacancy-marker.is-selected > span { transform: scale(1.12); background: var(--role-primary-hover); }
+.openings-vacancy-marker:focus-visible { outline: 3px solid var(--role-accent); outline-offset: 4px; }
+.openings-map .openings-marker-tooltip { padding: 12px 14px; border-radius: 10px; box-shadow: var(--role-shadow); opacity: 1; }
+.openings-marker-tooltip :is(strong, span, small) { display: block; }
+.openings-marker-tooltip strong { color: var(--role-text); font-size: 13px; margin-bottom: 5px; }
+.openings-marker-tooltip span { color: var(--role-accent); font-size: 12px; }
+.openings-marker-tooltip small { color: var(--role-muted); margin-top: 6px; font-size: 10px; }
+.openings-map .leaflet-tooltip-top::before { border-top-color: var(--role-line); }
+@media (prefers-reduced-motion: reduce) { .openings-vacancy-marker > span { transition: none; } }
+
+.openings-map-header { flex-wrap: wrap; gap: 16px; }
+.openings-map-heading { flex: 1 1 220px; }
+.openings-map-header .openings-toolbar { justify-content: flex-end; min-width: 0; }
+.openings-map-header .openings-clear { flex-basis: 100%; text-align: right; padding: 0 4px; font-size: 11px; }
+@media (max-width: 600px) {
+  .openings-map-header .openings-toolbar { width: 100%; justify-content: flex-start; }
+  .openings-map-header .openings-clear { text-align: left; padding: 4px; }
+  .openings-map-header .openings-location select { width: 100%; }
+}

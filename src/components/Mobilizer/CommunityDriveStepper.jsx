@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { UsersRound } from "lucide-react";
+import GuidedStepperLayout from "../common/GuidedStepperLayout";
+import "./communityDriveStepper.css";
 import SlidePanel from "../../components/common/SlidePanel";
 import Step1EventDetails from "./Dashboard/CommunitySteps/Step1";
 import Step2Location from "./Dashboard/CommunitySteps/Step2";
 import Step4Review from "./Dashboard/CommunitySteps/Step4";
 
-const STEPS = ["Event Details", "Location", "Review & Submit"];
+const STEPS = [
+  { title: "Event Details", label: "Event details", description: "Set up the programme, its project and participation details." },
+  { title: "Location", label: "Event location", description: "Add the venue where the programme will take place." },
+  { title: "Review & Submit", label: "Review & submit", description: "Check the programme details before submitting your entry." },
+];
 
 export default function CommunityEventStepper({ onSubmit, onClose }) {
   const [step, setStep] = useState(0);
@@ -51,67 +58,16 @@ export default function CommunityEventStepper({ onSubmit, onClose }) {
   };
 
   return (
-    <SlidePanel open={true} onClose={onClose} title="Community Awareness Programme Entry" width="4xl">
-      {/* PROGRESS HEADER */}
-      <div className="flex items-center gap-4 mb-6 border-b border-yellow-400/20 pb-6">
-        {STEPS.map((label, index) => (
-          <div key={index} className="flex items-center gap-4">
-            <div
-              className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-semibold
-                ${
-                  index <= step
-                    ? "bg-yellow-400 text-black"
-                    : "bg-[#111827] border border-yellow-400/30 text-white/60"
-                }`}
-            >
-              {index + 1}
-            </div>
-
-            <span
-              className={`text-sm ${
-                index === step ? "text-yellow-400" : "text-white/60"
-              }`}
-            >
-              {label}
-            </span>
-
-            {index < STEPS.length - 1 && (
-              <div className="w-10 h-[2px] bg-yellow-400/20" />
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* BODY */}
-      <div className="bg-transparent border border-yellow-400/20 rounded-2xl p-6">
-
-          {step === 0 && (
-            <Step1EventDetails
-              value={formData}
-              update={update}
-              onValidChange={setCanProceed}
-            />
-          )}
-
-          {step === 1 && (
-            <Step2Location
-              value={formData}
-              update={update}
-              onValidChange={setCanProceed}
-            />
-          )}
-
-          {step === 2 && (
-            <Step4Review
-              value={formData}
-              onValidChange={() => setCanProceed(true)}
-            />
-          )}
-
-        </div>
-
-        {/* FOOTER */}
-        <div className="flex justify-between mt-8 border-t border-yellow-400/20 pt-6">
+    <SlidePanel open={true} onClose={onClose} title="Community Awareness Programme Entry" width="5xl">
+      <GuidedStepperLayout
+        steps={STEPS}
+        currentStep={step}
+        eyebrow="Community engagement"
+        title="Programme setup"
+        icon={UsersRound}
+        className="community-engagement-stepper"
+        footerHint={step < STEPS.length - 1 ? `Next: ${STEPS[step + 1].label}` : "Review your details before submitting."}
+        actions={<>
           <button
             disabled={step === 0}
             onClick={() => setStep(step - 1)}
@@ -145,8 +101,34 @@ export default function CommunityEventStepper({ onSubmit, onClose }) {
               Submit
             </button>
           )}
-        </div>
+        </>}
+      >
+        <div className={`community-fields community-fields--${step}`}>
+          {step === 0 && (
+            <Step1EventDetails
+              value={formData}
+              update={update}
+              onValidChange={setCanProceed}
+            />
+          )}
 
+          {step === 1 && (
+            <Step2Location
+              value={formData}
+              update={update}
+              onValidChange={setCanProceed}
+            />
+          )}
+
+          {step === 2 && (
+            <Step4Review
+              value={formData}
+              onValidChange={() => setCanProceed(true)}
+            />
+          )}
+
+        </div>
+      </GuidedStepperLayout>
     </SlidePanel>
   );
 }

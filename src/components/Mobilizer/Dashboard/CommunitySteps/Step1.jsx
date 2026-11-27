@@ -111,11 +111,9 @@ export default function Step1EventDetails({
 
 function Field({ label, children }) {
   return (
-    <div>
-      <label className="block text-sm text-white/60 mb-2">
-        {label}
-      </label>
+    <label className="community-field block">
+      <span className="block text-sm text-white/60 mb-2">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

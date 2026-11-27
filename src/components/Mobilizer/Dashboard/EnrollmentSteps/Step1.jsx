@@ -84,7 +84,7 @@ export default function StepSelectService({
   ]);
 
   return (
-    <div className="flex flex-col gap-12 text-white/90">
+    <div className="enrollment-program-options flex flex-col gap-12 text-white/90">
 
       {/* ================= SCHOOL ================= */}
       <Section title="Select School">
@@ -162,14 +162,16 @@ function Section({ title, children }) {
 }
 
 function Grid({ children }) {
-  return <div className="grid sm:grid-cols-3 gap-6">{children}</div>;
+  return <div className="enrollment-option-grid grid sm:grid-cols-3 gap-6">{children}</div>;
 }
 
 function EnterpriseCard({ title, icon: Icon, active, onClick }) {
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className={`relative cursor-pointer rounded-2xl border p-6 transition-all
+      aria-pressed={active}
+      className={`enrollment-option relative cursor-pointer rounded-2xl border p-6 transition-all
         ${
           active
             ? "border-yellow-400 bg-yellow-400/10 shadow-lg"
@@ -199,7 +201,7 @@ function EnterpriseCard({ title, icon: Icon, active, onClick }) {
           {title}
         </p>
       </div>
-    </div>
+    </button>
   );
 }
 

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useCenterIncharge } from "./useCenterIncharge";
 import { useEffect, useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
@@ -205,12 +206,7 @@ export default function SalaryDashboard() {
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* ─── Header ──────────────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div>
-            <p className={`text-xs tracking-widest ${a.text} uppercase mb-2 font-medium`}>HR Entitlement</p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">Salary & Compensation</h1>
-            <p className="text-sm text-white/50 mt-1">Track performance-based salary, generate slips & monitor incentives</p>
-          </div>
+        <PageHeading title="Salary & Compensation" description="Track performance-based salary, generate slips & monitor incentives" eyebrow="HR Entitlement">
 
           {/* Tabs */}
           <div className="flex gap-2 bg-white/[0.03] rounded-xl p-1 border border-white/[0.06]">
@@ -227,7 +223,7 @@ export default function SalaryDashboard() {
               <Sparkles size={14} className="inline mr-1.5 -mt-0.5" />Incentives
             </button>
           </div>
-        </div>
+        </PageHeading>
 
         {/* ═══════════ SALARY TAB ═══════════ */}
         {activeTab === "salary" && (
@@ -441,7 +437,7 @@ export default function SalaryDashboard() {
 
 function StatCard({ icon: Icon, label, value, sub, highlight, accent: a }) {
   return (
-    <div className={`bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 transition-all duration-300 shadow-lg shadow-black/20 hover:bg-white/[0.04] ${highlight ? `ring-1 ${a.ring} ${a.shadow} scale-[1.02]` : ""}`}>
+    <div className={`inner-summary-card bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 transition-all duration-300 shadow-lg shadow-black/20 hover:bg-white/[0.04] ${highlight ? `ring-1 ${a.ring} ${a.shadow} scale-[1.02]` : ""}`}>
       <div className="flex items-center gap-3 mb-4">
         <div className={`w-10 h-10 rounded-xl ${a.bg} flex items-center justify-center border ${a.border}`}>
           <Icon size={18} className={a.text} />

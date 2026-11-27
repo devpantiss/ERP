@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -117,18 +118,7 @@ export default function TourApplication() {
   return (
     <section className="min-h-screen bg-transparent p-4 text-white/90 md:p-8">
       <div className="mx-auto max-w-7xl space-y-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className={`mb-2 text-xs font-semibold uppercase tracking-widest ${accent.text}`}>
-              HR Entitlement
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
-              Tour Application
-            </h1>
-            <p className="mt-1 text-sm text-white/50">
-              Apply for official field visits, employer meetings, and project travel before execution.
-            </p>
-          </div>
+        <PageHeading title="Tour Application" description="Apply for official field visits, employer meetings, and project travel before execution." eyebrow="HR Entitlement">
           <button
             type="button"
             onClick={() => setShowForm(true)}
@@ -137,7 +127,7 @@ export default function TourApplication() {
             <Plus size={16} />
             New Tour Request
           </button>
-        </div>
+        </PageHeading>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <MiniCard icon={Route} label="Total Requests" value={summary.total} accent={accent} />
@@ -200,7 +190,7 @@ export default function TourApplication() {
 
       {/* Right-side Zoho-style slide-in panel */}
       <div
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-white/10 bg-[#080b13] shadow-2xl shadow-black/60 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showForm ? "translate-x-0" : "translate-x-full"}`}
+        className={`inner-custom-drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-white/10 bg-[#080b13] shadow-2xl shadow-black/60 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showForm ? "translate-x-0" : "translate-x-full"}`}
       >
         {/* Panel Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
@@ -272,7 +262,7 @@ export default function TourApplication() {
 
 function MiniCard({ accent, icon: Icon, label, value }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-lg shadow-black/20">
+    <div className="inner-summary-card rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-lg shadow-black/20">
       <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${accent.border} ${accent.bg}`}>
         <Icon size={19} className={accent.text} />
       </div>

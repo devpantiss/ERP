@@ -1,6 +1,6 @@
 export default function Step4Review({ value }) {
   return (
-    <div className="space-y-4 text-sm">
+    <div className="community-review space-y-4 text-sm">
 
       <Row label="Event Name" value={value.eventName} />
       <Row label="Project" value={value.project} />
@@ -20,7 +20,7 @@ export default function Step4Review({ value }) {
 
 function Row({ label, value }) {
   return (
-    <div className="flex justify-between border-b border-yellow-400/10 pb-2">
+    <div className="community-review-row flex justify-between border-b border-yellow-400/10 pb-2">
       <span className="text-white/60">{label}</span>
       <span className="font-medium text-white/90">{value || "—"}</span>
     </div>

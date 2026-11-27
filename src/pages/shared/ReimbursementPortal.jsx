@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useCenterIncharge } from "./useCenterIncharge";
 import { useEffect, useMemo, useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -133,19 +134,14 @@ export default function ReimbursementPortal() {
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* ─── Header ──────────────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div>
-            <p className={`text-xs tracking-widest ${a.text} uppercase mb-2 font-medium`}>HR Entitlement</p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">Reimbursement Portal</h1>
-            <p className="text-sm text-white/50 mt-1">Apply for any reimbursable expense, upload bills & track claim status</p>
-          </div>
+        <PageHeading title="Reimbursement Portal" description="Apply for any reimbursable expense, upload bills & track claim status" eyebrow="HR Entitlement">
           <button
             onClick={() => setShowForm(true)}
             className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl transition-all active:scale-95 ${a.btn} shadow-lg ${a.shadow}`}
           >
             <Plus size={16} /> New Reimbursement
           </button>
-        </div>
+        </PageHeading>
 
         {/* ─── Summary Cards ──────────────────────────────── */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -406,7 +402,7 @@ export default function ReimbursementPortal() {
 
 function MiniCard({ icon: Icon, label, value, accent: a, highlight }) {
   return (
-    <div className={`bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-5 transition-all duration-300 shadow-lg shadow-black/20 hover:bg-white/[0.04] ${highlight ? `ring-1 ${a.ring} scale-[1.02]` : ""}`}>
+    <div className={`inner-summary-card bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-5 transition-all duration-300 shadow-lg shadow-black/20 hover:bg-white/[0.04] ${highlight ? `ring-1 ${a.ring} scale-[1.02]` : ""}`}>
       <div className="flex items-center gap-3 mb-3">
         <div className={`w-9 h-9 rounded-lg ${a.bg} flex items-center justify-center border ${a.border}`}>
           <Icon size={16} className={a.text} />

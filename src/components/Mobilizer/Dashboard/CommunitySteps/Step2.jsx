@@ -12,11 +12,11 @@ export default function Step2Location({
   }, [location]);
 
   return (
-    <div className="max-w-xl">
+    <label className="community-location-field block max-w-xl">
 
-      <label className="block text-sm text-white/60 mb-2">
+      <span className="block text-sm text-white/60 mb-2">
         Event Location (Place Name)
-      </label>
+      </span>
 
       <input
         value={location}
@@ -31,6 +31,6 @@ export default function Step2Location({
         Enter the venue or place where the programme will be conducted.
       </p>
 
-    </div>
+    </label>
   );
 }

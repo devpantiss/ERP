@@ -1,26 +1,11 @@
+import { getMobileNavigation } from "../Sidebars/roleNavigation";
+import WorkspacePage from "../common/WorkspacePage";
+import WorkspaceHeader from "../common/WorkspaceHeader";
 import useRoleTheme from "../../theme/useRoleTheme";
 import { Outlet } from "react-router-dom";
 import SuperAdminSidebar from "../Sidebars/SuperAdminSidebar";
 import MobileBottomDock from "../common/MobileBottomDock";
-import {
-  ShoppingCart,
-  LayoutDashboard,
-  Bell,
-  FolderKanban,
-  CalendarDays,
-  Camera,
-  FileCheck,
-  MapPinned,
-  MessageSquareWarning,
-  Wallet,
-  ReceiptText,
-  HandCoins,
-  UserPlus,
-  Settings,
-  UserRoundPen,
-  Award,
-  Target,
-} from "lucide-react";
+import { LayoutDashboard, FolderKanban, Camera, Target } from "lucide-react";
 
 /* ─── Dock config ─── */
 const DOCK_ITEMS = [
@@ -30,46 +15,6 @@ const DOCK_ITEMS = [
   { label: "Access & Target", shortLabel: "Access", path: "/super-admin/access-target", icon: Target },
 ];
 
-const DRAWER_ITEMS = [
-  { label: "Procurement Approvals", path: "/super-admin/procurement", icon: ShoppingCart },
-  { label: "Project Lead Monitoring", path: "/super-admin/project-lead-monitoring", icon: FileCheck },
-  { label: "Alerts", path: "/super-admin/alerts", icon: Bell },
-  {
-    label: "Projects",
-    icon: FolderKanban,
-    children: [
-      { label: "Project Details", path: "/super-admin/project-details", icon: FolderKanban },
-      { label: "Batch Certification", path: "/super-admin/batch-certification", icon: Award },
-    ],
-  },
-  { label: "Live Feed", path: "/super-admin/live-feed", icon: Camera },
-  { label: "Budgets & Tranches", path: "/super-admin/project-budgets", icon: Wallet },
-  { label: "Finance Handoff", path: "/super-admin/finance-handoff", icon: Wallet },
-  {
-    label: "Approvals",
-    icon: FileCheck,
-    children: [
-      { label: "Tour Approvals", path: "/super-admin/approvals/tour", icon: MapPinned },
-      { label: "Leave Approvals", path: "/super-admin/approvals/leave", icon: CalendarDays },
-      { label: "Salary Approvals", path: "/super-admin/approvals/salary", icon: Wallet },
-      { label: "Invoice Approvals", path: "/super-admin/approvals/invoices", icon: ReceiptText },
-      { label: "Reimbursement Approvals", path: "/super-admin/approvals/reimbursements", icon: HandCoins },
-      { label: "Operations Approvals", path: "/super-admin/approvals/operations", icon: FileCheck },
-    ],
-  },
-  { label: "Grievance Tracker", path: "/super-admin/grievance-tracker", icon: MessageSquareWarning },
-  {
-    label: "Access Control",
-    icon: UserPlus,
-    children: [
-      { label: "Access & Target", path: "/super-admin/access-target", icon: Target },
-      { label: "User Management", path: "/super-admin/user-management", icon: UserPlus },
-      { label: "Create Projects", path: "/super-admin/create-projects", icon: FolderKanban },
-    ],
-  },
-  { label: "Platform Settings", path: "/super-admin/settings", icon: Settings },
-  { label: "Profile", path: "/super-admin/profile", icon: UserRoundPen },
-];
 
 const ACCENT = {
   activeBg: "bg-red-500/10",
@@ -103,19 +48,20 @@ const SuperAdminLayout = () => {
 
       {/* Main content */}
       <main
-        className="relative z-10 h-screen min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 pb-24 md:pb-8"
+        className="relative z-10 h-screen min-w-0 flex-1 workspace-main-scroll overflow-y-auto overflow-x-hidden pb-24 md:pb-8"
         style={{
           scrollbarWidth: "thin",
           scrollbarColor: "#1e293b transparent",
         }}
       >
-        <Outlet />
+          <WorkspaceHeader role="Super Admin" basePath="/super-admin" />
+        <WorkspacePage><Outlet /></WorkspacePage>
       </main>
 
       {/* ================= MOBILE DOCK ================= */}
       <MobileBottomDock
         dockItems={DOCK_ITEMS}
-        drawerItems={DRAWER_ITEMS}
+        drawerItems={getMobileNavigation("vertical", DOCK_ITEMS)}
         accentClass={ACCENT}
         roleLabel="Vertical Head"
       />

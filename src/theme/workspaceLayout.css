@@ -1,0 +1,129 @@
+/* Workspace composition: persistent app context, generous page spacing,
+   distinct summary cards, and calm content surfaces. */
+:root[data-role-theme] {
+  --workspace-header-height: 68px;
+  --workspace-elevated: color-mix(in srgb, var(--role-panel) 92%, var(--role-text));
+  --workspace-subtle-line: color-mix(in srgb, var(--role-line) 65%, transparent);
+}
+:root[data-role-theme] .workspace-masthead {
+  height: var(--workspace-header-height);
+  min-height: var(--workspace-header-height);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 clamp(20px, 2.5vw, 40px);
+  border-bottom: 1px solid var(--workspace-subtle-line);
+  background: var(--role-surface);
+  position: relative;
+  z-index: 20;
+}
+:root[data-role-theme] .workspace-wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--role-text); text-decoration: none; font-size: 13px; letter-spacing: -.02em; white-space: nowrap; }
+:root[data-role-theme] .workspace-wordmark strong { font-weight: 400; color: var(--role-muted); }
+:root[data-role-theme] .workspace-wordmark-icon { display: grid; place-items: center; width: 32px; height: 32px; background: var(--role-soft); color: var(--role-accent); border: 1px solid var(--workspace-subtle-line); border-radius: 9px; }
+:root[data-role-theme] .workspace-location { display: flex; gap: 12px; align-items: center; color: var(--role-muted); font-size: 11px; border-left: 1px solid var(--role-line); padding-left: 26px; min-width: 0; }
+:root[data-role-theme] .workspace-location-current { text-transform: capitalize; color: var(--role-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-role-theme] .workspace-role-badge { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 10px; font-weight: 500; color: var(--role-accent); padding: 6px 10px; border-radius: 6px; background: var(--role-soft); white-space: nowrap; }
+:root[data-role-theme] .workspace-role-badge i { width: 5px; height: 5px; background: var(--role-accent); border-radius: 50%; }
+:root[data-role-theme] main > div:has(> .workspace-page-body) { padding: 0; max-width: none; min-height: auto; }
+:root[data-role-theme] .workspace-page-body { width: 100%; max-width: 1520px; margin: 0 auto; padding: 34px clamp(20px, 2.5vw, 40px) 48px; }
+:root[data-role-theme] .workspace-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 0 0 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--workspace-subtle-line);
+}
+:root[data-role-theme] .workspace-heading-copy { min-width: 0; max-width: 650px; }
+:root[data-role-theme] .workspace-heading-eyebrow { display: flex; align-items: center; gap: 8px; color: var(--role-accent); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 12px; }
+:root[data-role-theme] .workspace-heading-eyebrow::before { content: ""; width: 16px; height: 2px; background: var(--role-accent); }
+:root[data-role-theme] .workspace-heading h1 { font-size: clamp(25px, 2.35vw, 34px); font-weight: 550; letter-spacing: -.045em; line-height: 1.2; margin: 0; color: var(--role-text); }
+:root[data-role-theme] .workspace-heading-description { max-width: 600px; color: var(--role-muted); font-size: 12px; line-height: 1.85; margin: 12px 0 0; }
+:root[data-role-theme] .workspace-heading-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; flex-shrink: 0; max-width: 48%; }
+:root[data-role-theme] .workspace-project-filter { display: grid; gap: 8px; min-width: 220px; color: var(--role-muted); font-size: 10px; }
+:root[data-role-theme] .workspace-project-filter select { width: 100%; }
+/* The first screen prioritizes performance. Project context stays directly below it. */
+:root[data-role-theme] main .workspace-overview { display: flex; flex-direction: column; padding: 0 !important; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none; overflow: visible; }
+:root[data-role-theme] .workspace-overview > .relative { order: 0; }
+:root[data-role-theme] .workspace-overview > .mb-6 { order: 1; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--workspace-subtle-line); }
+:root[data-role-theme] .workspace-overview > .relative > div:has(> h2) { margin-bottom: 18px; gap: 16px; }
+:root[data-role-theme] .workspace-overview > .relative > div:has(> h2) h2 { font-size: 16px; font-weight: 500; letter-spacing: -.02em; }
+:root[data-role-theme] .workspace-overview > .relative > .grid { gap: 16px; }
+:root[data-role-theme] .workspace-metric { position: relative; min-width: 0; border: 1px solid var(--role-line); border-radius: 12px; background: var(--role-panel); padding: 20px; overflow: visible; transition: border-color .2s ease, box-shadow .2s ease; }
+:root[data-role-theme] .workspace-metric:hover { border-color: color-mix(in srgb, var(--role-accent) 40%, var(--role-line)); box-shadow: var(--role-shadow); }
+:root[data-role-theme] .workspace-metric-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+:root[data-role-theme] .workspace-metric-header > p { font-size: 11px; color: var(--role-muted); line-height: 1.6; max-width: 160px; margin: 0; }
+:root[data-role-theme] .workspace-metric-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--role-soft); color: var(--role-accent); flex-shrink: 0; }
+:root[data-role-theme] .workspace-metric-body { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+:root[data-role-theme] .workspace-metric-content { min-width: 0; flex: 1; }
+:root[data-role-theme] .workspace-metric-value { font-family: var(--font-display); font-size: clamp(24px, 2.3vw, 34px); line-height: 1.15; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--role-text); overflow-wrap: anywhere; margin: 0; }
+:root[data-role-theme] .workspace-metric-detail { font-size: 10px; color: var(--role-muted); line-height: 1.7; margin-top: 9px; }
+:root[data-role-theme] .workspace-metric-action { color: var(--role-accent); background: transparent; border: 0; text-align: left; cursor: pointer; font-size: inherit; padding: 0; }
+:root[data-role-theme] .workspace-metric-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+:root[data-role-theme] .workspace-metric-chart { width: 96px; height: 96px; flex: 0 0 96px; }
+:root[data-role-theme] .workspace-metric-chart svg text { fill: var(--role-text); font-size: 11px; font-weight: 500; }
+:root[data-role-theme] .workspace-dashboard > section.grid { border: 0; background: transparent !important; padding: 0 !important; gap: 20px; }
+:root[data-role-theme] .workspace-dashboard > section.grid > div { border-color: var(--role-line); border-radius: 12px; }
+:root[data-role-theme] .workspace-dashboard .dashboard-project-ticker-track > div { min-width: 250px; margin-inline: 8px; padding: 12px 14px; background: var(--role-surface) !important; border-radius: 8px; }
+:root[data-role-theme] .workspace-dashboard .dashboard-project-ticker-track { animation-duration: 42s; }
+:root[data-role-theme] .workspace-dashboard .dashboard-monitoring-row { gap: 20px; }
+:root[data-role-theme] .workspace-summary-metric { border-radius: 12px; padding: 22px; box-shadow: none; }
+:root[data-role-theme] .workspace-summary-metric > div:first-child > p { font-size: 10px; text-transform: none; letter-spacing: .02em; font-weight: 500; }
+:root[data-role-theme] .workspace-summary-metric > p.text-3xl { font-size: 34px; font-family: var(--font-display); letter-spacing: -.04em; font-weight: 500; }
+/* Page families: distinct page introduction, toolbar, table and detail sections. */
+:root[data-role-theme] .workspace-page-body > :is(div, section) > header:not(.workspace-heading) { padding-bottom: 24px; margin-bottom: 26px; border-bottom: 1px solid var(--workspace-subtle-line); }
+:root[data-role-theme] .workspace-page-body :is(.lead-header, .alerts-page-header, .role-workspace__intro) { padding-bottom: 26px; margin-bottom: 24px; }
+:root[data-role-theme] .workspace-page-body :is(.lead-toolbar, .sessions-filters, .leaderboard-controls) { padding: 16px; background: var(--role-surface); border: 1px solid var(--role-line); border-radius: 10px; gap: 12px; }
+:root[data-role-theme] .workspace-page-body :is(.lead-record, .financial-project, .procurement-workspace, .alerts-inbox, .sessions-directory) { border-radius: 12px; box-shadow: none; }
+:root[data-role-theme] .workspace-page-body :is(.lead-summary, .alerts-summary, .procurement-summary) { gap: 16px; }
+:root[data-role-theme] .workspace-page-body :is(.lead-summary, .alerts-summary, .procurement-summary) > :where(div, span) { border: 1px solid var(--role-line); background: var(--role-panel); border-radius: 10px; padding: 16px 18px; }
+:root[data-role-theme] .workspace-page-body table { font-size: 12px; }
+:root[data-role-theme] .workspace-page-body table thead th { padding-block: 16px; }
+:root[data-role-theme] .workspace-page-body table tbody td { padding-block: 17px; }
+/* Shared slide panels: calm title band, readable form canvas and clear footer actions. */
+:root[data-role-theme] .workspace-slide-panel { background: var(--role-panel) !important; border-color: var(--role-line); }
+:root[data-role-theme] .workspace-slide-panel-heading { padding: 24px 28px; background: var(--role-surface); border-color: var(--role-line); }
+:root[data-role-theme] .workspace-slide-panel-heading h3 { font-size: 18px; font-weight: 500; letter-spacing: -.025em; }
+:root[data-role-theme] .workspace-slide-panel-content { padding: 28px; }
+:root[data-role-theme] .workspace-slide-panel :is(input, select, textarea) { border-radius: 8px; }
+:root[data-role-theme] :is(.lead-form, .workspace-slide-panel-content) label > span:first-child { font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: .01em; }
+:root[data-role-theme] .lead-form { gap: 22px; }
+:root[data-role-theme] .lead-form :is(fieldset, .lead-panel) { border-radius: 10px; }
+:root[data-role-theme] .lead-panel footer { background: var(--role-surface); padding: 20px 28px; }
+@media (min-width: 1600px) { :root[data-role-theme] .workspace-page-body { padding-top: 42px; } }
+@media (max-width: 1100px) {
+  :root[data-role-theme] .workspace-heading { flex-wrap: wrap; gap: 20px; }
+  :root[data-role-theme] .workspace-heading-actions { max-width: 100%; }
+  :root[data-role-theme] .workspace-metric { padding: 16px; }
+  :root[data-role-theme] .workspace-metric-chart { transform: scale(.88); transform-origin: right center; margin-left: -10px; }
+}
+@media (max-width: 767px) {
+  :root[data-role-theme] { --workspace-header-height: 60px; }
+  :root[data-role-theme] .workspace-masthead { gap: 12px; padding-inline: 18px; }
+  :root[data-role-theme] .workspace-wordmark { font-size: 12px; }
+  :root[data-role-theme] .workspace-wordmark strong { display: none; }
+  :root[data-role-theme] .workspace-location { display: none; }
+  :root[data-role-theme] .workspace-page-body { padding: 26px 18px 32px; }
+  :root[data-role-theme] .workspace-heading { padding-bottom: 22px; margin-bottom: 24px; }
+  :root[data-role-theme] .workspace-heading h1 { font-size: 27px; }
+  :root[data-role-theme] .workspace-heading-description { font-size: 12px; }
+  :root[data-role-theme] .workspace-heading-actions { width: 100%; }
+  :root[data-role-theme] .workspace-project-filter { width: 100%; min-width: 0; }
+  :root[data-role-theme] .workspace-overview > .relative > .grid { gap: 12px; }
+  :root[data-role-theme] .workspace-metric { padding: 18px 20px; }
+  :root[data-role-theme] .workspace-metric-header { margin-bottom: 8px; }
+  :root[data-role-theme] .workspace-metric-value { font-size: 32px; }
+  :root[data-role-theme] .workspace-metric-chart { transform: none; margin: 0; }
+  :root[data-role-theme] .workspace-dashboard > section.grid { gap: 16px; }
+  :root[data-role-theme] .workspace-slide-panel-content { padding: 20px; }
+  :root[data-role-theme] .workspace-slide-panel-heading { padding: 20px; }
+  :root[data-role-theme] .workspace-heading-actions > div { width: 100%; }
+  :root[data-role-theme] .workspace-heading-actions label { min-width: 0; }
+}
+
+/* Chart overlays must escape rounded metric cards and sit above adjacent cards. */
+:root[data-role-theme] .workspace-metric:is(:hover, :focus-within) { z-index: 30; }
+:root[data-role-theme] .recharts-wrapper { overflow: visible; }
+:root[data-role-theme] .recharts-tooltip-wrapper { z-index: 100; }
+:root[data-role-theme] .recharts-default-tooltip { max-width: calc(100vw - 32px); white-space: normal; overflow-wrap: anywhere; }

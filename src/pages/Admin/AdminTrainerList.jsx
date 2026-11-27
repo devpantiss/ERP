@@ -221,9 +221,9 @@ function filterEmployeeRows(employees, filters) {
   return employees.filter((employee) => {
     const matchesSearch =
       !query ||
-      employee.name.toLowerCase().includes(query) ||
-      employee.email.toLowerCase().includes(query) ||
-      employee.phone.toLowerCase().includes(query);
+      (employee.name ?? "").toLowerCase().includes(query) ||
+      (employee.email ?? "").toLowerCase().includes(query) ||
+      (employee.phone ?? "").toLowerCase().includes(query);
     const matchesCenter = filters.center === "All" || employee.center === filters.center;
     const matchesRole = filters.role === "All" || employee.role === filters.role;
     const matchesStatus = filters.status === "All" || employee.status === filters.status;

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import TableExportActions from "../../components/common/TableExportActions";
@@ -171,6 +172,8 @@ export default function CandidatePlacementSheetEnterpriseDark() {
 
   return (
     <div className="min-h-screen w-full min-w-0 max-w-full bg-[#0B1120] p-6 text-white/90 space-y-6">
+
+      <PageHeading title="Placement Candidates" description="Review candidate records, placement status and supporting documents." eyebrow="Placement management" />
 
       {/* ================= SUMMARY CARDS ================= */}
 

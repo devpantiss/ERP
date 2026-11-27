@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import EmployeeReportLink from "../../features/employee-performance/EmployeeReportLink";
 import { scopedEmployeeRecords } from "../../features/employee-performance/scopedEmployeeRecords";
 import { useAuthStore } from "../../stores/authStore";
@@ -325,15 +326,7 @@ export default function SuperAdminUserManagement() {
   return (
     <div className="min-w-0 max-w-full space-y-8 animate-in fade-in duration-700">
       {/* Header */}
-      <div className="flex min-w-0 flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black text-slate-100 flex items-center gap-3 tracking-tighter">
-            <Users size={28} className="text-red-500" /> User Management
-          </h1>
-          <p className="text-sm text-white/60 mt-1 uppercase tracking-widest font-bold">
-            {users.length} registered users across all roles
-          </p>
-        </div>
+      <PageHeading title="User Management" description={`${users.length} registered users across all roles`} eyebrow="Access control">
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
@@ -341,7 +334,7 @@ export default function SuperAdminUserManagement() {
         >
           <Plus size={16} /> Create New User
         </button>
-      </div>
+      </PageHeading>
 
       {/* Role Stats Cards */}
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

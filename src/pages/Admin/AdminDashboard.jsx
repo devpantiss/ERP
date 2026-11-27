@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import EmployeeLeaderboard from "../../features/leaderboard/EmployeeLeaderboard";
 import OperationalAlerts from "../../components/monitoring/OperationalAlerts";
 import { useEffect, useMemo, useState } from "react";
@@ -33,11 +34,12 @@ const AdminDashboard = ({ level = "project" }) => {
   }, [fetchEmployees, fetchProjects]);
 
   return (
-    <div className="w-full min-w-0 max-w-full bg-transparent space-y-0">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{isCenter ? "Center Incharge Dashboard" : "Project Head Dashboard"}</h1>
-        <p className="mt-2 text-sm text-slate-400">{isCenter ? "Monitor your center’s team, admissions, training and delivery progress." : "Monitor your assigned projects, center teams, admissions and delivery progress."}</p>
-      </header>
+    <div className="workspace-dashboard w-full min-w-0 max-w-full bg-transparent space-y-0">
+      <PageHeading
+        title={isCenter ? "Center Incharge Dashboard" : "Project Head Dashboard"}
+        eyebrow={isCenter ? "Center operations" : "Project operations"}
+        description={isCenter ? "Monitor your center’s team, admissions, training and delivery progress." : "Monitor your assigned projects, center teams, admissions and delivery progress."}
+      />
       {isCenter && <OperationalAlerts level="center" compact />}
       <Section1
         heading={isCenter ? "Center Overview" : "Project Overview"}

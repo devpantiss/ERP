@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import EmployeeLeaderboard from "../../features/leaderboard/EmployeeLeaderboard";
 import OperationalAlerts from "../../components/monitoring/OperationalAlerts";
 import { createElement, useEffect, useMemo, useState } from "react";
@@ -230,18 +231,8 @@ export default function SuperAdminDashboard() {
   const portfolioTimeline = getPortfolioTimeline(visibleProjects);
 
   return (
-    <div className="space-y-7 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight text-slate-100">
-            <LayoutDashboard size={31} className="text-red-500" />
-            Super Admin Dashboard
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/58">
-            Project-wide command overview across centers, candidates, staff, training completion, mobilization, and placements.
-          </p>
-        </div>
-
+    <div className="workspace-dashboard space-y-7 animate-in fade-in duration-500">
+      <PageHeading title="Super Admin Dashboard" eyebrow="Portfolio & governance" description="Project-wide command overview across centers, candidates, staff, training completion, mobilization, and placements.">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="block min-w-[250px]">
             <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
@@ -269,7 +260,7 @@ export default function SuperAdminDashboard() {
             </p>
           </div>
         </div>
-      </div>
+      </PageHeading>
 
       <section aria-labelledby="vertical-overview-heading" className="space-y-4">
         <h2 id="vertical-overview-heading" className="text-lg font-semibold tracking-tight text-slate-100">Portfolio Overview</h2>
@@ -282,7 +273,7 @@ export default function SuperAdminDashboard() {
 
       <section aria-labelledby="vertical-outcomes-heading" className="space-y-4">
         <h2 id="vertical-outcomes-heading" className="text-lg font-semibold tracking-tight text-slate-100">Training & Placement Outcomes</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+        <div className="dashboard-outcomes-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           <TargetMetricCard icon={GraduationCap} label="Enrolled" value={totals.enrolled} target={targets.enrolled} sub="Against mobilized candidates" tone="emerald" />
           <TargetMetricCard icon={Target} label="Trained" value={totals.trainedCandidates} target={targets.trained} sub="Against enrolled learners" tone="violet" />
           <TargetMetricCard icon={BadgeCheck} label="Certified" value={totals.certifiedCandidates} target={targets.certified} sub="Against trained learners" tone="amber" />
@@ -487,7 +478,7 @@ function SimpleMetricCard({ icon: Icon, label, value, sub, tone }) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
+    <div className="workspace-summary-metric rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
         <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${tones[tone] || tones.red}`}>
@@ -514,7 +505,7 @@ function TargetMetricCard({ icon: Icon, label, value, target, sub, tone }) {
   const pie = targetPie(value, safeTarget);
 
   return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
+    <div className="workspace-summary-metric rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
         <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${palette.card}`}>

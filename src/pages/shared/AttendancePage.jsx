@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useLocation } from "react-router-dom";
 import { useCenterIncharge } from "./useCenterIncharge";
 import { useEffect, useRef, useState } from "react";
@@ -181,13 +182,7 @@ const AttendancePage = ({ employeeId = "EMP-0001", eyebrow = "HR Entitlement" })
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header */}
-        <div>
-          <p className="text-xs tracking-widest text-cyan-400 uppercase mb-2 font-medium">{eyebrow}</p>
-          <h1 className="text-2xl font-semibold">Attendance Management</h1>
-          <p className="text-sm text-white/60">
-            Photo & location verified daily attendance
-          </p>
-        </div>
+        <PageHeading title="Attendance Management" description="Photo & location verified daily attendance" eyebrow={eyebrow} />
 
         {/* Analytics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

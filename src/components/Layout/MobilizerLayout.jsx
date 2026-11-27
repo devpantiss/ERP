@@ -1,19 +1,11 @@
+import { getMobileNavigation } from "../Sidebars/roleNavigation";
+import WorkspacePage from "../common/WorkspacePage";
+import WorkspaceHeader from "../common/WorkspaceHeader";
+import useRoleTheme from "../../theme/useRoleTheme";
 import { Outlet } from "react-router-dom";
 import MobilizerSidebar from "../Sidebars/MobilizerSidebar";
 import MobileBottomDock from "../common/MobileBottomDock";
-import {
-  LayoutDashboard,
-  Users,
-  CalendarCheck2,
-  Briefcase,
-  UserCheck,
-  CalendarDays,
-  IndianRupee,
-  Receipt,
-  MessageSquareWarning,
-  UserRoundPen,
-  MapPinned,
-} from "lucide-react";
+import { LayoutDashboard, Users, CalendarCheck2 } from "lucide-react";
 
 /* ─── Dock config ─── */
 const DOCK_ITEMS = [
@@ -22,21 +14,6 @@ const DOCK_ITEMS = [
   { label: "Enrollment", shortLabel: "Enroll", path: "/mobilizer/student-enrollment", icon: Users },
 ];
 
-const DRAWER_ITEMS = [
-  {
-    label: "HR Entitlement",
-    icon: Briefcase,
-    children: [
-      { label: "Attendance", path: "/mobilizer/hr/attendance", icon: UserCheck },
-      { label: "Leave Management", path: "/mobilizer/hr/leave", icon: CalendarDays },
-      { label: "Tour Application", path: "/mobilizer/hr/tour", icon: MapPinned },
-      { label: "Salary", path: "/mobilizer/hr/salary", icon: IndianRupee },
-      { label: "Reimbursement", path: "/mobilizer/hr/reimbursement", icon: Receipt },
-    ],
-  },
-  { label: "Grievance Portal", path: "/mobilizer/grievance", icon: MessageSquareWarning },
-  { label: "Profile", path: "/mobilizer/profile", icon: UserRoundPen },
-];
 
 const ACCENT = {
   activeBg: "bg-yellow-400/15",
@@ -46,8 +23,9 @@ const ACCENT = {
 };
 
 const MobilizerLayout = () => {
+  useRoleTheme("mobilizer");
   return (
-    <div className="flex min-h-screen bg-[#030712] text-white relative">
+    <div className="role-shell flex min-h-screen bg-[#030712] text-white relative">
 
       {/* ================= SIDEBAR ================= */}
       <MobilizerSidebar />
@@ -79,8 +57,9 @@ const MobilizerLayout = () => {
 
         {/* ================= CONTENT AREA ================= */}
         <main className="relative z-10 flex-1 pb-20 md:pb-0">
+          <WorkspaceHeader role="Mobilizer" basePath="/mobilizer" />
           <div className="max-w-[1600px] mx-auto px-4 md:px-6 py-6">
-            <Outlet />
+            <WorkspacePage><Outlet /></WorkspacePage>
           </div>
         </main>
 
@@ -89,7 +68,7 @@ const MobilizerLayout = () => {
       {/* ================= MOBILE DOCK ================= */}
       <MobileBottomDock
         dockItems={DOCK_ITEMS}
-        drawerItems={DRAWER_ITEMS}
+        drawerItems={getMobileNavigation("mobilizer", DOCK_ITEMS)}
         accentClass={ACCENT}
         roleLabel="Mobilize Hub"
       />

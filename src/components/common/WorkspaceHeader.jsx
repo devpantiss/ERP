@@ -1,0 +1,29 @@
+import BrandMark from "./BrandMark";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+
+const SECTION_LABELS = {
+  dashboard: "Overview", hr: "HR entitlement", "student-enrollment": "Candidate enrollment",
+  "teaching-management": "Teaching management", "live-feed": "Live monitoring",
+  "community-engagement": "Community engagement", "exposure-visits": "Exposure visits",
+  "placement-list": "Placement list", "job-openings": "Job openings",
+};
+
+export default function WorkspaceHeader({ role, basePath }) {
+  const { pathname } = useLocation();
+  const section = pathname.split("/").filter(Boolean)[1] || "dashboard";
+  const label = SECTION_LABELS[section] || section.replaceAll("-", " ");
+
+  return (
+    <header className="workspace-masthead">
+      <Link to={`${basePath}/dashboard`} className="workspace-wordmark" aria-label={`${role} dashboard`}>
+        <span className="workspace-wordmark-icon"><BrandMark /></span>
+        <span>Pantiss <strong>Workspace</strong></span>
+      </Link>
+      <div className="workspace-location" aria-label="Current workspace">
+        <span>{role}</span><ChevronRight size={13} aria-hidden="true" /><span className="workspace-location-current">{label}</span>
+      </div>
+      <span className="workspace-role-badge"><i aria-hidden="true" />{role}</span>
+    </header>
+  );
+}
