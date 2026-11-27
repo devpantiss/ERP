@@ -30,10 +30,10 @@
 .login-story { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; padding: 36px clamp(32px, 4vw, 64px); background: var(--login-story); color: var(--login-story-text); }
 .login-story::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 38%, var(--login-story-glow), transparent 65%), linear-gradient(var(--login-grid) 1px, transparent 1px), linear-gradient(90deg, var(--login-grid) 1px, transparent 1px); background-size: auto, 64px 64px, 64px 64px; mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent); }
 .login-brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; width: fit-content; }
-.login-brand strong { display: block; font-size: 17px; font-weight: 600; letter-spacing: .16em; }
+.login-brand strong { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.035em; }
 .login-brand small { display: block; margin-top: 2px; font-size: 10px; letter-spacing: .1em; color: var(--login-story-muted); }
-.brand-icon { display: block; position: relative; flex-shrink: 0; width: 36px; aspect-ratio: 420 / 520; overflow: hidden;  }
-.brand-icon img { position: absolute; width: 380.952%; max-width: none; height: auto; left: -21.428%; top: -25.962%; filter: url(#pantiss-remove-background); }
+.brand-icon { display: block; flex-shrink: 0; width: 40px; aspect-ratio: 1; }
+.brand-icon img { display: block; position: static; width: 100%; max-width: 100%; height: 100%; object-fit: contain; }
 .login-story-content { margin: auto 0; padding: 52px 0 64px; animation: login-enter .8s ease both; }
 .login-emblem { width: 170px; height: 186px; display: grid; place-items: center; margin-bottom: 36px; position: relative; }
 .login-emblem::before { content: ""; position: absolute; width: 180px; height: 180px; border: 1px solid var(--login-story-line); border-radius: 50%; }
@@ -100,7 +100,74 @@
   .login-footer { padding-top: 12px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .login-page *, .login-page *::before { animation: none !important; transition: none !important; } }
-.login-filter-defs { position: absolute; pointer-events: none; }
 .login-story { transition: background-color .35s ease; }
 .login-submit { transition: background-color .25s, border-color .25s, transform .2s; }
 
+
+/* Both entry portals keep the field visible while their option menu is open. */
+@supports (appearance: base-select) {
+  .login-page .login-select-wrap select, .login-page select::picker(select) { appearance: base-select; }
+  .login-page select::picker-icon { display: none; }
+  .login-page select::picker(select) {
+    position-area: block-end; justify-self: anchor-center; position-try-fallbacks: flip-block; position-try-order: normal;
+    inset: auto; margin: 8px 0; min-width: anchor-size(width); max-width: calc(100vw - 32px); max-height: 280px;
+    overflow-y: auto; padding: 6px; border: 1px solid var(--login-border); border-radius: 8px;
+    background: var(--login-surface); color: var(--login-text); font: inherit; font-size: 12px;
+  }
+  .login-page select option { padding: 10px 12px; min-height: 40px; border-radius: 5px; white-space: normal; }
+  .login-page select option:is(:hover, :focus-visible, :checked) { background: var(--login-focus); color: var(--login-link); }
+}
+
+/* The client portal mirrors the staff layout; switching moves the two panels. */
+.login-page { --login-form-travel: 54vw; --login-story-travel: 46vw; overflow: hidden; }
+.login-page.client-access-login { grid-template-columns: minmax(480px, 1.08fr) minmax(360px, .92fr); }
+.page-fade-in:has(.login-portal-switch) { animation: none; }
+.login-portal-switch :is(.login-story-content, .login-panel) { animation: none; }
+.client-access-login.login-portal-switch > .login-story { animation: client-story-slide 650ms cubic-bezier(.22,1,.36,1) both; z-index: 2; }
+.client-access-login.login-portal-switch > .login-workspace { animation: client-form-slide 650ms cubic-bezier(.22,1,.36,1) both; }
+.staff-access-login.login-portal-switch > .login-story { animation: staff-story-slide 650ms cubic-bezier(.22,1,.36,1) both; z-index: 2; }
+.staff-access-login.login-portal-switch > .login-workspace { animation: staff-form-slide 650ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes client-story-slide { from { transform: translateX(calc(-1 * var(--login-form-travel))); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+@keyframes client-form-slide { from { transform: translateX(var(--login-story-travel)); opacity: .3; } to { transform: translateX(0); opacity: 1; } }
+@keyframes staff-story-slide { from { transform: translateX(var(--login-form-travel)); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+@keyframes staff-form-slide { from { transform: translateX(calc(-1 * var(--login-story-travel))); opacity: .3; } to { transform: translateX(0); opacity: 1; } }
+@media (max-width: 900px) {
+  .login-page { --login-form-travel: 57.5vw; --login-story-travel: 42.5vw; }
+  .login-page.client-access-login { grid-template-columns: 1.15fr .85fr; }
+}
+@media (max-width: 680px) {
+  .client-access-login > .login-story { order: -1; }
+  .login-page.login-portal-switch > .login-story { animation: none; }
+  .login-page.login-portal-switch > .login-workspace { animation: login-enter 300ms ease both; }
+}
+
+@media (max-width: 680px) { .login-brand strong { font-size: 18px; } .login-footer { flex-wrap: wrap; } }
+
+/* Moving light and particles stay behind the interactive form controls. */
+.login-workspace { position: relative; isolation: isolate; overflow: hidden; }
+.login-workspace::before,
+.login-workspace::after { content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none; }
+.login-workspace::before {
+  background: radial-gradient(ellipse at 18% 20%, color-mix(in srgb, var(--login-accent) 20%, transparent), transparent 50%), radial-gradient(ellipse at 88% 80%, color-mix(in srgb, var(--login-eyebrow) 7%, transparent), transparent 48%);
+  opacity: .4;
+  animation: login-ambient-drift 10s ease-in-out infinite alternate;
+}
+.login-workspace::after {
+  background-image: radial-gradient(circle at 28% 32%, var(--login-text) 1.5px, transparent 3px), radial-gradient(circle at 70% 65%, var(--login-text) 1.5px, transparent 3px), linear-gradient(var(--login-grid) 1px, transparent 1px), linear-gradient(90deg, var(--login-grid) 1px, transparent 1px);
+  background-size: 240px 230px, 330px 310px, 64px 64px, 64px 64px;
+  opacity: .7;
+  mask-image: radial-gradient(ellipse at center, var(--login-text), transparent 78%);
+  animation: login-texture-drift 12s linear infinite alternate;
+}
+@keyframes login-ambient-drift {
+  0% { transform: translate3d(-9%, -8%, 0) scale(1); }
+  50% { transform: translate3d(5%, -1%, 0) scale(1.1); }
+  100% { transform: translate3d(12%, 10%, 0) scale(1.2); }
+}
+@keyframes login-texture-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100px, 120px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-workspace::before, .login-workspace::after { animation: none !important; transform: none; }
+}

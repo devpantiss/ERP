@@ -156,7 +156,7 @@ const SuperAdminModuleContent = lazy(() => import("./pages/SuperAdmin/SuperAdmin
 
 // ─── Suspense fallback ───────────────────────────────────────────────────────
 const PageFallback = (
-  <div className="fixed inset-0 flex items-center justify-center bg-[#060810] z-[9999]">
+  <div className="application-loading-screen">
     <Loader />
   </div>
 );

@@ -10,7 +10,7 @@ export default function MetricCard({ title, icon, value, detail, chart }) {
           <p className="workspace-metric-value">{value}</p>
           <div className="workspace-metric-detail">{detail}</div>
         </div>
-        <div className="workspace-metric-chart">{chart}</div>
+        {chart && <div className="workspace-metric-chart">{chart}</div>}
       </div>
     </article>
   );

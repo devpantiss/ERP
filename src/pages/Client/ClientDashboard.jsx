@@ -1,8 +1,14 @@
+import MetricCard from "../../components/common/MetricCard";
+import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   Award,
+  Building2,
+  FolderKanban as FolderIcon,
+  Users,
+  BriefcaseBusiness,
   CalendarDays,
   Clock3,
   IndianRupee,
@@ -41,19 +47,19 @@ const DELIVERY_ICON = {
 };
 
 const DELIVERY_COLORS = {
-  enrolled: "#5eead4",
-  certified: "#86efac",
-  placed: "#93c5fd",
-  retention: "#d6b56d",
+  enrolled: "var(--client-chart-primary)",
+  certified: "var(--client-chart-success)",
+  placed: "var(--client-chart-secondary)",
+  retention: "var(--client-chart-gold)",
 };
 
 const PLACEMENT_COLORS = {
-  district: ["#5eead4", "#d6b56d"],
+  district: ["var(--client-chart-primary)", "var(--client-chart-gold)"],
   location: {
-    "Odisha district": "#5eead4",
-    "Outside Odisha": "#93c5fd",
+    "Odisha district": "var(--client-chart-primary)",
+    "Outside Odisha": "var(--client-chart-secondary)",
   },
-  local: ["#5eead4", "#93c5fd"],
+  local: ["var(--client-chart-primary)", "var(--client-chart-secondary)"],
 };
 
 const formatNumber = (value) => new Intl.NumberFormat("en-IN").format(value || 0);
@@ -64,17 +70,23 @@ export default function ClientDashboard() {
   const deliveryMetrics = getClientDeliveryMetrics(projects);
   const placementGeography = getClientPlacementGeography(projects);
 
+  if (!projects.length) return <section><Header eyebrow="Client dashboard" title="Your portfolio awaits." description={`Welcome to the ${client.name} partner workspace.`} /><ClientEmptyState /></section>;
+
   return (
-    <section className="space-y-6">
+    <section className="workspace-dashboard client-dashboard space-y-6">
       <Header
         eyebrow="Client Dashboard"
-        title={`${client.name} project tracking`}
-        description="A focused view of project delivery, center performance, enrollment, attendance, placement, and open delivery risks."
+        title={`${client.name} Dashboard`}
+        description="Review project delivery, training outcomes, placement progress, and upcoming milestones across your portfolio."
+        action={{ to: "/client/reports", label: "Explore reports" }}
       />
 
-      <AgendaSection projects={projects} />
-
-      <DashboardRoiSection projects={projects} />
+      <div className="client-portfolio-stats">
+        <ClientPortfolioStat icon={FolderIcon} label="Portfolio projects" value={projects.length} caption="Across your portfolio" />
+        <ClientPortfolioStat icon={Building2} label="Training centers" value={projects.reduce((total, project) => total + getProjectSummary(project).centers, 0)} caption="Connected delivery network" />
+        <ClientPortfolioStat icon={Users} label="Learners enrolled" value={deliveryMetrics.metrics.find((metric) => metric.id === "enrolled")?.actual || 0} caption="Across assigned projects" />
+        <ClientPortfolioStat icon={BriefcaseBusiness} label="Candidates placed" value={deliveryMetrics.metrics.find((metric) => metric.id === "placed")?.actual || 0} caption="Recorded placement outcomes" />
+      </div>
 
       <section className="overflow-hidden rounded-3xl border border-violet-200/10 bg-[#12071f]/80 shadow-xl shadow-black/20">
         <div className="border-b border-white/10 p-5 md:flex md:items-end md:justify-between">
@@ -103,6 +115,8 @@ export default function ClientDashboard() {
         </div>
       </section>
 
+      <DashboardRoiSection projects={projects} />
+      <AgendaSection projects={projects} />
       <PlacementGeographySection geography={placementGeography} />
 
       <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20">
@@ -510,19 +524,19 @@ function PlacementBarCard({ data }) {
       <div className="mt-5 h-72">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={activeData} margin={{ bottom: 52, left: -18, right: 8, top: 8 }}>
-            <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
+            <CartesianGrid stroke="var(--role-line)" vertical={false} />
             <XAxis
               dataKey="location"
               angle={-28}
               height={64}
               interval={0}
               textAnchor="end"
-              tick={{ fill: "rgba(255,255,255,0.52)", fontSize: 11 }}
+              tick={{ fill: "var(--role-muted)", fontSize: 11 }}
               tickLine={false}
             />
             <YAxis
               axisLine={false}
-              tick={{ fill: "rgba(255,255,255,0.52)", fontSize: 11 }}
+              tick={{ fill: "var(--role-muted)", fontSize: 11 }}
               tickLine={false}
             />
             <Tooltip content={<PlacementTooltip />} cursor={{ fill: "rgba(94,234,212,0.08)" }} />
@@ -556,7 +570,7 @@ function PlacementTooltip({ active, payload }) {
 
 function TargetMetricCard({ metric }) {
   const Icon = DELIVERY_ICON[metric.id] || TrendingUp;
-  const color = DELIVERY_COLORS[metric.id] || "#a78bfa";
+  const color = DELIVERY_COLORS[metric.id] || "var(--client-chart-primary)";
 
   return (
     <article className="rounded-3xl border border-white/10 bg-black/20 p-4">
@@ -583,7 +597,7 @@ function MiniDonut({ percentage, color }) {
     <div
       className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full"
       style={{
-        background: `conic-gradient(${color} 0deg ${percentage * 3.6}deg, rgba(255,255,255,0.09) ${percentage * 3.6}deg 360deg)`,
+        background: `conic-gradient(${color} 0deg ${percentage * 3.6}deg, var(--role-line) ${percentage * 3.6}deg 360deg)`,
       }}
     >
       <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#12071f] text-[11px] font-semibold text-white">
@@ -601,7 +615,7 @@ function TargetDonut({ metrics, percentage }) {
       <div
         className="mx-auto mt-6 flex h-48 w-48 items-center justify-center rounded-full"
         style={{
-          background: `conic-gradient(#5eead4 0deg ${percentage * 3.6}deg, rgba(255,255,255,0.08) ${percentage * 3.6}deg 360deg)`,
+          background: `conic-gradient(var(--client-chart-primary) 0deg ${percentage * 3.6}deg, var(--role-line) ${percentage * 3.6}deg 360deg)`,
         }}
       >
         <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full border border-white/10 bg-[#12071f] text-center shadow-inner shadow-black/40">
@@ -622,16 +636,12 @@ function TargetDonut({ metrics, percentage }) {
   );
 }
 
-export function Header({ eyebrow, title, description }) {
-  return (
-    <div className="inner-client-heading rounded-3xl border border-violet-200/10 bg-[#12071f]/75 p-6 shadow-xl shadow-black/20">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
-        {eyebrow}
-      </p>
-      <h1 className="mt-3 text-3xl font-semibold text-white md:text-4xl">{title}</h1>
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-white/55">{description}</p>
-    </div>
-  );
+export function Header(props) {
+  return <ClientPageHeader {...props} />;
+}
+
+function ClientPortfolioStat({ icon: Icon, label, value, caption }) {
+  return <MetricCard title={label} icon={<Icon size={18} />} value={formatNumber(value)} detail={caption} />;
 }
 
 export function Stat({ icon: Icon, label, value, caption }) {

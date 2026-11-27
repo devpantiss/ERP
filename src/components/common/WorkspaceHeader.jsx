@@ -1,3 +1,4 @@
+import { PRODUCT_BRAND } from "../../config/brand";
 import BrandMark from "./BrandMark";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
@@ -18,7 +19,7 @@ export default function WorkspaceHeader({ role, basePath }) {
     <header className="workspace-masthead">
       <Link to={`${basePath}/dashboard`} className="workspace-wordmark" aria-label={`${role} dashboard`}>
         <span className="workspace-wordmark-icon"><BrandMark /></span>
-        <span>Pantiss <strong>Workspace</strong></span>
+        <span className="workspace-brand-copy"><strong>{PRODUCT_BRAND.name}</strong><small>{PRODUCT_BRAND.initiative}</small></span>
       </Link>
       <div className="workspace-location" aria-label="Current workspace">
         <span>{role}</span><ChevronRight size={13} aria-hidden="true" /><span className="workspace-location-current">{label}</span>

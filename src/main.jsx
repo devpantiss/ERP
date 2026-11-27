@@ -7,11 +7,13 @@ import './theme/workspaceLayout.css'
 import './theme/innerPages.css'
 import './theme/workspaceRevamp.css'
 import App from './App.jsx'
+import AppStartup from './components/common/AppStartup'
+import './theme/brand.css'
 import "leaflet/dist/leaflet.css";
 
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <AppStartup><App /></AppStartup>
   </StrictMode>,
 )

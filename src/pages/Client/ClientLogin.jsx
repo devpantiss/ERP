@@ -1,12 +1,20 @@
+import { PRODUCT_BRAND } from "../../config/brand";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowRight, Building2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, ChevronDown, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { AuthBrandIcon } from "../../components/common/AuthBrand";
+import "../Home2.css";
+import "./clientPortal.css";
 import { CLIENT_ACCOUNTS } from "./clientPortalData";
+
+const preloadStaffLogin = () => import("../Home2").catch(() => {});
 
 const GENERATED_CLIENT_ACCOUNTS_KEY = "generatedClientAccounts";
 
 export default function ClientLogin() {
+  const { state } = useLocation();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const [generatedAccounts, setGeneratedAccounts] = useState([]);
   const clientAccounts = useMemo(() => [...CLIENT_ACCOUNTS, ...generatedAccounts], [generatedAccounts]);
   const [clientId, setClientId] = useState(CLIENT_ACCOUNTS[0].id);
@@ -22,11 +30,6 @@ export default function ClientLogin() {
       setGeneratedAccounts([]);
     }
   }, []);
-
-  const selectedClient = useMemo(
-    () => clientAccounts.find((client) => client.id === clientId) || clientAccounts[0] || CLIENT_ACCOUNTS[0],
-    [clientAccounts, clientId]
-  );
 
   const selectClient = (id) => {
     const nextClient = clientAccounts.find((client) => client.id === id) || clientAccounts[0] || CLIENT_ACCOUNTS[0];
@@ -64,121 +67,49 @@ export default function ClientLogin() {
   };
 
   return (
-    <main className="client-portal min-h-screen overflow-hidden bg-[#06090d] text-white">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(20,83,45,0.16),transparent_34%),linear-gradient(180deg,rgba(15,23,42,0.92),rgba(2,6,11,0.98))]" />
-        <div className="absolute inset-0 opacity-[0.12] bg-[linear-gradient(to_right,rgba(148,163,184,0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.12)_1px,transparent_1px)] bg-size-[52px_52px]" />
-      </div>
+    <main className={`login-page client-access-login${state?.authSwitch ? " login-portal-switch" : ""}`}>
 
-      <section className="relative mx-auto grid min-h-screen w-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_440px]">
-        <div className="space-y-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-500/10 px-4 py-2 text-sm text-violet-200">
-            <ShieldCheck size={17} />
-            Client Access Portal
+      <section className="login-workspace" aria-labelledby="client-login-title">
+        <div className="login-workspace-top"><span className="login-portal-label">Skill development ERP</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> Client portal</span></div>
+        <div className="login-panel">
+          <div className="login-heading">
+            <span className="login-eyebrow">Your portfolio awaits</span>
+            <h2 id="client-login-title">Welcome back</h2>
+            <p>Sign in to review your projects and track their progress.</p>
           </div>
-          <div>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-white md:text-6xl">
-              Track your funded projects from enrollment to placement.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-white/60">
-              Review live delivery, center performance, attendance, candidate volumes,
-              placement conversion, and open operational risks for your portfolio.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              ["Project health", "Live"],
-              ["Center metrics", "Daily"],
-              ["Placement view", "Tracked"],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                <p className="text-2xl font-semibold text-violet-200">{value}</p>
-                <p className="mt-1 text-sm text-white/45">{label}</p>
-              </div>
-            ))}
-          </div>
+          <form onSubmit={submit} className="login-form">
+            <label className="login-field"><span>Organization</span><span className="login-select-wrap">
+              <select value={clientId} onChange={(event) => selectClient(event.target.value)}>
+                {clientAccounts.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+              </select><ChevronDown size={16} aria-hidden="true" />
+            </span></label>
+            <Field label="Work email" type="email" value={email} onChange={setEmail} invalid={Boolean(error)} autoComplete="username" />
+            <div className="login-password">
+              <Field label="Password" type={showPassword ? "text" : "password"} value={password} onChange={setPassword} invalid={Boolean(error)} autoComplete="current-password" />
+              <button type="button" className="login-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+            </div>
+            {error && <p id="client-login-error" className="login-error" role="alert">{error}</p>}
+            <button type="submit" className="login-submit">Sign in <ArrowRight size={17} aria-hidden="true" /></button>
+          </form>
+          <div className="login-client"><span>Part of the Pantiss team?</span><Link to="/" state={{ authSwitch: true }} onMouseEnter={preloadStaffLogin} onFocus={preloadStaffLogin}>Go to staff portal <ArrowRight size={14} aria-hidden="true" /></Link></div>
+          <details className="login-demo"><summary>Demo access</summary><p>Demo organizations use password <code>client123</code>. New clients use the password provided by their project administrator.</p></details>
         </div>
-
-        <form
-          onSubmit={submit}
-          className="rounded-[28px] border border-violet-200/15 bg-[#12071f]/90 p-6 shadow-2xl shadow-violet-950/40 backdrop-blur"
-        >
-          <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-300">
-              Sign in
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">Client Dashboard</h2>
-          </div>
-
-          <label className="block text-sm text-white/55">Client</label>
-          <div className="mt-2 grid gap-2">
-            {clientAccounts.map((client) => (
-              <button
-                key={client.id}
-                type="button"
-                onClick={() => selectClient(client.id)}
-                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
-                  client.id === clientId
-                    ? "border-violet-300/50 bg-violet-500/15 text-white"
-                    : "border-white/10 bg-white/[0.03] text-white/65 hover:border-violet-300/30"
-                }`}
-              >
-                <Building2 size={18} className="text-violet-300" />
-                <span>
-                  <span className="block text-sm font-semibold">{client.name}</span>
-                  <span className="text-xs text-white/40">{client.contact}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-5 space-y-4">
-            <Field icon={Mail} label="Email" value={email} onChange={setEmail} />
-            <Field
-              icon={LockKeyhole}
-              label="Password"
-              type="password"
-              value={password}
-              onChange={setPassword}
-            />
-          </div>
-
-          {error && (
-            <p className="mt-4 rounded-xl border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-500 px-5 py-3 font-semibold text-white transition hover:bg-violet-400"
-          >
-            Open {selectedClient.name} Dashboard
-            <ArrowRight size={18} />
-          </button>
-
-          <p className="mt-4 rounded-2xl border border-violet-300/15 bg-violet-500/10 px-4 py-3 text-xs leading-5 text-violet-100/80">
-            Demo clients use password <span className="font-semibold text-white">client123</span>. New project clients use the generated password from Super Admin project creation.
-          </p>
-        </form>
+        <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>{PRODUCT_BRAND.initiative}</span></footer>
       </section>
+      <aside className="login-story" aria-label="SkillAxis, a Pantiss Skill Universe initiative">
+        <Link to="/" className="login-brand" aria-label="SkillAxis home"><AuthBrandIcon /><span><strong>{PRODUCT_BRAND.name}</strong><small>Skill division ERP</small></span></Link>
+        <div className="login-story-content">
+          <div className="login-emblem"><AuthBrandIcon /></div>
+          <p className="login-eyebrow">{PRODUCT_BRAND.initiative}</p>
+          <h1>One platform. Every skill.<br />Endless possibilities.</h1>
+          <p className="login-story-description">One connected workspace to follow your projects, review delivery, and see the difference your partnership makes.</p>
+        </div>
+        <div className="login-story-footer"><span>Learn</span><i /><span>Upskill</span><i /><span>Empower</span></div>
+      </aside>
     </main>
   );
 }
 
-function Field({ icon: Icon, label, value, onChange, type = "text" }) {
-  return (
-    <label className="block">
-      <span className="text-sm text-white/55">{label}</span>
-      <span className="mt-2 flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
-        <Icon size={18} className="text-violet-300" />
-        <input
-          type={type}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
-        />
-      </span>
-    </label>
-  );
+function Field({ label, value, onChange, type = "text", autoComplete, invalid }) {
+  return <label className="login-field"><span>{label}</span><input required type={type} value={value} onChange={(event) => onChange(event.target.value)} autoComplete={autoComplete} aria-invalid={invalid || undefined} aria-describedby={invalid ? "client-login-error" : undefined} /></label>;
 }

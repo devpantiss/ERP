@@ -1,6 +1,6 @@
-# Pantiss ERP
+# SkillAxis
 
-Pantiss ERP is a role-based React and Vite application for program delivery, training, placement, HR entitlement, approvals, finance, live monitoring, and client reporting.
+SkillAxis, a Pantiss Skill Universe initiative, is a role-based React and Vite application for program delivery, training, placement, HR entitlement, approvals, finance, live monitoring, and client reporting.
 
 ## Role-Based App Flow
 

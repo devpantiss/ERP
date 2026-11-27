@@ -1,3 +1,4 @@
+import ClientPageHeader from "./ClientPageHeader";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -139,7 +140,8 @@ export default function ClientSuccessStory() {
   };
 
   return (
-    <section className="space-y-7">
+    <section className="client-stories space-y-7">
+      <ClientPageHeader eyebrow="Stories of change" title="Success Stories" description={`Learner voices from your ${projects.length} ${projects.length === 1 ? "program" : "programs"} — new skills, greater confidence, and meaningful careers.`} />
       <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-6 shadow-xl shadow-black/20">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionTitle eyebrow="Text Testimony" title={`${client.name} learner voices`} />
@@ -186,11 +188,11 @@ export default function ClientSuccessStory() {
 
       <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-6 shadow-xl shadow-black/20">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <SectionTitle eyebrow="Video Testimony" title="Learner video slider" />
+          <SectionTitle eyebrow="Video Testimony" title="Stories in motion" />
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100">
               <Video size={14} />
-              Zoho overlay playback
+              Learner perspectives
             </div>
             <button
               type="button"
@@ -279,7 +281,7 @@ function TestimonialCard({ testimonial }) {
 function VideoTestimonySlide({ testimonial, onOpen }) {
   return (
     <article className="group overflow-hidden rounded-3xl border border-white/10 bg-black/25 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:border-violet-300/35">
-      <button type="button" onClick={onOpen} className="relative block h-64 w-full overflow-hidden text-left sm:h-72">
+      <button type="button" onClick={onOpen} className="client-media-surface relative block h-64 w-full overflow-hidden text-left sm:h-72">
         <img src={testimonial.poster} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
         <div className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur">

@@ -531,12 +531,12 @@ export default function ClientReports() {
 
             <div className="relative h-[620px] overflow-hidden rounded-2xl border border-white/10 bg-slate-950">
               {previewLoading ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300">
+                <div role="status" aria-live="polite" className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300">
                   <LoaderCircle size={26} className="animate-spin text-violet-300" />
                   <p className="text-sm font-semibold">Preparing preview...</p>
                 </div>
               ) : previewError ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-slate-400">
+                <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-slate-400">
                   <FileText size={34} className="mb-3 text-slate-600" />
                   <p className="text-sm font-semibold">{previewError}</p>
                 </div>

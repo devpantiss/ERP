@@ -1,7 +1,5 @@
+import { PRODUCT_BRAND } from "../../config/brand";
+
 export default function BrandMark({ className = "" }) {
-  return (
-    <svg className={className} viewBox="85 125 430 535" width="28" height="34" role="img" aria-label="Pantiss logo" focusable="false">
-      <image href="/images/brand/pantiss-logo.png" width="1600" height="822" />
-    </svg>
-  );
+  return <img className={`skillaxis-brand-mark ${className}`} src={PRODUCT_BRAND.icon} alt={`${PRODUCT_BRAND.name} icon`} width="32" height="32" decoding="async" />;
 }

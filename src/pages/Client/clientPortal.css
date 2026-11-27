@@ -1,0 +1,74 @@
+/* Client identity uses the same neutral console surfaces as the staff roles. */
+:root[data-role-theme="client"] {
+  --role-primary: #3f5f9a;
+  --role-primary-hover: #335080;
+  --role-accent: #b3c5e7;
+  --role-soft: #3f5f9a20;
+  --role-glow: #3f5f9a0a;
+  --client-chart-primary: #8daee8;
+  --client-chart-secondary: #b3a1d3;
+  --client-chart-success: #80b69b;
+  --client-chart-gold: #c8af78;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-role-theme="client"] {
+    --role-accent: #3f5f9a;
+    --client-chart-primary: #3f5f9a;
+    --client-chart-secondary: #8266a8;
+    --client-chart-success: #3d7f60;
+    --client-chart-gold: #9c7938;
+  }
+}
+.login-page.client-access-login {
+  --login-accent: #3f5f9a;
+  --login-accent-hover: #335080;
+  --login-focus: #3f5f9a24;
+  --login-story: #172438;
+  --login-story-glow: #8daee830;
+  --login-story-muted: #b7c3d5;
+  --login-eyebrow: #b3c5e7;
+  --login-role-light: #b3c5e7;
+}
+:root[data-role-theme="client"] .client-portal {
+  --client-bg: var(--role-canvas); --client-panel: var(--role-panel); --client-panel-strong: var(--role-surface);
+  --client-border: var(--role-line); --client-border-strong: var(--role-primary);
+  --client-accent: var(--role-accent); --client-accent-strong: var(--role-primary);
+  --client-secondary: var(--client-chart-secondary); --client-brass: var(--client-chart-gold);
+  color: var(--role-text); background: var(--role-canvas);
+}
+/* Existing report and evidence views inherit the console's semantic tokens. */
+:root[data-role-theme="client"] :is(.text-white, .text-slate-50, .text-slate-100) { color: var(--role-text); }
+:root[data-role-theme="client"] [class*="text-white/"] { color: var(--role-muted); }
+:root[data-role-theme="client"] :is([class*="text-violet-"], [class*="text-teal-"], [class*="text-fuchsia-"]) { color: var(--role-accent); }
+:root[data-role-theme="client"] :is([class*="bg-[#12071f]"], [class*="bg-[#160c24]"], [class*="bg-[#24113d]"], [class*="bg-[#0b1516]"], [class*="bg-[#0b1220]"], [class*="bg-[#070b16]"], [class*="bg-[#080d1a]"], [class*="bg-[#0f172a]"], [class*="bg-[#111827]"]) { background: var(--role-panel) !important; }
+:root[data-role-theme="client"] :is([class*="bg-white/"], [class~="bg-black/20"], [class~="bg-black/15"]) { background-color: var(--role-surface); }
+:root[data-role-theme="client"] :is([class*="border-white/"], [class*="border-violet-"]) { border-color: var(--role-line); }
+:root[data-role-theme="client"] :is([class*="bg-violet-500/"], [class*="bg-teal-500/"], [class*="bg-fuchsia-500/"]) { background-color: var(--role-soft); }
+:root[data-role-theme="client"] :is(.bg-violet-300, .bg-violet-400, .bg-violet-500, .bg-fuchsia-400, .bg-fuchsia-500) { background-color: var(--role-primary); }
+:root[data-role-theme="client"] :is(button, a):is(.bg-violet-400, .bg-violet-500) { color: var(--role-on-primary); }
+:root[data-role-theme="client"] .rounded-3xl { border-radius: var(--console-radius); }
+:root[data-role-theme="client"] .shadow-xl { box-shadow: var(--role-shadow); }
+:root[data-role-theme="client"] :is(.fixed, .client-media-surface) { --role-text: #edf0f5; --role-muted: #a0aaba; --role-panel: #131820; --role-surface: #0f141b; --role-line: #29313c; --role-accent: #b3c5e7; }
+.client-portfolio-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.client-project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.client-project-grid > :only-child { grid-column: 1 / -1; }
+.client-project-card { display: block; min-width: 0; padding: 26px; border: 1px solid var(--role-line); border-top: 3px solid var(--role-primary); border-radius: var(--console-radius); background: var(--console-muted-surface); transition: border-color 160ms ease; }
+.client-project-card:hover { border-color: var(--role-accent); }
+.client-project-card h2 { text-wrap: balance; }
+.client-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 10px 15px; border: 1px solid var(--role-line); border-radius: 10px; background: var(--role-panel); color: var(--role-text); font-size: 12px; font-weight: 500; text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
+.client-button:hover { border-color: var(--role-accent); background: var(--role-soft); }
+.client-button svg { flex-shrink: 0; }
+.client-empty-state { text-align: center; padding: 64px 24px; border: 1px solid var(--role-line); border-radius: var(--console-radius); background: var(--console-muted-surface); }
+.client-empty-state > svg { margin: 0 auto 18px; color: var(--role-accent); }
+.client-empty-state h2 { font-size: 20px; font-weight: 500; margin: 12px 0; }
+.client-empty-state p { color: var(--role-muted); font-size: 13px; line-height: 1.8; max-width: 430px; margin: 0 auto; }
+.client-mobile-active-bg { background: var(--role-soft); }
+.client-mobile-active-text { color: var(--role-accent); }
+.client-mobile-dot { background: var(--role-primary); }
+@media (max-width: 1100px) {
+  .client-portfolio-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .client-project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) { .client-portfolio-stats { gap: 12px; } .client-project-card { padding: 20px; } }
+@media (max-width: 680px) { .client-access-login .login-field :is(input, select) { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .client-button, .client-project-card { transition: none; } }

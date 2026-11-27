@@ -1,3 +1,4 @@
+import { ClientEmptyState } from "./ClientPageHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
@@ -47,7 +48,8 @@ export default function ClientProjects() {
         description="Track every project mapped to this client account with center-level delivery, attendance, placement, and grievance indicators."
       />
 
-      <div className="grid gap-5">
+      {!projects.length && <ClientEmptyState />}
+      <div className="client-project-grid">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
@@ -1784,7 +1786,7 @@ function ClientEvidenceOverlay({ evidence, onClose }) {
             <div className="grid gap-4">
               {media.map((item) => (
                 <figure key={item.id} className={`overflow-hidden rounded-2xl border p-3 ${theme.mediaCard}`}>
-                  <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl bg-slate-950">
+                  <div className="client-media-surface relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl bg-slate-950">
                     <img
                       src={item.src}
                       alt={`${item.label || title} preview`}
@@ -2016,7 +2018,7 @@ function CenterGallery({ project, center }) {
             type="button"
             key={item.id}
             onClick={() => setSelectedItem(item)}
-            className="group relative h-64 overflow-hidden rounded-[20px] border border-white/10 bg-black/20 text-left shadow-[0_18px_50px_rgba(2,6,23,0.28)] transition hover:-translate-y-0.5 hover:border-violet-400/40 focus:outline-none focus:ring-2 focus:ring-violet-300/50 sm:h-60 xl:h-56"
+            className="client-media-surface group relative h-64 overflow-hidden rounded-[20px] border border-white/10 bg-black/20 text-left shadow-[0_18px_50px_rgba(2,6,23,0.28)] transition hover:-translate-y-0.5 hover:border-violet-400/40 focus:outline-none focus:ring-2 focus:ring-violet-300/50 sm:h-60 xl:h-56"
           >
             <img
               src={item.src}
@@ -2177,7 +2179,7 @@ function ProjectCard({ project }) {
   return (
     <Link
       to={`/client/projects/${project.id}`}
-      className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20 transition hover:border-violet-300/35 hover:bg-violet-500/10"
+      className="client-project-card"
     >
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>

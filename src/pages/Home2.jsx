@@ -1,6 +1,11 @@
+import { PRODUCT_BRAND } from "../config/brand";
+import { Link, useLocation } from "react-router-dom";
+import { AuthBrandIcon as BrandIcon } from "../components/common/AuthBrand";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, ChevronDown } from "lucide-react";
 import "./Home2.css";
+
+const preloadClientLogin = () => import("./Client/ClientLogin").catch(() => {});
 
 const ROLE_ROUTE = {
   "Super Admin": "/super-admin",
@@ -20,14 +25,6 @@ const ROLE_THEME = {
   "Placement Officer": { accent: "#08719a", hover: "#075d7f", soft: "#08719a24", story: "#142a36", glow: "#55b4db30", eyebrow: "#9cd6ed" },
 };
 
-function BrandIcon({ className = "" }) {
-  return (
-    <span className={`brand-icon ${className}`} role="img" aria-label="Pantiss Skill Universe">
-      <img src="/images/brand/pantiss-logo.png" alt="" width="1600" height="822" />
-    </span>
-  );
-}
-
 function AuthInput({ label, type = "text", value, onChange, ...props }) {
   return (
     <label className="login-field">
@@ -38,6 +35,7 @@ function AuthInput({ label, type = "text", value, onChange, ...props }) {
 }
 
 export default function Home2() {
+  const { state } = useLocation();
   const [role, setRole] = useState("Project Head");
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
@@ -56,7 +54,7 @@ export default function Home2() {
   const theme = ROLE_THEME.Trainer;
 
   return (
-    <main className="login-page" style={{
+    <main className={`login-page staff-access-login${state?.authSwitch ? " login-portal-switch" : ""}`} style={{
       "--login-accent": theme.accent,
       "--login-accent-hover": theme.hover,
       "--login-focus": theme.soft,
@@ -65,31 +63,22 @@ export default function Home2() {
       "--login-eyebrow": theme.eyebrow,
       "--login-role-light": theme.eyebrow,
     }}>
-      <svg className="login-filter-defs" aria-hidden="true" width="0" height="0">
-        <defs>
-          <filter id="pantiss-remove-background" colorInterpolationFilters="sRGB">
-            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 1 0 0 -0.12" />
-            <feComponentTransfer><feFuncA type="linear" slope="12" /></feComponentTransfer>
-            <feComposite in="SourceGraphic" operator="in" />
-          </filter>
-        </defs>
-      </svg>
-      <aside className="login-story" aria-label="Pantiss Skill Universe">
-        <a href="/" className="login-brand" aria-label="Pantiss Skill Universe home">
+      <aside className="login-story" aria-label="SkillAxis, a Pantiss Skill Universe initiative">
+        <a href="/" className="login-brand" aria-label="SkillAxis home">
           <BrandIcon />
-          <span><strong>PANTISS</strong><small>Skill Universe</small></span>
+          <span><strong>{PRODUCT_BRAND.name}</strong><small>Skill division ERP</small></span>
         </a>
         <div className="login-story-content">
           <div className="login-emblem"><BrandIcon /></div>
-          <p className="login-eyebrow">People. Skills. Possibilities.</p>
-          <h1>Empowering people.<br />Building futures.</h1>
+          <p className="login-eyebrow">{PRODUCT_BRAND.initiative}</p>
+          <h1>One platform. Every skill.<br />Endless possibilities.</h1>
           <p className="login-story-description">One connected workspace for the teams shaping the next generation of skilled professionals.</p>
         </div>
         <div className="login-story-footer"><span>Learn</span><i /><span>Upskill</span><i /><span>Empower</span></div>
       </aside>
 
       <section className="login-workspace" aria-labelledby="login-title">
-        <div className="login-workspace-top"><span className="login-portal-label">Enterprise resource planning</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> Staff portal</span></div>
+        <div className="login-workspace-top"><span className="login-portal-label">Skill development ERP</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> Staff portal</span></div>
         <div className="login-panel">
           <div className="login-heading">
             <span className="login-eyebrow">Your workspace awaits</span>
@@ -114,10 +103,10 @@ export default function Home2() {
             {err && <p className="login-error" id="login-error" role="alert">{err}</p>}
             <button type="submit" className="login-submit">Sign in <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
-          <div className="login-client"><span>Accessing project reports?</span><a href="/client-login">Go to client portal <ArrowRight size={14} aria-hidden="true" /></a></div>
+          <div className="login-client"><span>Accessing project reports?</span><Link to="/client-login" state={{ authSwitch: true }} onMouseEnter={preloadClientLogin} onFocus={preloadClientLogin}>Go to client portal <ArrowRight size={14} aria-hidden="true" /></Link></div>
           <details className="login-demo"><summary>Demo access</summary><p>Staff ID: <code>kovon</code><span> · </span>Password: <code>1234</code></p></details>
         </div>
-        <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>Work with purpose.</span></footer>
+        <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>{PRODUCT_BRAND.initiative}</span></footer>
       </section>
     </main>
   );
