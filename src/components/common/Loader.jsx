@@ -1,9 +1,9 @@
 import BrandMark from "./BrandMark";
 import { PRODUCT_BRAND } from "../../config/brand";
 
-export default function Loader({ intro = false }) {
+export default function Loader() {
   return (
-    <div className={`skillaxis-loading${intro ? " is-intro" : ""}`} role="status" aria-live="polite" aria-label="Preparing SkillAxis workspace">
+    <div className="skillaxis-loading" role="status" aria-live="polite" aria-label="Preparing SkillAxis workspace">
       <div className="skillaxis-loading-atmosphere" aria-hidden="true"><span /><span /></div>
       <div className="skillaxis-loading-topline" aria-hidden="true"><span><i /> SKILL DEVELOPMENT ERP</span><span>PANTISS SKILL UNIVERSE</span></div>
       <div className="skillaxis-loading-center">
