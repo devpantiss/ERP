@@ -49,7 +49,7 @@ export function buildOperationalAlerts({ projects, batches, employees, attendanc
       const actual = progress[project.id]?.[phase];
       if (!milestone?.dueOn || Number(milestone.target) <= 0 || !Number.isFinite(actual)) continue;
       const days = Math.round((Date.parse(`${milestone.dueOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
-      if (days < 0 && actual < Number(milestone.target)) alerts.push({ id: `delivery-${project.id}-${milestone.id}`, projectId: project.id, category: "Delivery", title: `${project.name}${milestone.trancheLabel ? ` · ${milestone.trancheLabel}` : ""}: ${phase} behind schedule`, date: milestone.dueOn, severity: "Warning", detail: `${actual} of ${milestone.target} learners achieved by the ${phase} stage; ${milestone.target - actual} below target, ${Math.abs(days)} days after its scheduled deadline.` });
+      if (days < 0 && actual < Number(milestone.target)) alerts.push({ id: `delivery-${project.id}-${milestone.id}`, projectId: project.id, category: "Delivery", title: `${project.name}${milestone.trancheLabel ? ` · ${milestone.trancheLabel}` : ""}: ${phase} behind schedule`, date: milestone.dueOn, severity: "Warning", detail: `${actual} of ${milestone.target} candidates achieved by the ${phase} stage; ${milestone.target - actual} below target, ${Math.abs(days)} days after its scheduled deadline.` });
     }
   }
   const week = previousAttendanceWeek(today);

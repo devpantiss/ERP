@@ -1696,7 +1696,7 @@ export default function AdminAttendanceOverview() {
                           </p>
                         </div>
                         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedRole.badgeClass}`}>
-                          {batch.size} learners
+                          {batch.size} candidates
                         </span>
                       </div>
 

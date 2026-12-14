@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
 const SECTION_LABELS = {
+  "project-lead-monitoring": "Project Lead Performance",
+  "project-lead-work": "Project Lead Work Register",
   dashboard: "Overview", hr: "HR entitlement", "student-enrollment": "Candidate enrollment",
   "teaching-management": "Teaching management", "live-feed": "Live monitoring",
   "community-engagement": "Community engagement", "exposure-visits": "Exposure visits",

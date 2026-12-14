@@ -1,6 +1,7 @@
 import { mockDb, getRoleScopes } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
 import { useProjectExecutionStore } from "../../features/project-finance/projectExecutionStore";
+import { PENDING_DOCUMENTATION, watchDocumentation } from "../../features/center-documents/centerDocumentationStore";
 import { emptyFinancialPlan, validateFinancialPlan } from "../../features/project-finance/projectFinanceModel";
 import FinancialPlanFields from "../../features/project-finance/FinancialPlanFields";
 import "../../pages/ProjectLead/ProjectLead.css";
@@ -27,7 +28,7 @@ import { selectSuperAdminProjectHierarchy } from "../../stores/selectors/superAd
 const emptyProject = {
   name: "",
   fundingAgency: "",
-  status: "Active",
+  status: "Pending documentation",
   startDate: "",
   endDate: "",
   centerName: "",
@@ -141,6 +142,7 @@ export default function SuperAdminCreateProjects() {
   useEffect(() => {
     fetchAll();
     fetchWithAssignments();
+    return watchDocumentation(() => { fetchAll(); });
   }, [fetchAll, fetchWithAssignments]);
   const projectHierarchy = useMemo(() => selectSuperAdminProjectHierarchy(projectRecords), [projectRecords]);
   const adminUsers = useMemo(
@@ -169,9 +171,14 @@ export default function SuperAdminCreateProjects() {
   const [batchMode, setBatchMode] = useState("create");
   const [batchDraft, setBatchDraft] = useState(emptyBatch);
 
+  const projectsWithStatus = useMemo(() => {
+    const statusByProject = new Map(projectHierarchy.map(({ id, status }) => [id, status]));
+    return projects.map((project) => ({ ...project, status: statusByProject.get(project.id) || project.status }));
+  }, [projects, projectHierarchy]);
+
   const filteredProjects = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return projects.filter((project) => {
+    return projectsWithStatus.filter((project) => {
       const leadName = project.lead[0]?.name || "";
       const matchesSearch =
         !q ||
@@ -183,7 +190,7 @@ export default function SuperAdminCreateProjects() {
       const matchesLead = leadFilter === "All" || leadName === leadFilter;
       return matchesSearch && matchesStatus && matchesLead;
     });
-  }, [leadFilter, projects, search, statusFilter]);
+  }, [leadFilter, projectsWithStatus, search, statusFilter]);
 
   const selectedBatchProject = projects.find((project) => project.id === batchProjectId);
   const canSaveProject =
@@ -238,7 +245,7 @@ export default function SuperAdminCreateProjects() {
         id: baseProject.id, name: baseProject.name, code: baseProject.id,
         schoolId: scopes.schoolIds[0], fundingAgencyId: agency.id,
         startDate: baseProject.startDate, endDate: baseProject.endDate,
-        status: baseProject.status.toUpperCase(), projectHeadEmployeeId: baseProject.lead[0].id,
+        status: PENDING_DOCUMENTATION, projectHeadEmployeeId: baseProject.lead[0].id,
         totalBatchTarget: baseProject.totalBatchTarget,
       };
       const center = { id: `CTR-${suffix}`, projectId: project.id, name: baseProject.centerName, district: "Not specified", state: "Not specified", managerEmployeeId: null, status: "ACTIVE" };
@@ -327,9 +334,9 @@ export default function SuperAdminCreateProjects() {
 
       <div className="project-register-metrics" aria-label="Project portfolio summary">
         <div><span>Portfolio</span><strong>{projects.length}<small>projects</small></strong></div>
-        <div><span>Active projects</span><strong>{projects.filter((project) => project.status === "Active").length}</strong></div>
+        <div><span>Active projects</span><strong>{projectsWithStatus.filter((project) => project.status === "Active").length}</strong></div>
         <div><span>Training batches</span><strong>{projects.reduce((total, project) => total + project.batches.length, 0)}</strong></div>
-        <div><span>Enrolled learners</span><strong>{projects.reduce((total, project) => total + project.batches.reduce((sum, batch) => sum + Number(batch.learners || 0), 0), 0).toLocaleString("en-IN")}</strong></div>
+        <div><span>Enrolled candidates</span><strong>{projects.reduce((total, project) => total + project.batches.reduce((sum, batch) => sum + Number(batch.learners || 0), 0), 0).toLocaleString("en-IN")}</strong></div>
       </div>
       <section className="project-register-filters rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5">
         <div className="inner-toolbar-grid grid gap-3 lg:grid-cols-[minmax(280px,1fr)_180px_220px_auto] lg:items-end">
@@ -354,7 +361,7 @@ export default function SuperAdminCreateProjects() {
             label="Status"
             value={statusFilter}
             onChange={setStatusFilter}
-            options={["All", "Active", "Monitoring", "Planning"]}
+            options={["All", "Pending documentation", "Active", "Monitoring", "Planning"]}
           />
           <SelectField
             label="Project Lead"
@@ -420,7 +427,7 @@ export default function SuperAdminCreateProjects() {
                     </div>
                     <div className="project-dossier-field project-dossier-field--7"><span className="project-dossier-label">Batches</span>
                       <p className="font-black text-white">{project.batches.length} batch(es)</p>
-                      <p className="mt-1 text-xs text-slate-500">{learners.toLocaleString("en-IN")} learners</p>
+                      <p className="mt-1 text-xs text-slate-500">{learners.toLocaleString("en-IN")} candidates</p>
                     </div>
                     <div className="project-dossier-field project-dossier-field--8"><span className="project-dossier-label">Status</span>
                       <span className="rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-black text-emerald-300">
@@ -618,7 +625,7 @@ function ProjectModal({ adminUsers, project, canSave, onClose, onSave, onUpdate,
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Project Name" value={project.name} onChange={(value) => onUpdate("name", value)} placeholder="PMKVY 5.0" />
           <Field label="Funding Agency" value={project.fundingAgency} onChange={(value) => onUpdate("fundingAgency", value)} placeholder="NSDC" />
-          <SelectField label="Status" value={project.status} onChange={(value) => onUpdate("status", value)} options={["Active", "Monitoring", "Planning"]} />
+          <p className="lead-notice">The project starts after its centers’ required documents are approved.</p>
           <Field label="Primary Center" value={project.centerName} onChange={(value) => onUpdate("centerName", value)} placeholder="Angul Training Center" />
           <Field
             label="Job Role/s to be Trained"

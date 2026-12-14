@@ -1,27 +1,203 @@
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { Activity, ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw, Target, Trophy } from "lucide-react";
 import { mockDb, getRoleScopes } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
 import { useEmployeeStore } from "../../stores/employeeStore";
 import { applyRoleScope } from "../../services/mockApiClient";
 import { useProjectExecutionStore } from "../project-finance/projectExecutionStore";
 import { indiaToday, money } from "../project-finance/projectFinanceModel";
+import { readLeadWorkForEmployees } from "../../pages/ProjectLead/projectLeadMonitoringModel";
+import { demoPerformanceProfile } from "./demoPerformance";
+import { employeeTargetScore } from "../leaderboard/leaderboardModel";
 import { useEmployeeTargetStore } from "./employeeTargetStore";
-import { buildEmployeeMonthReport, employeeDataMonths, monthLabel, recentMonths, shiftMonth, validMonth } from "./employeeReportModel";
+import { buildEmployeeMonthReport, employeeDataMonths, monthLabel, overallEmployeeReport, PROJECT_LEAD_METRICS, recentMonths, shiftMonth, validMonth } from "./employeeReportModel";
 import "../../pages/ProjectLead/ProjectLead.css";
 import "../../components/monitoring/monitoring.css";
 import "./employeePerformance.css";
 
 const displayStatus = (status) => status?.replaceAll("_", " ").toLowerCase() || "Not recorded";
 const rate = (value) => value === null ? "Not recorded" : `${value.toFixed(1)}%`;
-const TABS = [{ id: "overview", label: "Performance" }, { id: "attendance", label: "Attendance" }, { id: "work", label: "Work log" }, { id: "hr", label: "HR records" }];
+const TABS = [["overview", "Performance"], ["attendance", "Attendance"], ["work", "Work log"], ["hr", "HR records"]];
+const METRICS = {
+  PROJECT_HEAD: PROJECT_LEAD_METRICS,
+  CENTER_INCHARGE: ["Center Attendance (%)", "Completed Batches"],
+  TRAINER: ["Training Hours", "Exposure Visits"],
+  MOBILIZER: ["Enrolled", "Community Drives"],
+  PLACEMENT_OFFICER: ["Placed Candidates", "Placement Drives Conducted"],
+};
 
-function ReportTable({ caption, headers, rows, empty }) {
-  return <div className="monitoring-table"><table><caption className="sr-only">{caption}</caption><thead><tr>{headers.map((header) => <th key={header} scope="col">{header}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{value ?? "—"}</td>)}</tr>) : <tr><td colSpan={headers.length}>{empty || "No records for this month."}</td></tr>}</tbody></table></div>;
+const compactReportQuery = "(max-width: 850px)";
+
+function subscribeToReportWidth(callback) {
+  const query = window.matchMedia(compactReportQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
 }
 
-export default function EmployeeMonthlyReport() {
+const reportPageSize = () => window.matchMedia(compactReportQuery).matches ? 3 : 5;
+
+function ReportTable({ title, headers, items, renderRow, empty }) {
+  const pageSize = useSyncExternalStore(subscribeToReportWidth, reportPageSize, () => 5);
+  const [requestedOffset, setRequestedOffset] = useState(0);
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.min(Math.floor(requestedOffset / pageSize) + 1, totalPages);
+  const offset = (page - 1) * pageSize;
+  const pageItems = items.slice(offset, offset + pageSize);
+
+  function setPage(number) {
+    setRequestedOffset((number - 1) * pageSize);
+  }
+
+  if (!items.length) return <p className="employee-empty employee-table-empty">{empty || "No records in this period."}</p>;
+
+  function move(step) {
+    const next = page + step;
+    if (next >= 1 && next <= totalPages) setPage(next);
+  }
+
+  return <>
+    <div className="monitoring-table performance-table" tabIndex={0} role="region" aria-label={title}>
+      <table role="table">
+        <caption className="sr-only">{title}</caption>
+        <thead role="rowgroup"><tr role="row">{headers.map((header) => <th key={header} scope="col">{header}</th>)}</tr></thead>
+        <tbody role="rowgroup">{pageItems.map((item, index) => <tr role="row" key={item.id || offset + index}>
+          {renderRow(item).map((value, cell) => <td role="cell" key={headers[cell]} data-label={headers[cell]}><div>{value ?? "—"}</div></td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <div className="employee-table-footer">
+      <p role="status" aria-atomic="true">
+        {totalPages > 1 ? `${offset + 1}–${offset + pageItems.length} of ${items.length} records` : `${items.length} ${items.length === 1 ? "record" : "records"}`}
+      </p>
+      {totalPages > 1 && <nav aria-label={`${title} pages`} className="employee-table-pagination">
+        <button type="button" aria-label={`Previous page of ${title}`} aria-disabled={page === 1} onClick={() => move(-1)}><ChevronLeft size={17} aria-hidden="true" /></button>
+        <select aria-label={`Page of ${title}`} value={page} onChange={(event) => setPage(Number(event.target.value))}>
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) =>
+            <option key={number} value={number}>{number} of {totalPages}</option>
+          )}
+        </select>
+        <button type="button" aria-label={`Next page of ${title}`} aria-disabled={page === totalPages} onClick={() => move(1)}><ChevronRight size={17} aria-hidden="true" /></button>
+      </nav>}
+    </div>
+  </>;
+}
+
+function ReportRecords({ label, sections, scopeKey }) {
+  const [active, setActive] = useState(sections[0].id);
+  const section = sections.find(({ id }) => id === active) || sections[0];
+  return <div className="employee-report-sections">
+    <section aria-label={label}>
+      {sections.length > 1 && <div className="employee-record-views" role="group" aria-label={`${label} views`}>
+        {sections.map(({ id, tab, items }) => <button key={id} type="button" aria-pressed={id === section.id} onClick={() => setActive(id)}>
+          {tab}<span>{items.length}</span>
+        </button>)}
+      </div>}
+      <header className="employee-record-heading">
+        <h2>{section.title}</h2>
+        {section.note && <p className="employee-section-note">{section.note}</p>}
+      </header>
+      {section.summary}
+      <ReportTable key={`${scopeKey}:${section.id}`} {...section} />
+    </section>
+  </div>;
+}
+
+function ReportOverview({ report, metricLabels, history, projectIds, setMonth, scopeKey }) {
+  const overall = !report.month;
+  return <ReportRecords label="Performance" scopeKey={scopeKey} sections={[
+    {
+      id: "targets", tab: "Targets", title: overall ? "Targets across all months" : "Monthly targets & outcomes",
+      headers: [...(overall ? ["Month"] : []), "Target", "Assigned", "Achieved", "Completion"],
+      items: report.targets,
+      empty: "No targets have been assigned.",
+      summary: metricLabels.length > 0 && <dl className="employee-role-metrics">{metricLabels.map((label) =>
+        <div key={label}><dt>{label}</dt><dd>{label.endsWith("(%)") ? rate(report.metrics[label]) : report.metrics[label] ?? "Not recorded"}</dd></div>
+      )}</dl>,
+      renderRow: (target) => [
+        ...(overall ? [monthLabel(target.month)] : []),
+        <>{target.label}{projectIds.length > 1 && <small>{mockDb.projects.byId[target.projectId]?.name || "Employee-wide"}</small>}</>,
+        target.target, target.actual ?? "Not recorded", target.target > 0 ? rate(target.achievement) : "Not assigned",
+      ],
+    },
+    {
+      id: "history", tab: "Monthly history", title: "Month-wise performance",
+      headers: ["Month", "Attendance", "Completed work", "Target completion", "Status"],
+      items: history,
+      renderRow: (month) => [
+        <button type="button" aria-current={month.month === report.month ? "date" : undefined} onClick={() => setMonth(month.month)}>{monthLabel(month.month)}</button>,
+        rate(month.attendanceRate), month.completedWork, rate(month.targetRate), month.status,
+      ],
+    },
+    {
+      id: "reviews", tab: "Reviews", title: "Performance reviews",
+      headers: ["Review date", "Score", "Notes"],
+      items: report.reviews,
+      empty: "No performance reviews in this period.",
+      renderRow: (review) => [
+        review.date, typeof review.score === "number" ? `${review.score}/100` : "No numeric score",
+        review.notes ? <details className="employee-review"><summary aria-label={`Read notes for the ${review.date} review`}>Read notes</summary><p>{review.notes}</p></details> : "No review notes recorded.",
+      ],
+    },
+  ]} />;
+}
+
+function ReportAttendance({ report, scopeKey }) {
+  return <ReportRecords label="Attendance" scopeKey={scopeKey} sections={[
+    {
+      id: "daily", tab: "Daily", title: "Daily attendance",
+      note: `${report.present} present (including ${report.late} late) · ${report.absent} absent · ${report.recordedDays} marked working days`,
+      headers: ["Date", "Status", "Punch in", "Punch out", "Project"],
+      items: report.attendance,
+      renderRow: (record) => [record.date, displayStatus(record.status), record.punchIn?.time || "—", record.punchOut?.time || "—", mockDb.projects.byId[record.projectId]?.name],
+    },
+    {
+      id: "weekly", tab: "Weekly", title: "Weekly attendance",
+      note: "Completed Monday–Sunday weeks below 70% are flagged using recorded working days.",
+      headers: ["From", "To", "Recorded days", "Attendance", "Status"],
+      items: report.weeks,
+      renderRow: (week) => [week.start, week.end, week.days, rate(week.rate), week.warning ? "Warning · below 70%" : week.rate === null ? "No records" : week.complete ? "Recorded" : "In progress"],
+    },
+  ]} />;
+}
+
+function ReportWork({ report, scopeKey }) {
+  return <ReportRecords label="Work log" scopeKey={scopeKey} sections={[{
+    id: "work", title: "Work log", headers: ["Date", "Activity", "Project / Center", "Status"],
+    items: report.events,
+    empty: "No dated work records attributed to this person in this period.",
+    renderRow: (event) => [
+      event.date.slice(0, 10), event.title,
+      <>{mockDb.projects.byId[event.projectId]?.name}<small>{mockDb.centers.byId[event.centerId]?.name || "Project-wide"}</small></>,
+      displayStatus(event.status),
+    ],
+  }]} />;
+}
+
+function ReportHR({ report, scopeKey }) {
+  return <ReportRecords label="HR records" scopeKey={scopeKey} sections={[
+    {
+      id: "leave", tab: "Leave", title: "Leave requests",
+      headers: ["From", "To", "Reason", "Status"],
+      items: report.leaves,
+      renderRow: (leave) => [leave.fromDate, leave.toDate, leave.reason, displayStatus(leave.status)],
+    },
+    {
+      id: "salary", tab: "Salary", title: "Salary records",
+      headers: ["Month", "Gross salary", "Payroll attendance days", "Status"],
+      items: report.salaries,
+      renderRow: (salary) => [monthLabel(salary.month), money(salary.grossAmount), salary.attendanceDays, displayStatus(salary.status)],
+    },
+    {
+      id: "reimbursement", tab: "Reimbursements", title: "Reimbursements",
+      headers: ["Submitted", "Claim", "Amount", "Status"],
+      items: report.reimbursements,
+      renderRow: (claim) => [(claim.submittedOn || claim.createdAt)?.slice(0, 10), claim.claimTitle, money(claim.totalAmount ?? claim.amount), displayStatus(claim.status)],
+    },
+  ]} />;
+}
+
+export default function EmployeeMonthlyReport({ projectLead = false }) {
   const { employeeId } = useParams();
   const location = useLocation();
   const [query, setQuery] = useSearchParams();
@@ -31,60 +207,165 @@ export default function EmployeeMonthlyReport() {
   const user = session || mockDb.users.byId[vertical ? "USR-0001" : "USR-0002"];
   const targets = useEmployeeTargetStore((state) => state.targets);
   const invoices = useProjectExecutionStore((state) => state.invoices);
+  const heading = useRef(null);
   const [tab, setTab] = useState("overview");
-  const [revision, refresh] = useState(0);
-  const raw = employeeRecords.find((employee) => employee.id === employeeId) || mockDb.employees.byId[employeeId];
-  const allowedRole = getRoleScopes(user, mockDb).roleCodes.some((role) => ["SUPER_ADMIN", "PROJECT_HEAD"].includes(role));
-  const employee = allowedRole && raw && applyRoleScope("employees", [raw], user)[0];
+  const [, refresh] = useState(0);
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, [employeeId]);
+
+  const raw = mockDb.employees.byId[employeeId] || employeeRecords.find((employee) => employee.id === employeeId);
+  const roleCodes = (raw?.roleIds || []).map((id) => mockDb.roles.byId[id]?.code);
+  const viewerRoles = getRoleScopes(user, mockDb).roleCodes;
+  const access = projectLead ? viewerRoles.includes("SUPER_ADMIN") && roleCodes.includes("PROJECT_HEAD")
+    : viewerRoles.some((role) => ["SUPER_ADMIN", "PROJECT_HEAD"].includes(role));
+  const employee = access && raw && applyRoleScope("employees", [raw], user)[0];
   const allowedProjects = applyRoleScope("projects", Object.values(mockDb.projects.byId), user).filter((project) => employee?.projectIds?.includes(project.id));
   const selectedProjectId = query.get("projectId") || "";
-  const projectIds = allowedProjects.filter((project) => !selectedProjectId || project.id === selectedProjectId).map((project) => project.id);
-  const today = indiaToday(), currentMonth = today.slice(0, 7);
-  const operationsState = useMemo(() => {
-    void revision;
-    const records = [];
-    let unavailable = false;
-    try { for (const key of Object.keys(localStorage)) if (/^pantiss:project-lead:.*:(visits|reports|audits)$/.test(key)) { const value = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(value)) records.push(...value.map((record) => ({ ...record, kind: key.split(":").at(-1) }))); } } catch { unavailable = true; }
-    return { records, unavailable };
-  }, [revision]);
-  const options = { targets, invoices, operations: operationsState.records, today };
-  const monthsWithData = employee ? employeeDataMonths(mockDb, employee, projectIds, options).filter((month) => month <= currentMonth) : [];
+  const projects = allowedProjects.filter((project) => !selectedProjectId || project.id === selectedProjectId);
+  const projectIds = projects.map((project) => project.id);
+  const today = indiaToday();
+  const currentMonth = today.slice(0, 7);
+  const isLead = employee && roleCodes.includes("PROJECT_HEAD");
+  const work = isLead ? readLeadWorkForEmployees(mockDb, [employee], projects) : { records: [], errors: [] };
+  const sampleProfile = employee && demoPerformanceProfile(mockDb, employee, projectIds, { targets, today });
+  const sample = query.get("data") === "recorded" ? null : sampleProfile;
+  const reportDb = sample ? sample.db : mockDb;
+  const reportEmployee = sample ? sample.employee : employee;
+  const options = sample ? sample.options : { targets, invoices, operations: work.records, operationsUnavailable: work.errors.length > 0, today };
+  const monthsWithData = employee ? employeeDataMonths(reportDb, reportEmployee, projectIds, options).filter((month) => month <= currentMonth) : [];
   const requestedMonth = query.get("month");
-  const selectedMonth = validMonth(requestedMonth) && requestedMonth <= currentMonth ? requestedMonth : monthsWithData[0] || currentMonth;
-  const report = employee && projectIds.length ? buildEmployeeMonthReport(mockDb, employee, selectedMonth, projectIds, options) : null;
-  const setMonth = (month) => { if (!validMonth(month) || month > currentMonth) return; const next = new URLSearchParams(query); next.set("month", month); setQuery(next); };
-  const setProject = (id) => { const next = new URLSearchParams(query); if (id) next.set("projectId", id); else next.delete("projectId"); setQuery(next); };
-  const base = vertical ? "/super-admin" : "/project-head";
+  const defaultMonth = sample ? shiftMonth(currentMonth, -1) : monthsWithData[0] || currentMonth;
+  const selectedMonth = validMonth(requestedMonth) && requestedMonth <= currentMonth ? requestedMonth : defaultMonth;
+  const isOverall = query.get("period") === "overall";
+  const monthlyReport = employee && projectIds.length ? buildEmployeeMonthReport(reportDb, reportEmployee, selectedMonth, projectIds, options) : null;
+
+  function setPeriod(period) {
+    setQuery((previous) => {
+      const next = new URLSearchParams(previous);
+      if (period === "overall") next.set("period", "overall");
+      else next.delete("period");
+      return next;
+    });
+  }
+
+  function setDataSource(source) {
+    setQuery((previous) => {
+      const next = new URLSearchParams(previous);
+      if (source === "recorded") next.set("data", "recorded");
+      else next.delete("data");
+      return next;
+    });
+  }
+
+  function setMonth(month) {
+    if (!validMonth(month) || month > currentMonth) return;
+    setQuery((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set("month", month);
+      next.delete("period");
+      return next;
+    });
+  }
+  function setProject(id) {
+    setQuery((previous) => {
+      const next = new URLSearchParams(previous);
+      if (id) next.set("projectId", id);
+      else next.delete("projectId");
+      return next;
+    });
+  }
+
   const from = location.state?.from;
-  const back = typeof from === "string" && (from.startsWith(`${base}/`) || (!vertical && from.startsWith("/admin/"))) ? from : vertical ? "/super-admin/access-target" : "/admin/employee-list";
-  if (!employee || !report) return <section className="lead-workspace"><Link to={back} className="employee-back"><ArrowLeft size={16} />Back to employees</Link><div className="lead-empty"><h1>Employee report unavailable</h1><p>The employee or selected project is outside your assigned scope, or the record is unavailable.</p></div></section>;
+  const base = vertical ? "/super-admin" : "/project-head";
+  const back = typeof from === "string" && (from.startsWith(`${base}/`) || (!vertical && from.startsWith("/admin/")))
+    ? from : projectLead ? "/super-admin/project-lead-monitoring" : vertical ? "/super-admin/employee-performance" : "/admin/employee-list";
+  const backText = projectLead ? "Back to Project Leads" : "Back to employees";
+  if (!employee || !monthlyReport) return <section className="lead-workspace">
+    <Link to={back} className="employee-back"><ArrowLeft size={16} aria-hidden="true" />{backText}</Link>
+    <div className="lead-empty"><h1 ref={heading} tabIndex={-1}>Performance dashboard unavailable</h1><p>The person or selected project is outside your assigned scope, or the record is unavailable.</p></div>
+  </section>;
+
+  const cumulative = employeeTargetScore(reportDb, reportEmployee, projectIds, options);
+  const name = [employee.firstName, employee.lastName].filter(Boolean).join(" ");
+  const historyMonths = isOverall && monthsWithData.length ? monthsWithData : recentMonths(selectedMonth);
+  const history = historyMonths.filter((month) => !employee.joinedOn || month >= employee.joinedOn.slice(0, 7))
+    .map((month) => month === monthlyReport.month ? monthlyReport : buildEmployeeMonthReport(reportDb, reportEmployee, month, projectIds, options));
+  const report = isOverall ? overallEmployeeReport(history, cumulative.score) : monthlyReport;
+  const scopeKey = JSON.stringify([employeeId, selectedProjectId, isOverall ? "overall" : selectedMonth, Boolean(sample)]);
   const activeTargets = report.targets.filter((target) => target.target > 0);
-  const name = `${employee.firstName} ${employee.lastName}`;
-  const history = recentMonths(selectedMonth).filter((month) => !employee.joinedOn || month >= employee.joinedOn.slice(0, 7)).map((month) => buildEmployeeMonthReport(mockDb, employee, month, projectIds, options));
-  const roleCodes = employee.roleIds.map((id) => mockDb.roles.byId[id]?.code);
-  const metricLabels = roleCodes.includes("CENTER_INCHARGE") ? ["Center Attendance (%)", "Completed Batches"] : roleCodes.includes("TRAINER") ? ["Training Hours", "Exposure Visits"] : roleCodes.includes("MOBILIZER") ? ["Enrolled", "Community Drives"] : roleCodes.includes("PLACEMENT_OFFICER") ? ["Placed Candidates", "Placement Drives Conducted"] : [];
+  const metricLabels = isOverall ? [] : roleCodes.map((code) => METRICS[code]).find(Boolean) || [];
   const manager = mockDb.employees.byId[employee.managerEmployeeId];
-  const centerNames = employee.centerIds.map((id) => mockDb.centers.byId[id]).filter((center) => center && projectIds.includes(center.projectId)).map((center) => center.name);
-  const navigateTab = (event, index) => {
+  const centerNames = (employee.centerIds || []).map((id) => mockDb.centers.byId[id]).filter((center) => center && projectIds.includes(center.projectId)).map((center) => center.name);
+  const kpis = [
+    ["Cumulative score", cumulative.score === null ? "Not scored" : rate(cumulative.score), `All months · ${cumulative.measuredTargets}/${cumulative.assignedTargets} targets measured`, Trophy],
+    ["Attendance", rate(report.attendanceRate), `${report.present} present / ${report.recordedDays} recorded days`, Activity],
+    ["Completed work", report.completedWork, `${report.events.length} dated work records`, ClipboardCheck],
+    ["Target completion", rate(report.targetRate), activeTargets.length ? `${activeTargets.filter((target) => target.achievement !== null && target.achievement >= 100).length} of ${activeTargets.length} targets achieved` : "No targets assigned", Target],
+    ["Approved leave", report.leaveDays, isOverall ? "Calendar days across the period" : "Calendar days in this month", CalendarDays],
+  ];
+
+  function navigateTab(event, index) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault(); const next = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
-    setTab(TABS[next].id); document.getElementById(`employee-tab-${TABS[next].id}`)?.focus();
-  };
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+    setTab(TABS[next][0]);
+    document.getElementById(`employee-tab-${TABS[next][0]}`)?.focus();
+  }
+
   return <section className="lead-workspace employee-month-report">
-    <Link to={back} className="employee-back"><ArrowLeft size={16} />Back to employees</Link>
-    <header className="lead-header"><div><p className="lead-eyebrow">Employee performance / Monthly report</p><h1>{name}</h1><p>{employee.designation} · {employee.employeeCode || employee.id}</p></div><span className={`lead-status ${report.warnings.length ? "monitoring-warning" : ""}`}>{report.status}</span></header>
-    <div className="employee-identity"><div><span>Projects</span><p>{allowedProjects.filter((project) => projectIds.includes(project.id)).map((project) => project.name).join(", ")}</p></div><div><span>Centers</span><p>{centerNames.join(", ") || "Unassigned"}</p></div><div><span>Reporting head</span><p>{manager ? `${manager.firstName} ${manager.lastName}` : "Unassigned"}</p></div><div><span>Contact</span><p>{employee.email || "Not provided"}</p><p>{employee.phone || ""}</p></div></div>
-    <div className="lead-toolbar employee-month-toolbar"><div className="employee-month-picker"><button onClick={() => setMonth(shiftMonth(selectedMonth, -1))} disabled={!!employee.joinedOn && shiftMonth(selectedMonth, -1) < employee.joinedOn.slice(0, 7)} aria-label="Previous month"><ChevronLeft size={16} /></button><label>Report month<input type="month" aria-label="Report month" value={selectedMonth} max={currentMonth} min={employee.joinedOn?.slice(0, 7)} onChange={(event) => setMonth(event.target.value)} /></label><button onClick={() => setMonth(shiftMonth(selectedMonth, 1))} disabled={selectedMonth >= currentMonth} aria-label="Next month"><ChevronRight size={16} /></button></div>{allowedProjects.length > 1 && <label>Project<select value={selectedProjectId} onChange={(event) => setProject(event.target.value)}><option value="">All assigned projects</option>{allowedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>}<button onClick={() => refresh((value) => value + 1)}><RefreshCw size={15} />Refresh</button></div>
-    <p className="lead-notice">{monthLabel(selectedMonth)}{!requestedMonth && monthsWithData[0] ? " · Latest month with recorded data" : ""}. Attendance percentages use marked working days; missing marks are not counted as absences. No performance score is generated from missing data.</p>
-    {operationsState.unavailable && <p className="lead-error" role="alert">Some locally saved work records could not be read. Available central records are shown; use Refresh after correcting the saved data.</p>}
-    {report.warnings.length > 0 && <div className="employee-warning" role="status"><strong>Needs attention</strong><ul>{report.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
-    <div className="employee-kpis">{[["Attendance", rate(report.attendanceRate), `${report.present} present / ${report.recordedDays} recorded working ${report.recordedDays === 1 ? "day" : "days"}`], ["Completed work", report.completedWork, `${report.events.length} dated work records`], ["Target completion", rate(report.targetRate), activeTargets.length ? `${activeTargets.filter((target) => target.achievement !== null && target.achievement >= 100).length} of ${activeTargets.length} targets achieved` : "No targets assigned"], ["Approved leave", report.leaveDays, "Calendar days within this month"]].map(([label, value, detail]) => <div key={label}><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</div>
-    <div className="employee-tabs" role="tablist" aria-label="Performance report sections">{TABS.map((item, index) => <button id={`employee-tab-${item.id}`} key={item.id} role="tab" aria-selected={tab === item.id} aria-controls={tab === item.id ? `employee-panel-${item.id}` : undefined} tabIndex={tab === item.id ? 0 : -1} onKeyDown={(event) => navigateTab(event, index)} onClick={() => setTab(item.id)}>{item.label}</button>)}</div>
-    <div role="tabpanel" id={`employee-panel-${tab}`} aria-labelledby={`employee-tab-${tab}`} tabIndex={0}>
-      {tab === "overview" && <div className="employee-report-sections"><section><h2>Monthly targets & outcomes</h2>{metricLabels.length > 0 && <div className="employee-role-metrics">{metricLabels.map((label) => <div key={label}><span>{label}</span><strong>{report.metrics[label] ?? "Not recorded"}</strong></div>)}</div>}<ReportTable caption="Monthly target achievement" headers={["Target", "Assigned", "Achieved", "Completion"]} rows={report.targets.map((target) => [<span key={`${target.projectId}-${target.label}`}>{target.label}{projectIds.length > 1 && <small>{mockDb.projects.byId[target.projectId]?.name || "Employee-wide"}</small>}</span>, target.target, target.actual ?? "Not recorded", target.target > 0 ? rate(target.achievement) : "Not assigned"])} empty="No monthly targets have been assigned for this employee." /><p className="lead-notice">Outcomes count completed records. Training hours require recorded session hours. Placed candidates count confirmed placements in completed drives. Scheduled or approved events remain visible in the work log.</p></section><section><h2>Recorded performance reviews</h2>{report.reviews.length ? report.reviews.map((review, index) => <article className="employee-review" key={index}><p>{review.date} · {typeof review.score === "number" ? `${review.score}/100` : "No numeric score"}</p><p>{review.notes || "No review notes recorded."}</p></article>) : <p className="lead-notice">No performance review recorded for this month.</p>}</section><section><h2>Month-wise history</h2><p className="lead-notice">The 12 months through {monthLabel(selectedMonth)}. Select a month to open its report.</p><ReportTable caption="Month-wise employee performance" headers={["Month", "Attendance", "Completed work", "Target completion", "Status"]} rows={history.map((month) => [<button key={month.month} onClick={() => setMonth(month.month)}>{monthLabel(month.month)}</button>, rate(month.attendanceRate), month.completedWork, rate(month.targetRate), month.status])} /></section></div>}
-      {tab === "attendance" && <div className="employee-report-sections"><section><h2>Daily attendance</h2><p className="lead-notice">{report.present} days present (including {report.late} late) · {report.absent} absent · {report.recordedDays} marked working days</p><ReportTable caption="Daily employee attendance" headers={["Date", "Status", "Punch in", "Punch out", "Project"]} rows={report.attendance.map((record) => [record.date, displayStatus(record.status), record.punchIn?.time || "Not recorded", record.punchOut?.time || "Not recorded", mockDb.projects.byId[record.projectId]?.name])} empty="No daily attendance records for this month." /></section><section><h2>Weekly attendance</h2><p className="lead-notice">Complete Monday–Sunday weeks are shown. Boundary weeks can include dates from an adjacent month. Completed weeks below 70% are flagged using recorded working days.</p><ReportTable caption="Weekly employee attendance" headers={["Week", "Recorded days", "Attendance", "Status"]} rows={report.weeks.map((week) => [`${week.start} — ${week.end}`, week.days, rate(week.rate), week.rate === null ? "No records" : week.warning ? "Warning · below 70%" : week.complete ? "Recorded" : "In progress"])} /></section></div>}
-      {tab === "work" && <div className="employee-report-sections"><section><h2>Work log · {monthLabel(selectedMonth)}</h2><ReportTable caption="Monthly employee work log" headers={["Date", "Activity", "Project / Center", "Status"]} rows={report.events.map((event) => [event.date.slice(0, 10), event.title, <span key={event.id}>{mockDb.projects.byId[event.projectId]?.name}<small>{mockDb.centers.byId[event.centerId]?.name || "Project-wide"}</small></span>, displayStatus(event.status)])} empty="No dated work records attributed to this employee for this month." /></section></div>}
-      {tab === "hr" && <div className="employee-report-sections"><section><h2>Leave requests</h2><ReportTable caption="Employee leave requests" headers={["From", "To", "Reason", "Status"]} rows={report.leaves.map((leave) => [leave.fromDate, leave.toDate, leave.reason, displayStatus(leave.status)])} /></section><section><h2>Salary records</h2><ReportTable caption="Monthly salary records" headers={["Month", "Gross salary", "Payroll attendance days", "Status"]} rows={report.salaries.map((salary) => [monthLabel(salary.month), money(salary.grossAmount), salary.attendanceDays, displayStatus(salary.status)])} /></section><section><h2>Reimbursement submissions</h2><ReportTable caption="Monthly reimbursement submissions" headers={["Submitted", "Claim", "Amount", "Status"]} rows={report.reimbursements.map((claim) => [(claim.submittedOn || claim.createdAt)?.slice(0, 10), claim.claimTitle, money(claim.totalAmount ?? claim.amount), displayStatus(claim.status)])} /></section></div>}
+    <Link to={back} className="employee-back"><ArrowLeft size={16} aria-hidden="true" />{backText}</Link>
+    <header className="employee-report-header">
+      <div className="employee-person">
+        <span className="employee-avatar" aria-hidden="true">{[employee.firstName, employee.lastName].filter(Boolean).map((part) => part[0]).join("")}</span>
+        <div><p className="lead-eyebrow">{isLead ? "Project Lead Performance" : "Employee Performance"}</p>
+          <h1 ref={heading} tabIndex={-1}>{name}</h1>
+          <p>{employee.designation} · {employee.employeeCode || employee.id}</p>
+        </div>
+      </div>
+      <span className={`lead-status ${report.warnings.length && !sample ? "monitoring-warning" : ""}`}>{sample ? "Sample data" : report.status}</span>
+    </header>
+    <dl className="employee-identity">
+      <div><dt>Projects</dt><dd>{projects.map((project) => project.name).join(", ")}</dd></div>
+      <div><dt>Centers</dt><dd>{centerNames.join(", ") || "Unassigned"}</dd></div>
+      <div><dt>Reporting head</dt><dd>{manager ? `${manager.firstName} ${manager.lastName}` : "Unassigned"}</dd></div>
+      <div><dt>Contact</dt><dd>{employee.email || "Not provided"}{employee.phone && <small>{employee.phone}</small>}</dd></div>
+    </dl>
+    <div className="lead-toolbar employee-month-toolbar">
+      <label>Performance period<select value={isOverall ? "overall" : "monthly"} onChange={(event) => setPeriod(event.target.value)}>
+        <option value="overall">Overall</option><option value="monthly">Monthly</option>
+      </select></label>
+      {sampleProfile && <label>Data source<select value={sample ? "sample" : "recorded"} onChange={(event) => setDataSource(event.target.value)}>
+        <option value="sample">Sample data</option><option value="recorded">Recorded data</option>
+      </select></label>}
+      {!isOverall && <div className="employee-month-picker">
+        <button type="button" onClick={() => setMonth(shiftMonth(selectedMonth, -1))} disabled={!!employee.joinedOn && shiftMonth(selectedMonth, -1) < employee.joinedOn.slice(0, 7)} aria-label="Previous month"><ChevronLeft size={16} aria-hidden="true" /></button>
+        <label>Report month<input type="month" value={selectedMonth} max={currentMonth} min={employee.joinedOn?.slice(0, 7)} onChange={(event) => setMonth(event.target.value)} /></label>
+        <button type="button" onClick={() => setMonth(shiftMonth(selectedMonth, 1))} disabled={selectedMonth >= currentMonth} aria-label="Next month"><ChevronRight size={16} aria-hidden="true" /></button>
+      </div>}
+      {allowedProjects.length > 1 && <label>Project<select value={selectedProjectId} onChange={(event) => setProject(event.target.value)}><option value="">All assigned projects</option>{allowedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>}
+      <button type="button" onClick={() => refresh((value) => value + 1)}><RefreshCw size={15} aria-hidden="true" />Refresh</button>
     </div>
+    {sample && <p className="employee-section-note">Illustrative scores and records for this demo profile.</p>}
+    {!sample && work.errors.length > 0 && <p className="lead-error" role="alert">Some saved work records could not be read. Affected scores are unavailable.</p>}
+    <section className="employee-score-section" aria-label="Performance summary">
+      <h2>{isOverall ? "Overall performance" : monthLabel(selectedMonth)}</h2>
+      <dl className="employee-kpis">{kpis.map(([label, value, detail, Icon]) =>
+        <div key={label}><dt><Icon size={16} aria-hidden="true" />{label}</dt><dd>{value}<small>{detail}</small></dd></div>
+      )}</dl>
+    </section>
+    {!sample && report.warnings.length > 0 && <div className="employee-warning" role="status"><strong>Needs attention</strong><ul>{report.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div>}
+    <div className="employee-tabs" role="tablist" aria-label="Performance report sections">
+      {TABS.map(([id, label], index) => <button type="button" id={`employee-tab-${id}`} key={id} role="tab" aria-selected={tab === id} aria-controls={`employee-panel-${id}`} tabIndex={tab === id ? 0 : -1} onKeyDown={(event) => navigateTab(event, index)} onClick={() => setTab(id)}>{label}</button>)}
+    </div>
+    {TABS.map(([id]) => <div key={id} role="tabpanel" id={`employee-panel-${id}`} aria-labelledby={`employee-tab-${id}`} hidden={tab !== id} tabIndex={0}>
+      {tab === id && <>
+        {id === "overview" && <ReportOverview {...{report, metricLabels, history, projectIds, setMonth, scopeKey}} />}
+        {id === "attendance" && <ReportAttendance report={report} scopeKey={scopeKey} />}
+        {id === "work" && <ReportWork report={report} scopeKey={scopeKey} />}
+        {id === "hr" && <ReportHR report={report} scopeKey={scopeKey} />}
+      </>}
+    </div>)}
   </section>;
 }

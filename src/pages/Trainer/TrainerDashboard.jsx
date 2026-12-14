@@ -7,7 +7,7 @@ import Section4 from '../../components/Trainer/Dashboard/Section4'
 const TrainerDashboard = () => {
   return (
     <div className='workspace-dashboard w-full min-w-0 max-w-full bg-transparent'>
-        <PageHeading title="Training dashboard" eyebrow="Learning & delivery" description="Your training progress, daily activity, and learner feedback in one place." />
+        <PageHeading title="Training dashboard" eyebrow="Learning & delivery" description="Your training progress, daily activity, and candidate feedback in one place." />
         <Section1 />
         <Section2 />
         <Section4 />

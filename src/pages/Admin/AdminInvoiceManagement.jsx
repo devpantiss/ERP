@@ -16,8 +16,8 @@ import {
   Utensils,
 } from "lucide-react";
 import { ProjectCards, WorkspaceHeader } from "../../components/Admin/ProjectWorkspace";
-import { buildProjectSummaries } from "../../components/Admin/projectWorkspaceUtils";
-import { EMPLOYEES } from "./adminPortalData";
+import { financeService } from "../../services/finance.service";
+import { selectInvoiceRows } from "../../stores/selectors/invoiceSelectors";
 import {
   FOOD_MONTHLY_DATA,
   FOOD_RATE_PER_STUDENT,
@@ -36,18 +36,21 @@ const CATEGORY_TABS = [
 
 export default function AdminInvoiceManagement({ role = "project" }) {
   const session = useAuthStore((state) => state.currentUser);
-  const scopeUser = session || mockDb.users.byId["USR-0007"];
+  const scopeUser = session || mockDb.users.byId[role === "center" ? "USR-0007" : "USR-0002"];
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState("2026-03");
   const [activeTab, setActiveTab] = useState("Food");
-  const [bills, setBills] = useState(buildInitialProjectBills);
+  const [bills, setBills] = useState(() => [...selectInvoiceRows(Object.values(mockDb.invoices.byId)), ...buildInitialProjectBills()]);
+  const [billError, setBillError] = useState("");
+  const [centerId, setCenterId] = useState("");
   const [rentFile, setRentFile] = useState("");
   const [electricityFile, setElectricityFile] = useState("");
   const [otherBill, setOtherBill] = useState({ billName: "", amount: "", description: "", fileName: "" });
 
-  const projects = useMemo(() => role === "center"
-    ? applyRoleScope("projects", Object.values(mockDb.projects.byId), scopeUser)
-    : buildProjectSummaries(EMPLOYEES), [role, scopeUser]);
+  const projects = useMemo(() => applyRoleScope("projects", Object.values(mockDb.projects.byId), scopeUser)
+    .map((project) => ({ ...project, employeeCount: Object.values(mockDb.employees.byId).filter((person) => person.projectIds?.includes(project.id)).length })), [scopeUser]);
+  const projectCenters = applyRoleScope("centers", Object.values(mockDb.centers.byId), scopeUser)
+    .filter((center) => center.projectId === selectedProject?.id);
   const monthLabel = getMonthLabel(selectedMonth);
   const monthData = FOOD_MONTHLY_DATA[selectedMonth] || {
     activeStudents: 0,
@@ -58,7 +61,7 @@ export default function AdminInvoiceManagement({ role = "project" }) {
   const projectMonthBills = useMemo(
     () =>
       selectedProject
-        ? bills.filter((bill) => bill.project === selectedProject.name && bill.monthKey === selectedMonth)
+        ? bills.filter((bill) => (bill.projectId ? bill.projectId === selectedProject.id : [selectedProject.name, { "PRJ-0001": "PMKVY 4.0", "PRJ-0002": "CSR - Tata Steel", "PRJ-0003": "DDUGKY" }[selectedProject.id]].includes(bill.project)) && bill.monthKey === selectedMonth)
         : [],
     [bills, selectedProject, selectedMonth]
   );
@@ -79,20 +82,24 @@ export default function AdminInvoiceManagement({ role = "project" }) {
     [projectMonthBills]
   );
 
-  const addBill = (bill) => {
+  const addBill = async (bill) => {
     if (!selectedProject || billLimitReached) return;
-    setBills((current) => [
-      {
-        id: `BILL-${Date.now()}`,
-        project: selectedProject.name,
-        monthKey: selectedMonth,
-        month: monthLabel,
-        status: "Pending",
-        raisedOn: new Date().toISOString().split("T")[0],
-        ...bill,
-      },
-      ...current,
-    ]);
+    const center = projectCenters.length === 1 ? projectCenters[0] : projectCenters.find((item) => item.id === centerId);
+    if (!center) {
+      setBillError(projectCenters.length ? "Choose a billing center before raising an invoice." : "Assign a center before raising an invoice.");
+      return;
+    }
+    setBillError("");
+    try {
+      const { data } = await financeService.invoices.create({
+        projectId: selectedProject.id, centerId: center.id, vendorName: bill.billName, category: bill.category,
+        amount: bill.amount, billingMonth: selectedMonth, raisedOn: new Date().toISOString().slice(0, 10),
+        status: "SUBMITTED", notes: bill.description, fileName: bill.fileName,
+      }, { currentUser: scopeUser });
+      setBills((current) => [...selectInvoiceRows([data]), ...current]);
+    } catch {
+      setBillError("The invoice could not be submitted. Try again.");
+    }
   };
 
   const raiseFoodBill = () => {
@@ -147,11 +154,12 @@ export default function AdminInvoiceManagement({ role = "project" }) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.12),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(251,146,60,0.10),transparent_20%)]" />
 
       <div className="relative z-10 mx-auto max-w-[1440px] space-y-6 px-6 py-6 md:px-8 md:py-8">
+        {billError && <p className="text-sm text-red-300" role="alert">{billError}</p>}
         <WorkspaceHeader
           title={`${selectedProject.name} Invoices`}
           subtitle="Project-wise invoice raising workspace."
           selectedProject={selectedProject}
-          onBack={() => setSelectedProject(null)}
+          onBack={() => { setSelectedProject(null); setCenterId(""); setBillError(""); }}
         />
 
         <div className="rounded-[28px] border border-white/10 bg-[rgba(12,20,32,0.86)] p-6 backdrop-blur-xl md:p-8">
@@ -186,6 +194,12 @@ export default function AdminInvoiceManagement({ role = "project" }) {
           </div>
         </div>
 
+        {projectCenters.length > 1 && <label className="flex max-w-sm flex-col gap-2 text-sm text-slate-200">Billing center
+          <select className="rounded-xl border border-white/10 bg-slate-900 p-2" value={centerId} onChange={(event) => setCenterId(event.target.value)}>
+            <option value="">Select a center</option>
+            {projectCenters.map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}
+          </select>
+        </label>}
         <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[rgba(12,20,32,0.86)] backdrop-blur-xl">
           <div className="flex gap-2 overflow-x-auto border-b border-white/10 p-3">
             {CATEGORY_TABS.map((tab) => (

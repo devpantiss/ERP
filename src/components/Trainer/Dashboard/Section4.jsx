@@ -113,7 +113,7 @@ export default function TrainerFeedbackFintech() {
               Student Feedback Analytics
             </h2>
             <p className="text-sm text-white/60">
-              Training quality & learner satisfaction monitoring
+              Training quality & candidate satisfaction monitoring
             </p>
           </div>
 

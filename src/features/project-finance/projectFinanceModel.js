@@ -17,7 +17,7 @@ export function validateFinancialPlan(plan, project = {}) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tranche.leadDueOn || "") || !/^\d{4}-\d{2}-\d{2}$/.test(tranche.financeDueOn || "") || !Number.isFinite(dayDifference(tranche.leadDueOn, tranche.financeDueOn))) return "Set both invoice deadlines for every tranche.";
     if (tranche.leadDueOn > tranche.financeDueOn) return "The Project Lead deadline must be on or before the Finance submission deadline.";
     if ((project.startDate && tranche.leadDueOn < project.startDate) || (project.endDate && tranche.financeDueOn > project.endDate)) return "Tranche deadlines must fall within the project timeline.";
-    if (tranche.conditions !== undefined && (!Array.isArray(tranche.conditions) || !tranche.conditions.length || tranche.conditions.some((condition) => !PHASES.includes(condition.phase) || !Number.isInteger(Number(condition.target)) || Number(condition.target) <= 0))) return "Set a positive learner target for every tranche release condition.";
+    if (tranche.conditions !== undefined && (!Array.isArray(tranche.conditions) || !tranche.conditions.length || tranche.conditions.some((condition) => !PHASES.includes(condition.phase) || !Number.isInteger(Number(condition.target)) || Number(condition.target) <= 0))) return "Set a positive candidate target for every tranche release condition.";
     for (const milestone of tranche.conditions || []) {
       if (milestone.dueOn === undefined) continue; // Read compatibility for plans saved before dated tranche milestones.
       if (!/^\d{4}-\d{2}-\d{2}$/.test(milestone.dueOn) || !Number.isFinite(dayDifference(milestone.dueOn, tranche.leadDueOn))) return "Set a deadline for every tranche milestone.";
@@ -59,6 +59,20 @@ export function advanceTrancheInvoice(invoice = {}, stage, { reference, actorId,
   throw new Error("Unknown invoice stage.");
 }
 
+export function trancheInvoiceAuditEntries(invoice = {}, identifyActor = () => undefined) {
+  const { leadRaisedAt, leadRaisedBy, leadReference, financeSubmittedAt, financeSubmittedBy, financeReference } = invoice || {};
+  const actions = [
+    { action: "Invoice Raised", at: leadRaisedAt, actorId: leadRaisedBy, reference: leadReference, role: "Project Head" },
+    { action: "Submitted to Finance", at: financeSubmittedAt, actorId: financeSubmittedBy, reference: financeReference, role: "Vertical Head" },
+  ];
+  return actions.filter(({ at }) => at).map(({ action, at, actorId, reference, role }) => ({
+    action,
+    actor: identifyActor(actorId) || role,
+    timestamp: new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    note: reference,
+  }));
+}
+
 export function previousAttendanceWeek(today) {
   const date = new Date(`${today}T00:00:00Z`);
   const mondayOffset = (date.getUTCDay() + 6) % 7;
@@ -79,11 +93,21 @@ export function projectActuals(db, projectId) {
   };
 }
 
+export function projectExpenditure(db, projectId, expenses = []) {
+  const sources = [
+    ["invoices", "Vendor invoice", (row) => row.vendorName],
+    ["reimbursements", "Reimbursement", (row) => row.claimTitle || row.category],
+    ["salaries", "Salary", (row) => row.month],
+  ];
+  const paidRecords = sources.flatMap(([table, type, description]) => Object.values(db[table]?.byId || {})
+    .filter((row) => row.projectId === projectId && row.status?.toUpperCase() === "PAID")
+    .map((row) => ({ ...row, type, description: description(row) || row.id })));
+  return [...paidRecords, ...expenses.map((row) => ({ ...row, type: "Recorded expense" }))]
+    .map((row) => ({ ...row, amount: row.paidAmount ?? row.totalAmount ?? row.amount ?? row.grossAmount ?? 0 }));
+}
+
 export function usedProjectBudget(db, projectId, expenses = []) {
-  const paidInvoices = Object.values(db.invoices.byId).filter((row) => row.projectId === projectId && row.status?.toUpperCase() === "PAID");
-  const paidReimbursements = Object.values(db.reimbursements.byId).filter((row) => row.projectId === projectId && row.status?.toUpperCase() === "PAID");
-  const paidSalaries = Object.values(db.salaries?.byId || {}).filter((row) => row.projectId === projectId && row.status?.toUpperCase() === "PAID");
-  return [...paidInvoices, ...paidReimbursements, ...paidSalaries, ...expenses].reduce((sum, row) => sum + toPaise(row.paidAmount ?? row.totalAmount ?? row.amount ?? row.grossAmount ?? 0), 0) / 100;
+  return projectExpenditure(db, projectId, expenses).reduce((sum, row) => sum + toPaise(row.amount), 0) / 100;
 }
 
 // Release rules are fixed with the project plan; outcomes come from project records.

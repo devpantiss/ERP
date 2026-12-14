@@ -58,3 +58,22 @@ test('missing attendance does not decide a target-score tie; complete attendance
   assert.equal(complete.find((row) => row.id === 'm').rank, 1);
   assert.equal(complete.find((row) => row.id === 'c').rank, 2);
 });
+
+test('Project Lead cumulative score uses completed, scoped work across all months while month score follows the filter', () => {
+  const lead = employees.find(({ id }) => id === 'h');
+  const operations = [
+    { id: 'visit', employeeId: 'h', projectId: 'p1', kind: 'visits', date: '2026-05-12', status: 'Completed' },
+    { id: 'scheduled', employeeId: 'h', projectId: 'p1', kind: 'visits', date: '2026-05-13', status: 'Scheduled' },
+    { id: 'out-of-scope', employeeId: 'h', projectId: 'p2', kind: 'visits', date: '2026-05-13', status: 'Completed' },
+    { id: 'report', employeeId: 'h', projectId: 'p1', kind: 'reports', createdAt: '2026-06-01T09:00:00Z', status: 'Submitted' },
+  ];
+  const leadTargets = [
+    target('h', 'p1', 'Client Visits Completed', 2),
+    { ...target('h', 'p1', 'Reports Submitted', 1), month: '2026-06' },
+  ];
+  const parameters = { ...base, employees: [lead], role: 'PROJECT_HEAD', targets: leadTargets, operations, month: '2026-05' };
+  const [row] = buildLeaderboard(parameters);
+  assert.equal(row.score, 50);
+  assert.equal(row.cumulativeScore, 75);
+  assert.equal(buildLeaderboard({ ...parameters, operationsUnavailable: true })[0].cumulativeScore, null);
+});

@@ -26,9 +26,13 @@ const ClientLogin = lazy(() => import("./pages/Client/ClientLogin"));
 const ClientProtectedRoute = lazy(() => import("./pages/Client/ClientProtectedRoute"));
 const ClientDashboard = lazy(() => import("./pages/Client/ClientDashboard"));
 const ClientProjects = lazy(() => import("./pages/Client/ClientProjects"));
+const ClientProjectMedia = lazy(() =>
+  import("./pages/Client/ClientProjects").then((module) => ({ default: module.ClientProjectMedia }))
+);
 const ClientPerformance = lazy(() => import("./pages/Client/ClientPerformance"));
 const ClientSuccessStory = lazy(() => import("./pages/Client/ClientSuccessStory"));
 const ClientReports = lazy(() => import("./pages/Client/ClientReports"));
+const ClientVisitPlanner = lazy(() => import("./pages/Client/ClientVisitPlanner"));
 const ClientLiveFeed = lazy(() => import("./pages/Client/ClientLiveFeed"));
 const ClientProjectDetail = lazy(() =>
   import("./pages/Client/ClientProjects").then((module) => ({
@@ -102,6 +106,7 @@ const AdminTourApprovals = lazy(() => import("./pages/Admin/AdminTourApprovals")
 const AdminTrainerDashboard = lazy(() => import("./pages/Admin/AdminTrainerDashboard"));
 const AdminExposureVisitApprovals = lazy(() => import("./pages/Admin/AdminExposureVisitApprovals"));
 const AdminModuleProgress = lazy(() => import("./pages/Admin/AdminModuleProgress"));
+const EmployeeLeaderboard = lazy(() => import("./features/leaderboard/EmployeeLeaderboard"));
 const EmployeeMonthlyReport = lazy(() => import("./features/employee-performance/EmployeeMonthlyReport"));
 const ProjectLeadMonitoring = lazy(() => import("./pages/SuperAdmin/ProjectLeadMonitoring"));
 const TrancheInvoiceWorkspace = lazy(() => import("./features/project-finance/TrancheInvoiceWorkspace"));
@@ -114,7 +119,6 @@ const AdminInvoiceManagement = lazy(() => import("./pages/Admin/AdminInvoiceMana
 const AdminGrievancePortal = lazy(() => import("./pages/Admin/AdminGrievancePortal"));
 const AdminStudentsKitDistribution = lazy(() => import("./pages/Admin/AdminStudentsKitDistribution"));
 const AdminStudentInsuranceDetails = lazy(() => import("./pages/Admin/AdminStudentInsuranceDetails"));
-const AdminBatchCertification = lazy(() => import("./pages/Admin/AdminBatchCertification"));
 const AdminTestimonials = lazy(() => import("./pages/Admin/AdminTestimonials"));
 const AdminFeeCollection = lazy(() => import("./pages/Admin/AdminFeeCollection"));
 
@@ -182,8 +186,11 @@ function App() {
                 <Route path="dashboard" element={<ClientDashboard />} />
                 <Route path="projects" element={<ClientProjects />} />
                 <Route path="projects/:projectId" element={<ClientProjectDetail />} />
+                <Route path="events" element={<ClientProjectMedia key="events" view="events" />} />
+                <Route path="gallery" element={<ClientProjectMedia key="gallery" view="gallery" />} />
                 <Route path="performance" element={<ClientPerformance />} />
                 <Route path="reports" element={<ClientReports />} />
+                <Route path="visit-planner" element={<ClientVisitPlanner />} />
                 <Route path="success-story" element={<ClientSuccessStory />} />
                 <Route path="live-feed" element={<ClientLiveFeed />} />
               </Route>
@@ -271,6 +278,7 @@ function App() {
               <Route path="procurement" element={<AdminProcurement />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
               <Route path="alerts" element={<OperationalAlerts level="project" />} />
+              <Route path="project-details" element={<AdminProjectManagement />} />
               <Route path="tranche-invoices" element={<TrancheInvoiceWorkspace />} />
               <Route index element={<AdminDashboard />} />
               <Route path="dashboard" element={<AdminDashboard />} />
@@ -299,6 +307,7 @@ function App() {
             </Route>
             {/* Admin Layout Routes */}
             <Route path="/admin" element={<AdminLayout />}>
+              <Route path="alerts" element={<OperationalAlerts level="project" />} />
               <Route path="procurement" element={<AdminProcurement />} />
               <Route index element={<AdminDashboard />} />
 
@@ -362,7 +371,10 @@ function App() {
             {/* Super Admin Layout Routes */}
             <Route path="/super-admin" element={<SuperAdminLayout />}>
               <Route path="procurement" element={<AdminProcurement />} />
-              <Route path="project-lead-monitoring" element={<ProjectLeadMonitoring />} />
+              <Route path="project-lead-monitoring" element={<EmployeeLeaderboard pageTitle="Project Lead Performance" projectLeads />} />
+              <Route path="project-lead-monitoring/:employeeId" element={<EmployeeMonthlyReport key="project-lead-performance" projectLead />} />
+              <Route path="project-lead-work" element={<ProjectLeadMonitoring />} />
+              <Route path="employee-performance" element={<EmployeeLeaderboard pageTitle="Employee Performance" />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
               <Route path="tranche-invoices" element={<TrancheInvoiceWorkspace />} />
               <Route path="project-budgets" element={<TrancheInvoiceWorkspace portfolio />} />
@@ -421,7 +433,7 @@ function App() {
               <Route path="training-tracking" element={<SuperAdminTrainingTracking />} />
               <Route path="exposure-visits" element={<SuperAdminExposureVisits />} />
               <Route path="student-insurance-details" element={<AdminStudentInsuranceDetails />} />
-              <Route path="batch-certification" element={<AdminBatchCertification uploadedBy="Super Admin" />} />
+              <Route path="batch-certification" element={<Navigate to="/super-admin/project-details?rosterTab=certification" replace />} />
               <Route path="fee-collection" element={<SuperAdminFeeMonitor />} />
               <Route path="module-content" element={<SuperAdminModuleContent />} />
 

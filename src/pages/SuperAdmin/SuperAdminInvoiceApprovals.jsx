@@ -104,7 +104,7 @@ function summarizeProjects(records) {
 }
 
 export default function SuperAdminInvoiceApprovals() {
-  const { invoices, fetchInvoices } = useFinanceStore();
+  const { invoices, fetchInvoices, updateInvoice } = useFinanceStore();
   useEffect(() => {
     fetchInvoices();
   }, [fetchInvoices]);
@@ -200,6 +200,7 @@ export default function SuperAdminInvoiceApprovals() {
 
   const updateSuperAdminStatus = (id, status) => {
     const decidedOn = new Date().toISOString().split("T")[0];
+    updateInvoice(id, { status: status === "Approved" ? "APPROVED" : "REJECTED", decidedOn });
     setInvoiceRows((current) =>
       current.map((row) =>
         row.id === id
@@ -221,6 +222,7 @@ export default function SuperAdminInvoiceApprovals() {
         .map((bill) => bill.id)
     );
 
+    for (const id of visibleIds) updateInvoice(id, { status: "APPROVED", decidedOn });
     setInvoiceRows((current) =>
       current.map((row) =>
         visibleIds.has(row.id)

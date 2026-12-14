@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ROLE_NAVIGATION, getMobileNavigation } from "./roleNavigation.js";
+import { CLIENT_DOCK_ITEMS, ROLE_NAVIGATION, getMobileNavigation } from "./roleNavigation.js";
 
 const originalPaths = {
   "trainer": [
@@ -74,9 +74,9 @@ const originalPaths = {
   "vertical": [
     "/super-admin/procurement",
     "/super-admin/project-lead-monitoring",
+    "/super-admin/employee-performance",
     "/super-admin/alerts",
     "/super-admin/project-details",
-    "/super-admin/batch-certification",
     "/super-admin/live-feed",
     "/super-admin/approvals/tour",
     "/super-admin/approvals/leave",
@@ -116,7 +116,10 @@ const originalPaths = {
   "client": [
     "/client/dashboard",
     "/client/projects",
+    "/client/events",
+    "/client/gallery",
     "/client/reports",
+    "/client/visit-planner",
     "/client/success-story",
     "/client/live-feed"
   ],
@@ -148,7 +151,7 @@ for (const [role, groups] of Object.entries(ROLE_NAVIGATION)) {
     assert.ok(groups.every((group) => group.title && group.items.length));
   });
   test(`${role}: mobile and desktop expose the same destinations without dock duplicates`, () => {
-    const dockItems = [groups[0].items[0]];
+    const dockItems = role === "client" ? CLIENT_DOCK_ITEMS : [groups[0].items[0]];
     const drawer = getMobileNavigation(role, dockItems);
     const mobilePaths = [...paths(dockItems), ...paths(drawer)];
     assert.deepEqual(mobilePaths.sort(), groups.flatMap((group) => paths(group.items)).sort());
@@ -156,3 +159,39 @@ for (const [role, groups] of Object.entries(ROLE_NAVIGATION)) {
     assert.ok(drawer.some((item) => item.heading));
   });
 }
+
+test("Module Content belongs to Super Admin Administration", () => {
+  const sections = ROLE_NAVIGATION.vertical;
+  const containing = sections.filter((section) => section.items.some((item) => item.path === "/super-admin/module-content"));
+  assert.deepEqual(containing.map((section) => section.title), ["Administration"]);
+});
+
+test("Super Admin Performance Tracking groups the two performance destinations", () => {
+  const group = ROLE_NAVIGATION.vertical.flatMap((section) => section.items)
+    .find((item) => item.label === "Performance Tracking");
+  assert.deepEqual(group?.children.map((item) => item.label), ["Project Lead Performance", "Employee Performance"]);
+});
+
+test("client Compliances and Audit contains Reports and Visit Planner on desktop and mobile", () => {
+  const title = "Compliances and Audit";
+  const desktop = ROLE_NAVIGATION.client.find((group) => group.title === title);
+  assert.deepEqual(paths(desktop.items), ["/client/reports", "/client/visit-planner"]);
+
+  const drawer = getMobileNavigation("client", CLIENT_DOCK_ITEMS);
+  const start = drawer.findIndex(({ heading }) => heading === title);
+  assert.ok(start >= 0);
+  assert.deepEqual(paths(drawer.slice(start + 1)), paths(desktop.items));
+});
+
+test("client Project Insights exposes exactly four destinations in order on desktop and mobile", () => {
+  const labels = ["Project Details", "Events", "Gallery", "Live Feed"];
+  const title = "Project Insights";
+  const section = ROLE_NAVIGATION.client.find((group) => group.title === title);
+  assert.deepEqual(section.items.map(({ label }) => label), labels);
+
+  const drawer = getMobileNavigation("client", CLIENT_DOCK_ITEMS);
+  const start = drawer.findIndex(({ heading }) => heading === title);
+  const end = drawer.findIndex(({ heading }, index) => heading && index > start);
+  assert.ok(start >= 0 && end > start);
+  assert.deepEqual(drawer.slice(start + 1, end).map(({ label }) => label), labels);
+});

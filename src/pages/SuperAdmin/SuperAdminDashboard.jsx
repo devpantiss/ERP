@@ -275,8 +275,8 @@ export default function SuperAdminDashboard() {
         <h2 id="vertical-outcomes-heading" className="text-lg font-semibold tracking-tight text-slate-100">Training & Placement Outcomes</h2>
         <div className="dashboard-outcomes-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           <TargetMetricCard icon={GraduationCap} label="Enrolled" value={totals.enrolled} target={targets.enrolled} sub="Against mobilized candidates" tone="emerald" />
-          <TargetMetricCard icon={Target} label="Trained" value={totals.trainedCandidates} target={targets.trained} sub="Against enrolled learners" tone="violet" />
-          <TargetMetricCard icon={BadgeCheck} label="Certified" value={totals.certifiedCandidates} target={targets.certified} sub="Against trained learners" tone="amber" />
+          <TargetMetricCard icon={Target} label="Trained" value={totals.trainedCandidates} target={targets.trained} sub="Against enrolled candidates" tone="violet" />
+          <TargetMetricCard icon={BadgeCheck} label="Certified" value={totals.certifiedCandidates} target={targets.certified} sub="Against trained candidates" tone="amber" />
           <TargetMetricCard icon={Briefcase} label="Placement" value={totals.selected} target={targets.placement} sub={`${totals.placementDrives} drives conducted`} tone="red" />
           <TargetMetricCard icon={CalendarDays} label="3 Months Retention" value={totals.retained3Months} target={targets.retention} sub="Against placed candidates" tone="sky" />
         </div>
@@ -348,7 +348,7 @@ function ComparisonChart({ chartData, scopeLabel, title }) {
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-sm font-black uppercase tracking-[0.18em] text-white/85">{title}</h2>
-          <p className="mt-1 text-xs text-slate-500">{scopeLabel}: enrolled, trained, and certified learners.</p>
+          <p className="mt-1 text-xs text-slate-500">{scopeLabel}: enrolled, trained, and certified candidates.</p>
         </div>
         <Activity size={20} className="text-red-400" />
       </div>
@@ -430,7 +430,7 @@ function PlacementFunnelChart({ project }) {
     <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-6 backdrop-blur-sm">
       <div className="mb-6">
         <h2 className="text-sm font-black uppercase tracking-[0.18em] text-white/85">Placement Retention Mix</h2>
-        <p className="mt-1 text-xs text-slate-500">Participated learners split by selected and retained outcomes.</p>
+        <p className="mt-1 text-xs text-slate-500">Participating candidates by selection and retention outcome.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-[220px_1fr] sm:items-center">
         <div className="h-[220px]">

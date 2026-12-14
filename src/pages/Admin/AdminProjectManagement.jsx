@@ -1,30 +1,27 @@
 import EmployeeReportLink from "../../features/employee-performance/EmployeeReportLink";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import ProjectFinancialPanel from "../../features/project-finance/ProjectFinancialPanel";
-import { selectCommunityEngagementReports } from "../../stores/selectors/superAdminSelectors";
+import ProjectClosurePanel from "../../features/project-finance/ProjectClosurePanel";
+import CenterDocumentation from "../../features/center-documents/CenterDocumentation.jsx";
+import { documentationAccess, watchDocumentation } from "../../features/center-documents/centerDocumentationStore";
+import ProjectEventsTable from "../../features/project-events/ProjectEventsTable";
+import { useProjectExecutionStore } from "../../features/project-finance/projectExecutionStore";
+import OperationalAlerts from "../../components/monitoring/OperationalAlerts";
 import { mockDb } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
 import { applyRoleScope } from "../../services/mockApiClient";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Activity,
   Megaphone,
-  ArrowLeft,
-  Award,
-  BriefcaseBusiness,
   CalendarRange,
-  ChevronDown,
   ChevronRight,
   CircleAlert,
   ExternalLink,
   FileText,
-  FolderKanban,
-  GraduationCap,
   MapPin,
-  PackageCheck,
   Search,
-  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -43,7 +40,8 @@ import SlidePanel from "../../components/common/SlidePanel";
 import TableExportActions from "../../components/common/TableExportActions";
 import { useProjectStore } from "../../stores/projectStore";
 import { selectAdminProjectReports } from "../../stores/selectors/projectSelectors";
-import { findCertificateRecord } from "../../utils/certificationDocuments";
+import { CenterDirectory, ProjectDetailsHeading, ProjectDirectoryCards, ProjectDirectoryHeading, ProjectOverviewCards, ProjectRosterHeader, ProjectRosterNavigation, ProjectViewNavigation } from "../../features/project-details/ProjectDashboard";
+import BatchCertificationRoster from "../../features/candidate-roster/BatchCertificationRoster";
 
 const STAFF_LANES = [
   "Lead Trainer",
@@ -124,8 +122,6 @@ const KIT_ITEM_CONFIG = [
 ];
 
 const INSURANCE_STATUSES = ["Active", "Expiring Soon", "Pending", "Expired"];
-
-const CERTIFICATION_STATUSES = ["Pending", "Certified", "Failed"];
 
 const COMPANY_NAMES = [
   "Tata Steel",
@@ -476,7 +472,8 @@ const buildStatusMix = (records, key, labels, getMeta) =>
     }))
     .filter((item) => item.count);
 
-const buildCenterSnapshot = (center, projectName) => {
+const buildCenterSnapshot = (center, projectName, projectId) => {
+  const sampleCount = /^PRJ-000[123]$/.test(projectId) ? 2 : 0;
   const performanceMap = Object.fromEntries(
     center.performanceMetrics.map((metric) => [
       metric.label,
@@ -513,15 +510,21 @@ const buildCenterSnapshot = (center, projectName) => {
     );
     const riskCount = Math.max(0, Math.round((100 - attendanceRate) / 7));
     const sourceCandidates = center.normalizedCandidatesByBatch?.[parsed.label] || [];
-    const candidateRecords = Array.from({ length: sourceCandidates.length || parsed.size }, (_, learnerIndex) => {
+    const candidateCount = sourceCandidates.length || parsed.size;
+    const rosterRecords = Array.from({ length: candidateCount + sampleCount }, (_, learnerIndex) => {
       const sourceCandidate = sourceCandidates[learnerIndex];
-      const candidateName = sourceCandidate?.name || buildCandidateName(center, index, learnerIndex);
+      const demo = learnerIndex >= candidateCount;
+      const sampleNumber = learnerIndex - candidateCount + 1;
+      const completedSample = demo && sampleNumber === 1;
+      const candidateName = demo
+        ? `Sample Candidate 0${sampleNumber}`
+        : sourceCandidate?.name || buildCandidateName(center, index, learnerIndex);
       const attendanceScore = clamp(
         attendanceRate + 6 - (learnerIndex % 11) * 2 + (learnerIndex % 3),
         58,
         99
       );
-      const trainingProgress = clamp(
+      const trainingProgress = demo ? (completedSample ? 94 : 70) : clamp(
         readiness - 18 + (learnerIndex % 14) * 3 - Math.floor(learnerIndex / 8) * 2,
         36,
         100
@@ -566,6 +569,8 @@ const buildCenterSnapshot = (center, projectName) => {
         placementStatus = "Employer Mapping";
       }
 
+      if (demo) placementStatus = completedSample ? "Placed" : "Not Yet Eligible";
+
       const nextMilestone =
         placementStatus === "Placed"
           ? "Retention check-in"
@@ -601,7 +606,7 @@ const buildCenterSnapshot = (center, projectName) => {
 
       const placementSeed =
         center.name.length * 7 + index * 13 + learnerIndex * 19;
-      const company =
+      const company = demo ? "Sample Employer" :
         COMPANY_NAMES[placementSeed % COMPANY_NAMES.length];
       const designation =
         DESIGNATIONS[(placementSeed + 3) % DESIGNATIONS.length];
@@ -672,7 +677,9 @@ const buildCenterSnapshot = (center, projectName) => {
       };
 
       return {
-        id: sourceCandidate?.id || `${center.id}-${parsed.id}-candidate-${learnerIndex + 1}`,
+        id: demo ? `sample-${center.id}-${parsed.id}-${sampleNumber}`
+          : sourceCandidate?.id || `${center.id}-${parsed.id}-candidate-${learnerIndex + 1}`,
+        demo,
         title: candidateName,
         subtitle: `${parsed.label} / ${track}`,
         meta: `Attendance ${attendanceScore}% / Training ${trainingStatus} / Placement ${placementStatus}`,
@@ -680,12 +687,12 @@ const buildCenterSnapshot = (center, projectName) => {
         toneClass: placementMeta.toneClass,
         description: `${candidateName} is currently mapped to ${nextMilestone.toLowerCase()} in ${parsed.label}.`,
         name: candidateName,
-        candidateCode: `${center.location.slice(0, 3).toUpperCase()}-${String(
+        candidateCode: demo ? `DEMO-0${sampleNumber}` : `${center.location.slice(0, 3).toUpperCase()}-${String(
           learnerIndex + 1
         ).padStart(3, "0")}`,
         jobRole: sourceCandidate?.jobRole || center.jobRoles[(learnerIndex + index) % center.jobRoles.length],
-        phone: sourceCandidate?.phone || `+91 98${String(70000000 + placementSeed + learnerIndex).slice(-8)}`,
-        aadharNumber: `XXXX-XXXX-${aadharLastFour}`,
+        phone: demo ? "—" : sourceCandidate?.phone || `+91 98${String(70000000 + placementSeed + learnerIndex).slice(-8)}`,
+        aadharNumber: demo ? "—" : `XXXX-XXXX-${aadharLastFour}`,
         dateOfBirth: `199${learnerIndex % 6}-0${(learnerIndex % 8) + 1}-15`,
         gender: sourceCandidate?.gender || (learnerIndex % 2 === 0 ? "Male" : "Female"),
         qualificationLevel,
@@ -694,9 +701,9 @@ const buildCenterSnapshot = (center, projectName) => {
         qualificationYear,
         experienceYears: String(learnerIndex % 5),
         currentlyEmployed: learnerIndex % 4 === 0 ? "Yes" : "No",
-        address: `${12 + learnerIndex}, ${sourceCandidate?.district || center.location} main road, Odisha`,
-        livePhoto: enrollmentSampleImage(placementSeed + learnerIndex),
-        liveLocation: {
+        address: demo ? "—" : `${12 + learnerIndex}, ${sourceCandidate?.district || center.location} main road, Odisha`,
+        livePhoto: demo ? undefined : enrollmentSampleImage(placementSeed + learnerIndex),
+        liveLocation: demo ? undefined : {
           lat: 20.2961 + learnerIndex / 1000,
           lng: 85.8245 + index / 1000,
           accuracy: 20 + (learnerIndex % 12),
@@ -711,7 +718,7 @@ const buildCenterSnapshot = (center, projectName) => {
         )
           .toISOString()
           .split("T")[0],
-        enrollmentStatus:
+        enrollmentStatus: demo ? (completedSample ? "Approved" : "Pending") :
           sourceCandidate?.enrollmentStatus ||
           (learnerIndex % 7 === 0
             ? "Pending"
@@ -739,9 +746,10 @@ const buildCenterSnapshot = (center, projectName) => {
         hasM2,
         hasM3,
         hasBankStatement,
-        isVerified,
+        isVerified: demo ? completedSample : isVerified,
       };
     });
+    const candidateRecords = rosterRecords.slice(0, candidateCount);
     const trainingStatusMix = buildStatusMix(
       candidateRecords,
       "trainingStatus",
@@ -766,6 +774,7 @@ const buildCenterSnapshot = (center, projectName) => {
 
     return {
       ...parsed,
+      recordId: center.batchIdsByCode?.[parsed.label],
       track,
       attendanceRate,
       assessmentRate,
@@ -774,6 +783,7 @@ const buildCenterSnapshot = (center, projectName) => {
       riskCount,
       mode: index % 2 === 0 ? "Classroom + OJT" : "Employer-facing",
       candidateRecords,
+      sampleCandidates: rosterRecords.slice(candidateCount),
       trainingStatusMix,
       placementStatusMix,
       certifiedCandidates,
@@ -884,11 +894,11 @@ const buildCenterSnapshot = (center, projectName) => {
   const batchRecords = batchSnapshots.map((batch) => ({
     id: `${center.id}-${batch.id}`,
     title: batch.label,
-    subtitle: `${formatNumber(batch.size)} learners / ${batch.track}`,
+    subtitle: `${formatNumber(batch.size)} candidates / ${batch.track}`,
     meta: `Attendance ${batch.attendanceRate}% / Assessment ${batch.assessmentRate}% / Ready ${batch.readiness}%`,
     tag: `${batch.mappedCandidates} employer mapped`,
     toneClass: "bg-violet-500/10 text-violet-300",
-    description: `${batch.riskCount} learner(s) flagged for intervention support.`,
+    description: `${batch.riskCount} ${batch.riskCount === 1 ? "candidate" : "candidates"} flagged for intervention support.`,
   }));
 
   const grievanceRecords = center.grievancesList.map((issue, index) => {
@@ -915,7 +925,7 @@ const buildCenterSnapshot = (center, projectName) => {
   const jobRoleRecords = jobRoleMix.map((role) => ({
     id: role.id,
     title: role.title,
-    subtitle: `${role.learnerLoad} learners aligned`,
+    subtitle: `${role.learnerLoad} candidates aligned`,
     meta: `Demand signal ${role.demandSignal}%`,
     tag:
       role.demandSignal >= 85
@@ -956,7 +966,7 @@ const buildCenterSnapshot = (center, projectName) => {
 
 const buildProjectSnapshot = (project) => {
   const centerSnapshots = project.centers.map((center) =>
-    buildCenterSnapshot(center, project.name)
+    buildCenterSnapshot(center, project.name, project.id)
   );
 
   const totalEmployees = centerSnapshots.reduce(
@@ -1061,332 +1071,177 @@ const buildProjectSnapshot = (project) => {
 
 export default function AdminProjectManagement({ readOnly = false, theme = "violet", centerScoped = false }) {
   const session = useAuthStore((state) => state.currentUser);
-  const pathname = useLocation().pathname;
+  const { pathname, hash } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const closures = useProjectExecutionStore((state) => state.closures);
   const scopeUser = session || mockDb.users.byId[centerScoped ? "USR-0007" : pathname.startsWith("/super-admin") ? "USR-0001" : "USR-0002"];
   const projectRecords = useProjectStore((state) => state.records);
   const fetchProjects = useProjectStore((state) => state.fetchAll);
+  const lastFetchedAt = useProjectStore((state) => state.lastFetchedAt);
+  const loadError = useProjectStore((state) => state.error);
 
   useEffect(() => {
     fetchProjects();
+    return watchDocumentation(() => { fetchProjects(); });
   }, [fetchProjects]);
 
   const projectSnapshots = useMemo(
-    () => selectAdminProjectReports(applyRoleScope("projects", projectRecords, scopeUser)).map(buildProjectSnapshot).map((project) => centerScoped ? {
+    () => selectAdminProjectReports(applyRoleScope("projects", projectRecords, scopeUser).map((project) => closures[project.id]?.status === "APPROVED" ? { ...project, status: "CLOSED" } : project)).map(buildProjectSnapshot).map((project) => centerScoped ? {
       ...project,
       centers: project.centers.filter((center) => applyRoleScope("centers", [center], scopeUser).length > 0),
     } : project),
-    [projectRecords, centerScoped, scopeUser]
+    [projectRecords, centerScoped, scopeUser, closures]
   );
 
-  const [selectedProjectId, setSelectedProjectId] = useState("");
-  const [selectedCenterId, setSelectedCenterId] = useState("");
-  const [selectedBatchId, setSelectedBatchId] = useState("");
-
-  const selectedProject = useMemo(
-    () =>
-      projectSnapshots.find((project) => project.id === selectedProjectId) || null,
-    [projectSnapshots, selectedProjectId]
-  );
-
-  useEffect(() => {
-    if (!selectedProject) return;
-
-    setSelectedCenterId((currentValue) => {
-      const centerExists = selectedProject.centers.some(
-        (center) => center.id === currentValue
-      );
-      return centerExists ? currentValue : "";
-    });
-  }, [selectedProject]);
-
-  const activeCenter = useMemo(
-    () =>
-      selectedProject?.centers.find((center) => center.id === selectedCenterId) || null,
-    [selectedCenterId, selectedProject]
-  );
-
-  useEffect(() => {
-    if (!activeCenter) {
-      setSelectedBatchId("");
-      return;
-    }
-
-    setSelectedBatchId((currentValue) => {
-      const batchExists = activeCenter.batchSnapshots.some(
-        (batch) => batch.id === currentValue
-      );
-      return batchExists ? currentValue : activeCenter.batchSnapshots[0]?.id || "";
-    });
-  }, [activeCenter]);
-
-  const selectedBatch = useMemo(() => {
-    if (!activeCenter) return null;
-
-    return (
-      activeCenter.batchSnapshots.find((batch) => batch.id === selectedBatchId) ||
-      activeCenter.batchSnapshots[0] ||
-      null
-    );
-  }, [activeCenter, selectedBatchId]);
-
-  const rankedCenters = useMemo(
-    () =>
-      selectedProject
-        ? [...selectedProject.centers].sort(
-            (left, right) => right.healthScore - left.healthScore
-          )
-        : [],
-    [selectedProject]
-  );
-
-  const portfolio = useMemo(() => {
-    const centerCount = projectSnapshots.reduce(
-      (sum, project) => sum + project.centerCount,
-      0
-    );
-    const learners = projectSnapshots.reduce(
-      (sum, project) => sum + project.totalCandidates,
-      0
-    );
-    const employees = projectSnapshots.reduce(
-      (sum, project) => sum + project.totalEmployees,
-      0
-    );
-    const mappedCandidates = projectSnapshots.reduce(
-      (sum, project) => sum + project.totalMappedCandidates,
-      0
-    );
-
-    return {
-      projects: projectSnapshots.length,
-      activeProjects: projectSnapshots.filter(
-        (project) => project.status === "Active"
-      ).length,
-      centerCount,
-      learners,
-      employees,
-      avgPlacementRate: average(
-        projectSnapshots.map((project) => project.avgPlacementRate)
-      ),
-      avgHealthScore: average(
-        projectSnapshots.map((project) => project.healthScore)
-      ),
-      mappedCandidates,
-      atRiskProjects: projectSnapshots.filter(
-        (project) => project.healthScore < 75 || project.totalGrievances >= 5
-      ).length,
-    };
-  }, [projectSnapshots]);
-
-  const currentStep = !selectedProject ? 1 : !activeCenter ? 2 : 3;
-
-  const handleProjectSelect = (projectId) => {
-    setSelectedProjectId(projectId);
-    setSelectedCenterId("");
-    setSelectedBatchId("");
-  };
-
-  const handleCenterSelect = (centerId) => {
-    setSelectedCenterId(centerId);
-    setSelectedBatchId("");
-  };
-
-  const handleBack = () => {
-    if (currentStep === 3) {
-      setSelectedCenterId("");
-      setSelectedBatchId("");
-      return;
-    }
-
-    if (currentStep === 2) {
-      setSelectedProjectId("");
-      setSelectedCenterId("");
-      setSelectedBatchId("");
-    }
-  };
-
-  return (
-    <EnterpriseProjectDashboard
-      portfolio={portfolio}
-      projectSnapshots={projectSnapshots}
-      selectedProject={selectedProject}
-      activeCenter={activeCenter}
-      selectedBatch={selectedBatch}
-      rankedCenters={rankedCenters}
-      readOnly={readOnly}
-      theme={theme}
-      onProjectSelect={handleProjectSelect}
-      onCenterSelect={handleCenterSelect}
-      onBatchSelect={setSelectedBatchId}
-      onBack={handleBack}
-    />
-  );
-
-}
-
-function EnterpriseProjectDashboard({
-  projectSnapshots,
-  selectedProject,
-  activeCenter,
-  selectedBatch,
-  rankedCenters,
-  readOnly,
-  theme,
-  onProjectSelect,
-  onCenterSelect,
-  onBatchSelect,
-  onBack,
-}) {
+  const project = projectSnapshots.find(({ id }) => id === searchParams.get("projectId"));
+  const center = project?.centers.find(({ id }) => id === searchParams.get("centerId"));
+  const batches = center?.batchSnapshots || [];
+  const batch = batches.find(({ id }) => id === searchParams.get("batchId")) || batches[0];
+  const level = centerScoped ? "center" : pathname.startsWith("/super-admin") ? "vertical" : "project";
+  const view = hash === "#project-closure" ? "closure" : searchParams.get("view");
   const pageThemeClass = theme === "red" ? "super-admin-project-theme" : "";
+  const centers = project ? [...project.centers].sort((left, right) => right.healthScore - left.healthScore) : [];
+  const pageRef = useRef(null);
+  const locationKey = center?.id || project?.id || "";
+  const previousLocation = useRef(locationKey);
+
+  useEffect(() => {
+    if (previousLocation.current === locationKey) return;
+    previousLocation.current = locationKey;
+    pageRef.current?.querySelector("h1")?.focus();
+  }, [locationKey]);
+
+  const requestedRosterTab = searchParams.get("rosterTab");
+  const rosterParams = requestedRosterTab === "certification" ? { rosterTab: requestedRosterTab } : {};
+  const openProject = (projectId) => setSearchParams({ projectId, ...rosterParams });
+  const openCenter = (centerId) => setSearchParams({ projectId: project.id, centerId, ...rosterParams });
+  const openProjectView = (view) => setSearchParams({ projectId: project.id, view, ...rosterParams });
+  const openCenterView = (view) => setSearchParams({ projectId: project.id, centerId: center.id, view, ...rosterParams, ...(batch && { batchId: batch.id }) });
+  const selectBatch = (batchId) => setSearchParams({ projectId: project.id, centerId: center.id, batchId, ...rosterParams }, { replace: true });
 
   return (
-    <div className={`enterprise-project-page space-y-6 text-white ${pageThemeClass}`}>
-      <section className="enterprise-project-shell rounded-[28px] border border-white/10 p-6 lg:p-7">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-200">
-              <FolderKanban size={14} />
-              Enterprise Project Dashboard
-            </div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white md:text-5xl md:leading-[1.05]">
-              Project details, simplified for operating decisions.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 md:text-base md:leading-7">
-              Move from portfolio health to project execution to center-level
-              delivery without losing context.
-            </p>
-          </div>
-        </div>
-
-      </section>
-
-      {!selectedProject ? (
+    <div ref={pageRef} className={`enterprise-project-page project-detail-dashboard ${pageThemeClass}`}>
+      {!project ? (
         <EnterprisePortfolioView
           projects={projectSnapshots}
-          onProjectSelect={onProjectSelect}
+          centerScoped={centerScoped}
+          loading={!lastFetchedAt && !loadError}
+          error={loadError}
+          onRetry={fetchProjects}
+          onProjectSelect={openProject}
         />
-      ) : !activeCenter ? (
-        <EnterpriseProjectView
-          project={selectedProject}
-          centers={rankedCenters}
-          readOnly={readOnly}
-          onBack={onBack}
-          onCenterSelect={onCenterSelect}
-        />
-      ) : (
+      ) : center ? (
         <EnterpriseCenterView
-          project={selectedProject}
-          center={activeCenter}
-          centers={rankedCenters}
-          selectedBatch={selectedBatch}
+          project={project}
+          center={center}
+          centers={centers}
+          selectedBatch={batch}
+          scopeUser={scopeUser}
+          requestedRosterTab={requestedRosterTab}
           readOnly={readOnly}
           theme={theme}
-          onBack={onBack}
-          onCenterSelect={onCenterSelect}
-          onBatchSelect={onBatchSelect}
+          view={view}
+          onViewSelect={openCenterView}
+          onBack={() => openProject(project.id)}
+          onCenterSelect={openCenter}
+          onBatchSelect={selectBatch}
+          onDocumentationChange={fetchProjects}
+        />
+      ) : (
+        <EnterpriseProjectView
+          project={project}
+          centers={centers}
+          readOnly={readOnly}
+          level={level}
+          scopeUser={scopeUser}
+          view={view}
+          onViewSelect={openProjectView}
+          onBack={() => setSearchParams({})}
+          onCenterSelect={openCenter}
         />
       )}
     </div>
   );
 }
 
-function EnterprisePortfolioView({ projects, onProjectSelect }) {
+function SelectionList({ label, items, onSelect, empty }) {
+  if (!items.length) return <p className="py-5 text-sm text-slate-400">{empty}</p>;
+
   return (
-    <div className="space-y-6">
-      <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-        <div className="flex flex-col gap-3 border-b border-white/10 pb-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold text-white">Projects</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Select one project to inspect centers, batches, and delivery health.
-            </p>
-          </div>
-        </div>
-        <div className="mt-4 overflow-x-auto rounded-[20px] border border-white/10">
-          <table className="w-full min-w-[960px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-[0.16em] text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Project</th>
-                <th className="px-4 py-3 font-medium">Centers</th>
-                <th className="px-4 py-3 font-medium">Learners</th>
-                <th className="px-4 py-3 font-medium">Placement</th>
-                <th className="px-4 py-3 font-medium">Health</th>
-                <th className="px-4 py-3 font-medium text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {projects.map((project) => (
-                <tr key={project.id} className="transition hover:bg-violet-500/[0.06]">
-                  <td className="px-4 py-4">
-                    <p className="font-medium text-white">{project.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{project.fundingAgency}</p>
-                  </td>
-                  <td className="px-4 py-4 text-slate-300">{project.centerCount}</td>
-                  <td className="px-4 py-4 text-slate-300">{formatNumber(project.totalCandidates)}</td>
-                  <td className="px-4 py-4 text-slate-300">{project.avgPlacementRate}%</td>
-                  <td className="px-4 py-4">
-                    <InlineHealth value={project.healthScore} />
-                  </td>
-                  <td className="px-4 py-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onProjectSelect(project.id)}
-                      className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-400"
-                    >
-                      Open
-                      <ChevronRight size={14} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+    <ul aria-label={label} className="mt-4 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10">
+      {items.map(({ id, name, subtitle, summary }) => (
+        <li key={id}>
+          <button
+            type="button"
+            onClick={() => onSelect(id)}
+            className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-violet-500/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block break-words font-semibold text-white">{name}</span>
+              <span className="mt-1 block text-sm text-slate-400">{subtitle}</span>
+              <span className="mt-1 block text-xs text-slate-400 sm:hidden">{summary}</span>
+            </span>
+            <span className="hidden shrink-0 text-sm text-slate-400 sm:block">{summary}</span>
+            <ChevronRight size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function EnterpriseProjectView({ project, centers, readOnly, onBack, onCenterSelect }) {
+function EnterprisePortfolioView({ projects, centerScoped, loading, error, onRetry, onProjectSelect }) {
   return (
-    <div className="space-y-6">
-      <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <button
-              type="button"
-              onClick={onBack}
-              className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
-            >
-              <ArrowLeft size={16} />
-              Back to portfolio
-            </button>
-            <h2 className="text-3xl font-semibold text-white">{project.name}</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {project.fundingAgency} • {formatDate(project.startDate)} to {formatDate(project.endDate)}
-            </p>
-          </div>
-          <InlineHealth value={project.healthScore} label="Project health" />
-        </div>
-        <div className="mt-5 grid gap-3 md:grid-cols-4">
-          <EnterpriseMetric label="Centers" value={project.centerCount} caption="Delivery locations" />
-          <EnterpriseMetric label="Batches" value={project.totalBatches} caption="Active cohorts" />
-          <EnterpriseMetric label="Learners" value={formatNumber(project.totalCandidates)} caption="In motion" />
-          <EnterpriseMetric label="Placement" value={`${project.avgPlacementRate}%`} caption="Conversion" tone="emerald" />
-        </div>
-      </section>
+    <section className={centerScoped ? "enterprise-project-shell rounded-[24px] border border-white/10 p-5 sm:p-6" : "project-directory"}>
+      <ProjectDirectoryHeading description="Select a project to view its centers and operations." />
+      {loading ? <p className="project-dashboard-feedback" role="status">Loading projects…</p>
+        : error ? <div className="project-dashboard-feedback" role="alert">Projects could not be loaded. <button type="button" onClick={() => onRetry()}>Retry</button></div>
+        : centerScoped ? (
+          <SelectionList
+            label="Projects"
+            items={projects.map((project) => ({
+              id: project.id,
+              name: project.name,
+              subtitle: project.fundingAgency,
+              summary: `${project.centerCount} ${project.centerCount === 1 ? "center" : "centers"} · ${formatNumber(project.totalCandidates)} candidates · ${project.status === "CLOSED" ? "Closed" : project.status}`,
+            }))}
+            onSelect={onProjectSelect}
+            empty="No projects are assigned to your workspace."
+          />
+        ) : projects.length ? (
+          <ProjectDirectoryCards projects={projects} onSelect={onProjectSelect} />
+        ) : <p className="project-dashboard-feedback">No projects are assigned to your workspace.</p>}
+    </section>
+  );
+}
 
-      <ProjectFinancialPanel projectId={project.id} />
-      {readOnly ? <SuperAdminProjectStaffSection project={project} /> : null}
+function EnterpriseProjectView({ project, centers, readOnly, level, scopeUser, view, onViewSelect, onBack, onCenterSelect }) {
+  const views = [
+    ["centers", "Centers", MapPin],
+    ["finance", "Budget & Invoices", FileText],
+    ["alerts", "Alerts", CircleAlert],
+    ...(level === "center" ? [] : [["closure", "Closure", CheckCircle]]),
+    ...(readOnly ? [["team", "Team", Users]] : []),
+  ];
+  const active = views.some(([id]) => id === view) ? view : "centers";
 
-      <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-        <h3 className="text-2xl font-semibold text-white">Centers</h3>
-        <p className="mt-1 text-sm text-slate-400">
-          Choose a center to open the operating dashboard.
-        </p>
-        <EnterpriseCenterTable centers={centers} onCenterSelect={onCenterSelect} />
-      </section>
-    </div>
+  return (
+    <>
+      <ProjectDetailsHeading
+        title={project.name}
+        subtitle={`${project.fundingAgency} · ${formatDate(project.startDate)} to ${formatDate(project.endDate)}`}
+        status={project.status}
+        backLabel="Projects"
+        onBack={onBack}
+      />
+      <ProjectOverviewCards projectId={project.id} centers={centers} />
+      <ProjectViewNavigation label="Project sections" views={views} active={active} onSelect={onViewSelect} />
+      {active === "centers" && <CenterDirectory projectId={project.id} centers={centers} onSelect={onCenterSelect} />}
+      {active === "finance" && <ProjectFinancialPanel key={project.id} projectId={project.id} showExpenditure={false} />}
+      {active === "alerts" && <OperationalAlerts key={project.id} projectId={project.id} level={level} embedded />}
+      {active === "closure" && <ProjectClosurePanel key={project.id} project={project} user={scopeUser} />}
+      {active === "team" && <SuperAdminProjectStaffSection project={project} />}
+    </>
   );
 }
 
@@ -1514,504 +1369,54 @@ function getEmployeeStatusClass(status) {
 }
 
 function EnterpriseCenterView({
-  project,
-  center,
-  centers,
-  selectedBatch,
-  readOnly,
-  theme,
-  onBack,
-  onCenterSelect,
-  onBatchSelect,
+  project, center, centers, selectedBatch, scopeUser, requestedRosterTab, readOnly, theme, view, onViewSelect, onBack, onCenterSelect, onBatchSelect, onDocumentationChange,
 }) {
-  const galleryItems = useMemo(
-    () => buildProjectGalleryItems(project, center, selectedBatch),
-    [project, center, selectedBatch]
-  );
-  const placementDrives = useMemo(
-    () => buildCenterPlacementDriveRows(project, center, selectedBatch),
-    [project, center, selectedBatch]
-  );
-  const exposureVisits = useMemo(
-    () => buildCenterExposureVisitRows(project, center, selectedBatch),
-    [project, center, selectedBatch]
-  );
-
-  const communityDrives = useMemo(
-    () => selectCommunityEngagementReports([project]).drives.filter((drive) => drive.centerId === center.id),
-    [project, center.id]
-  );
-
-  return (
-    <div className="space-y-6">
-      <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <button
-              type="button"
-              onClick={onBack}
-              className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
-            >
-              <ArrowLeft size={16} />
-              Back to centers
-            </button>
-            <h2 className="text-3xl font-semibold text-white">{center.name}</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {project.name} • Managed by {center.manager}
-            </p>
-          </div>
-          <InlineHealth value={center.healthScore} label="Center health" />
-        </div>
-        <div className="mt-5 grid gap-3 md:grid-cols-5">
-          <EnterpriseMetric label="Learners" value={formatNumber(center.candidates)} caption="Current center" />
-          <EnterpriseMetric label="Attendance" value={`${center.attendanceRate}%`} caption="Average" />
-          <EnterpriseMetric label="Placement" value={`${center.placementRate}%`} caption="Conversion" tone="emerald" />
-          <EnterpriseMetric label="Compliance" value={`${center.complianceScore}%`} caption="Confidence" />
-          <EnterpriseMetric label="Issues" value={center.grievances} caption={center.riskLabel} tone="amber" />
-        </div>
-      </section>
-
-      {selectedBatch ? (
-        <CandidateRosterTabs
-          selectedBatch={selectedBatch}
-          project={project}
-          center={center}
-          centers={centers}
-          batches={center.batchSnapshots}
-          readOnly={readOnly}
-          onCenterSelect={onCenterSelect}
-          onBatchSelect={onBatchSelect}
-        />
-      ) : null}
-
-      <CenterOperationsEvidenceSections
-        placementDrives={placementDrives}
-        exposureVisits={exposureVisits}
-        communityDrives={communityDrives}
-      />
-
-      <ProjectGallerySection
-        items={galleryItems}
-        project={project}
-        center={center}
-        selectedBatch={selectedBatch}
-        theme={theme}
-      />
-
-    </div>
-  );
-}
-
-function buildCenterPlacementDriveRows(project, center, selectedBatch) {
-  const batches = selectedBatch ? [selectedBatch] : center.batchSnapshots.slice(0, 4);
-
-  return batches.map((batch, index) => {
-    const batchCandidates = Array.isArray(batch.candidateRecords) ? batch.candidateRecords : [];
-    const batchLabel = batch.label || batch.name || `Batch ${index + 1}`;
-    const trade = batch.jobRole || batch.trade || project.sector || "Training";
-    const candidateCount = Number(batch.size) || batchCandidates.length || 0;
-    const eligibleCandidates = batchCandidates.filter(
-      (candidate) => candidate.placementStatus !== "Not Yet Eligible"
-    );
-    const placedCandidates = batchCandidates.filter(
-      (candidate) => candidate.placementStatus === "Placed"
-    );
-    const seed = project.name.length + center.name.length + index * 11;
-    const company = COMPANY_NAMES[seed % COMPANY_NAMES.length];
-
-    return {
-      id: `${project.id}-${center.id}-${batch.id}-drive`,
-      company,
-      driveName: `${company} Hiring Drive`,
-      batch: batchLabel,
-      trade,
-      date: formatDate(new Date(Date.now() - (index * 8 + 6) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-      officer: ["Meera Das", "Pooja Patel", "Bikash Naik", "Sonal Behera"][seed % 4],
-      participated: Math.max(eligibleCandidates.length, Math.round(candidateCount * 0.34)),
-      selected: placedCandidates.length,
-      salary: placedCandidates.length
-        ? Math.round(placedCandidates.reduce((sum, candidate) => sum + (Number(candidate.salary) || 0), 0) / placedCandidates.length)
-        : 0,
-      status: placedCandidates.length ? "Completed" : "Scheduled",
-      documents: [
-        {
-          key: "invitation",
-          label: "Employer Invitation",
-          name: `${company.toLowerCase().replace(/\s+/g, "-")}-drive-invitation.pdf`,
-          type: "application/pdf",
-          url: ENROLLMENT_SAMPLE_PDF,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 8 + 9) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-        {
-          key: "attendance",
-          label: "Candidate Attendance Sheet",
-          name: `${batchLabel.toLowerCase().replace(/\s+/g, "-")}-drive-attendance.jpg`,
-          type: "image/jpeg",
-          url: PROJECT_GALLERY_ASSETS[(seed + 4) % PROJECT_GALLERY_ASSETS.length].src,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 8 + 6) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-        {
-          key: "selection",
-          label: "Selection List",
-          name: `${company.toLowerCase().replace(/\s+/g, "-")}-selection-list.pdf`,
-          type: "application/pdf",
-          url: ENROLLMENT_SAMPLE_PDF,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 8 + 5) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-      ],
-    };
-  });
-}
-
-function buildCenterExposureVisitRows(project, center, selectedBatch) {
-  const batches = selectedBatch ? [selectedBatch] : center.batchSnapshots.slice(0, 4);
-
-  return batches.map((batch, index) => {
-    const batchLabel = batch.label || batch.name || `Batch ${index + 1}`;
-    const trade = batch.jobRole || batch.trade || project.sector || "training";
-    const seed = center.name.length * 5 + batchLabel.length + index * 17;
-    const industry = COMPANY_NAMES[(seed + 3) % COMPANY_NAMES.length];
-    const proofCount = 2 + (seed % 4);
-    const candidateCount = Number(batch.size) || batch.candidateRecords?.length || 0;
-    const attended = Math.min(candidateCount, Math.round(candidateCount * (0.72 + (seed % 12) / 100)));
-
-    return {
-      id: `${project.id}-${center.id}-${batch.id}-exposure`,
-      industry,
-      trainer: batch.trainer || ["Sneha Mohanty", "Rahul Nayak", "Anita Patel", "Rakesh Sahu"][seed % 4],
-      batch: batchLabel,
-      trade,
-      date: formatDate(new Date(Date.now() - (index * 10 + 12) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-      location: `${industry} unit, ${center.location}`,
-      attended,
-      candidates: candidateCount,
-      proofs: proofCount,
-      status: index % 3 === 2 ? "Review Pending" : "Submitted",
-      notes: `Students observed ${trade.toLowerCase()} workflows, safety practices, and site readiness expectations.`,
-      documents: [
-        {
-          key: "permission",
-          label: "Visit Permission Letter",
-          name: `${industry.toLowerCase().replace(/\s+/g, "-")}-permission.pdf`,
-          type: "application/pdf",
-          url: ENROLLMENT_SAMPLE_PDF,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 10 + 16) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-        {
-          key: "attendance",
-          label: "Visit Attendance Sheet",
-          name: `${batchLabel.toLowerCase().replace(/\s+/g, "-")}-visit-attendance.jpg`,
-          type: "image/jpeg",
-          url: PROJECT_GALLERY_ASSETS[(seed + 2) % PROJECT_GALLERY_ASSETS.length].src,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 10 + 12) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-        {
-          key: "photos",
-          label: "Geo-tagged Proof Image",
-          name: `${industry.toLowerCase().replace(/\s+/g, "-")}-visit-proof.jpg`,
-          type: "image/jpeg",
-          url: PROJECT_GALLERY_ASSETS[(seed + 5) % PROJECT_GALLERY_ASSETS.length].src,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 10 + 11) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-        {
-          key: "report",
-          label: "Trainer Visit Report",
-          name: `${batchLabel.toLowerCase().replace(/\s+/g, "-")}-trainer-report.pdf`,
-          type: "application/pdf",
-          url: ENROLLMENT_SAMPLE_PDF,
-          uploadedOn: formatDate(new Date(Date.now() - (index * 10 + 10) * 24 * 60 * 60 * 1000).toISOString().split("T")[0]),
-        },
-      ],
-    };
-  });
-}
-
-function CenterOperationsEvidenceSections({ placementDrives, exposureVisits, communityDrives }) {
-  const [documentContext, setDocumentContext] = useState(null);
+  const views = [
+    ["roster", "Candidate Roster", Users],
+    ["events", "Events", CalendarRange],
+    ...(documentationAccess(project.id, center.id, scopeUser).read ? [["documentation", "Documentations", FileText]] : []),
+    ["gallery", "Gallery", Eye],
+  ];
+  const active = views.some(([id]) => id === view) ? view : "roster";
 
   return (
     <>
-      <div className="grid gap-6 xl:grid-cols-2">
-        <ProjectDetailMiniSection
-          eyebrow="Placement Operations"
-          title="Placement Drives"
-          subtitle="Drive-wise employer, batch, participation, and selection details."
-          icon={Briefcase}
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-[0.16em] text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Drive</th>
-                <th className="px-4 py-3 font-medium">Batch / Trade</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Participation</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium text-right">Documents</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {placementDrives.map((drive) => (
-                <tr key={drive.id} className="transition hover:bg-violet-500/[0.06]">
-                  <td className="px-4 py-4">
-                    <p className="font-semibold text-white">{drive.driveName}</p>
-                    <p className="mt-1 text-xs text-slate-500">Officer: {drive.officer}</p>
-                  </td>
-                  <td className="px-4 py-4">
-                    <p className="text-slate-300">{drive.batch}</p>
-                    <p className="mt-1 text-xs text-slate-500">{drive.trade}</p>
-                  </td>
-                  <td className="px-4 py-4 text-slate-300">{drive.date}</td>
-                  <td className="px-4 py-4">
-                    <p className="font-semibold text-cyan-300">{drive.participated} attended</p>
-                    <p className="mt-1 text-xs text-emerald-300">{drive.selected} selected{drive.salary ? ` • ₹${formatNumber(drive.salary)}` : ""}</p>
-                  </td>
-                  <td className="px-4 py-4">
-                    <StatusChip status={drive.status} />
-                  </td>
-                  <td className="px-4 py-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => setDocumentContext({ type: "Placement Drive", title: drive.driveName, subtitle: `${drive.batch} • ${drive.company}`, record: drive, documents: drive.documents })}
-                      className="inline-flex items-center gap-2 rounded-lg border border-violet-400/25 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/20"
-                    >
-                      <FileText size={13} />
-                      View details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            </table>
-          </div>
-        </ProjectDetailMiniSection>
-
-        <ProjectDetailMiniSection
-          eyebrow="Training Exposure"
-          title="Exposure Visits"
-          subtitle="Industry visit, trainer, attendance, proof, and notes summary."
-          icon={MapPin}
-        >
-          <div className="space-y-3">
-            {exposureVisits.map((visit) => (
-              <article key={visit.id} className="rounded-2xl border border-white/10 bg-[#0b1220]/70 p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">{visit.industry}</p>
-                  <p className="mt-1 text-xs text-slate-500">{visit.location}</p>
-                </div>
-                <StatusChip status={visit.status} />
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                <MiniDetail label="Trainer" value={visit.trainer} />
-                <MiniDetail label="Batch / Trade" value={`${visit.batch} / ${visit.trade}`} />
-                <MiniDetail label="Visit Date" value={visit.date} />
-                <MiniDetail label="Attendance" value={`${visit.attended}/${visit.candidates}`} tone="text-cyan-300" />
-              </div>
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-5 text-slate-400">{visit.notes}</p>
-                <button
-                  type="button"
-                  onClick={() => setDocumentContext({ type: "Exposure Visit", title: visit.industry, subtitle: `${visit.batch} • ${visit.trainer}`, record: visit, documents: visit.documents })}
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/20"
-                >
-                  <FileText size={13} />
-                  View details
-                </button>
-              </div>
-              </article>
-            ))}
-          </div>
-        </ProjectDetailMiniSection>
-        <div className="xl:col-span-2">
-          <ProjectDetailMiniSection
-            eyebrow="Community Outreach"
-            title="Community Engagement Drives"
-            subtitle="Center-wide mobilization, community participation, enrollment outcomes, and uploaded evidence."
-            icon={Megaphone}
-          >
-            {communityDrives.length ? (
-              <div className="grid gap-3 lg:grid-cols-2">
-                {communityDrives.map((drive) => (
-                  <article key={drive.id} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-semibold text-white">{drive.driveName}</h3>
-                        <p className="mt-1 text-xs text-slate-500">{drive.type} • {drive.location}</p>
-                      </div>
-                      <StatusChip status={drive.status} />
-                    </div>
-                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      <MiniDetail label="Mobilizer" value={drive.mobilizer} />
-                      <MiniDetail label="Drive Date" value={formatDate(drive.date)} />
-                      <MiniDetail label="Participants" value={formatNumber(drive.participants)} />
-                      <MiniDetail label="Leads" value={formatNumber(drive.leads)} />
-                      <MiniDetail label="Enrolled" value={formatNumber(drive.enrolled)} />
-                      <MiniDetail label="Proof Images" value={drive.proofImages.length} />
-                    </div>
-                    <p className="mt-4 text-xs leading-5 text-slate-400">{drive.notes}</p>
-                    <button
-                      type="button"
-                      onClick={() => setDocumentContext({
-                        type: "Community Engagement Drive", title: drive.driveName,
-                        subtitle: `${drive.mobilizer} • ${drive.location}`, record: drive,
-                        documents: drive.proofImages.map((url, index) => ({
-                          key: `${drive.id}-proof-${index}`, label: `Proof Image ${index + 1}`,
-                          name: `${drive.id}-proof-${index + 1}`, type: "image/jpeg", url,
-                          uploadedOn: formatDate(drive.date),
-                        })),
-                      })}
-                      className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-                      aria-label={`View details for ${drive.driveName}`}
-                    >
-                      <FileText size={13} /> View details
-                    </button>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p className="rounded-2xl border border-dashed border-white/10 p-6 text-sm text-slate-400">
-                No community engagement drives recorded for this center yet.
-              </p>
-            )}
-          </ProjectDetailMiniSection>
-        </div>
-      </div>
-
-      <OperationsDocumentPanel
-        context={documentContext}
-        onClose={() => setDocumentContext(null)}
+      <ProjectDetailsHeading
+        title={center.name}
+        subtitle={`${project.name} · ${center.manager}`}
+        backLabel="Centers"
+        onBack={onBack}
       />
-    </>
-  );
-}
-
-function OperationsDocumentPanel({ context, onClose }) {
-  const documents = context?.documents || [];
-  const [activeKey, setActiveKey] = useState("");
-
-  useEffect(() => {
-    setActiveKey(documents[0]?.key || "");
-  }, [context, documents]);
-
-  const activeDocument = documents.find((document) => document.key === activeKey) || documents[0];
-
-  return (
-    <SlidePanel open={!!context} onClose={onClose} title={context?.title || "Uploaded Documents"} width="3xl">
-      {context ? (
-        <div className="space-y-5">
-          <div className="rounded-2xl border border-violet-400/15 bg-violet-500/[0.06] p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-200">
-              Zoho Projects Style Document Review
-            </p>
-            <p className="mt-2 text-sm font-semibold text-white">{context.type}</p>
-            <p className="mt-1 text-xs text-slate-400">{context.subtitle}</p>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto border-b border-white/10">
-            {documents.map((document) => (
-              <button
-                key={document.key}
-                type="button"
-                onClick={() => setActiveKey(document.key)}
-                className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition ${
-                  activeDocument?.key === document.key
-                    ? "border-violet-400 text-violet-200"
-                    : "border-transparent text-slate-500 hover:text-white"
-                }`}
-              >
-                <FileText size={14} />
-                {document.label}
-              </button>
-            ))}
-          </div>
-
-          {activeDocument ? (
-            <div className="space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-white">{activeDocument.label}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {activeDocument.name} • Uploaded {activeDocument.uploadedOn}
-                  </p>
-                </div>
-                <a
-                  href={activeDocument.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-violet-400/35 hover:bg-violet-500/15 hover:text-white"
-                >
-                  <ExternalLink size={13} />
-                  Open file
-                </a>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-[#020617] p-3">
-                {isEnrollmentPdf(activeDocument) ? (
-                  <iframe
-                    src={activeDocument.url}
-                    title={activeDocument.label}
-                    className="h-[clamp(260px,calc(100vh-31rem),520px)] w-full rounded-xl bg-white"
-                  />
-                ) : (
-                  <img
-                    src={activeDocument.url}
-                    alt={activeDocument.label}
-                    className="max-h-[clamp(260px,calc(100vh-31rem),520px)] w-full rounded-xl object-contain"
-                  />
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-slate-500">
-              No uploaded documents are linked yet.
-            </div>
-          )}
-        </div>
-      ) : null}
-    </SlidePanel>
-  );
-}
-
-function ProjectDetailMiniSection({ eyebrow, title, subtitle, icon: Icon, children }) {
-  return (
-    <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-      <div className="mb-4 flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-200">
-          <Icon size={18} />
-        </div>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">{eyebrow}</p>
-          <h3 className="mt-1 text-xl font-semibold text-white">{title}</h3>
-          <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
-        </div>
+      <ProjectOverviewCards projectId={project.id} centers={[center]} centerScoped />
+      <ProjectViewNavigation label="Center sections" views={views} active={active} onSelect={onViewSelect} />
+      <div hidden={active !== "roster"}>
+        {selectedBatch ? (
+          <CandidateRosterTabs
+            selectedBatch={selectedBatch}
+            project={project}
+            center={center}
+            centers={centers}
+            batches={center.batchSnapshots}
+            scopeUser={scopeUser}
+            requestedRosterTab={requestedRosterTab}
+            readOnly={readOnly}
+            onCenterSelect={onCenterSelect}
+            onBatchSelect={onBatchSelect}
+          />
+        ) : <p className="enterprise-project-shell rounded-[24px] border border-white/10 p-5 text-sm text-slate-400">No batches are assigned to this center.</p>}
       </div>
-      {children}
-    </section>
-  );
-}
-
-function MiniDetail({ label, value, tone = "text-white/80" }) {
-  return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-      <p className={`mt-1 text-xs font-semibold ${tone}`}>{value}</p>
-    </div>
-  );
-}
-
-function StatusChip({ status }) {
-  const className =
-    status === "Completed" || status === "Submitted"
-      ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-      : status === "Scheduled"
-      ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-300"
-      : "border-amber-500/20 bg-amber-500/10 text-amber-300";
-
-  return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${className}`}>
-      {status}
-    </span>
+      {active === "events" && <ProjectEventsTable key={center.id} projectId={project.id} centers={[center]} editable={!readOnly && !["CLOSED", "CANCELLED"].includes(project.status.toUpperCase())} />}
+      {active === "documentation" && <CenterDocumentation key={center.id} project={project} center={center} user={scopeUser} onChange={onDocumentationChange} />}
+      {active === "gallery" && (
+        <ProjectGallerySection
+          items={buildProjectGalleryItems(project, center, selectedBatch)}
+          project={project}
+          center={center}
+          selectedBatch={selectedBatch}
+          theme={theme}
+        />
+      )}
+    </>
   );
 }
 
@@ -2226,52 +1631,6 @@ function GalleryMetaRow({ label, value }) {
   );
 }
 
-function EnterpriseCenterTable({ centers, onCenterSelect }) {
-  return (
-    <div className="mt-4 overflow-hidden rounded-[20px] border border-white/10">
-      <table className="w-full min-w-[860px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-[0.16em] text-slate-500">
-          <tr>
-            <th className="px-4 py-3 font-medium">Center</th>
-            <th className="px-4 py-3 font-medium">Batches</th>
-            <th className="px-4 py-3 font-medium">Learners</th>
-            <th className="px-4 py-3 font-medium">Attendance</th>
-            <th className="px-4 py-3 font-medium">Risk</th>
-            <th className="px-4 py-3 font-medium text-right">Action</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/10">
-          {centers.map((center) => (
-            <tr key={center.id} className="transition hover:bg-violet-500/[0.06]">
-              <td className="px-4 py-4">
-                <p className="font-medium text-white">{center.name}</p>
-                <p className="mt-1 text-xs text-slate-500">{center.location}</p>
-              </td>
-              <td className="px-4 py-4 text-slate-300">{center.batchSnapshots.length}</td>
-              <td className="px-4 py-4 text-slate-300">{formatNumber(center.candidates)}</td>
-              <td className="px-4 py-4 text-slate-300">{center.attendanceRate}%</td>
-              <td className="px-4 py-4">
-                <span className={`rounded-full border px-2.5 py-1 text-xs ${getRiskMeta(center.riskLabel).badgeClass}`}>
-                  {center.riskLabel}
-                </span>
-              </td>
-              <td className="px-4 py-4 text-right">
-                <button
-                  type="button"
-                  onClick={() => onCenterSelect(center.id)}
-                  className="inline-flex items-center gap-2 rounded-full bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-400"
-                >
-                  Open
-                  <ChevronRight size={14} />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 function EnterpriseBatchTable({ batches, selectedBatch, onBatchSelect }) {
   return (
     <div className="mt-4 overflow-hidden rounded-[20px] border border-white/10">
@@ -2279,7 +1638,7 @@ function EnterpriseBatchTable({ batches, selectedBatch, onBatchSelect }) {
         <thead className="text-xs uppercase tracking-[0.16em] text-slate-500">
           <tr>
             <th className="px-4 py-3 font-medium">Batch</th>
-            <th className="px-4 py-3 font-medium">Learners</th>
+            <th className="px-4 py-3 font-medium">Candidates</th>
             <th className="px-4 py-3 font-medium">Attendance</th>
             <th className="px-4 py-3 font-medium">Readiness</th>
             <th className="px-4 py-3 font-medium">Placed</th>
@@ -2411,35 +1770,28 @@ function getInsuranceStatusClass(status) {
   return "border-slate-500/25 bg-slate-500/10 text-slate-300";
 }
 
-function buildCertificationRecord(candidate, index) {
-  const certified = candidate.trainingProgress >= 85 && candidate.attendanceRate >= 80;
-  const superAdminCertificate = findCertificateRecord(candidate);
-  return {
-    status: certified ? "Certified" : "Pending",
-    certificateId: certified ? `CERT-${candidate.candidateCode || getCandidateSeed(candidate, index)}` : "",
-    certifiedOn: certified ? "2026-04-18" : "",
-    certificateFile: superAdminCertificate,
-  };
-}
-
 function CandidateRosterTabs({
   selectedBatch,
   project,
   center,
   centers,
   batches,
+  scopeUser,
+  requestedRosterTab,
   readOnly = false,
   onCenterSelect,
   onBatchSelect,
 }) {
-  const [activeTab, setActiveTab] = useState("training");
+  const [activeTab, setActiveTab] = useState(requestedRosterTab === "certification" ? "certification" : "enrollment");
+  const { candidateRecords, sampleCandidates } = selectedBatch;
+  const rosterCandidates = useMemo(() => [...candidateRecords, ...sampleCandidates], [candidateRecords, sampleCandidates]);
   const enrollmentCandidates = useMemo(
-    () => selectedBatch.candidateRecords.map(normalizeSubmittedEnrollmentForProject),
-    [selectedBatch]
+    () => rosterCandidates.map(normalizeSubmittedEnrollmentForProject),
+    [rosterCandidates]
   );
   const [verificationState, setVerificationState] = useState(() => {
     const initial = {};
-    selectedBatch.candidateRecords.forEach((c) => {
+    rosterCandidates.forEach((c) => {
       initial[c.id] = c.isVerified;
     });
     return initial;
@@ -2455,7 +1807,7 @@ function CandidateRosterTabs({
   useEffect(() => {
     const initial = {};
     const enrollmentInitial = {};
-    selectedBatch.candidateRecords.forEach((c) => {
+    rosterCandidates.forEach((c) => {
       initial[c.id] = c.isVerified;
     });
     enrollmentCandidates.forEach((c) => {
@@ -2463,7 +1815,7 @@ function CandidateRosterTabs({
     });
     setVerificationState(initial);
     setEnrollmentState(enrollmentInitial);
-  }, [selectedBatch, enrollmentCandidates]);
+  }, [rosterCandidates, enrollmentCandidates]);
 
   const toggleVerification = (candidateId) => {
     setVerificationState((prev) => ({
@@ -2478,129 +1830,18 @@ function CandidateRosterTabs({
     }));
   };
 
-  const tabs = [
-    { key: "enrollment", label: "Enrollment", icon: FileText },
-    { key: "training", label: "Training Detail", icon: BookOpen },
-    { key: "placements", label: "Placements", icon: Briefcase },
-    { key: "kit", label: "Kit Distribution", icon: PackageCheck },
-    { key: "insurance", label: "Insurance", icon: ShieldCheck },
-    ...(!readOnly ? [{ key: "certification", label: "Certification", icon: Award }] : []),
-  ];
-  const pendingEnrollments = enrollmentCandidates.filter(
-    (candidate) => enrollmentState[candidate.id] === "Pending"
-  ).length;
-
   return (
     <section className="enterprise-project-shell rounded-[26px] border border-white/10 p-5">
-      <div className="flex flex-col gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h3 className="text-xl font-semibold text-white">Candidate Roster</h3>
-          <p className="mt-1 text-sm text-slate-400">
-            {enrollmentCandidates.length} candidates in{" "}
-            {selectedBatch.label}
-          </p>
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-right">
-          <EnterpriseMiniStat
-            label="Pending"
-            value={pendingEnrollments}
-          />
-          <EnterpriseMiniStat
-            label="Placed"
-            value={selectedBatch.placedCandidates}
-          />
-          <EnterpriseMiniStat
-            label="Risk"
-            value={selectedBatch.riskCount}
-          />
-        </div>
-      </div>
-
-      {/* Selectors row: center + batch dropdowns | tab pills */}
-      <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        {/* Left: center & batch selectors */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Center selector */}
-          <div className="relative">
-            <MapPin
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-violet-400"
-            />
-            <select
-              value={center.id}
-              onChange={(e) => onCenterSelect(e.target.value)}
-              className="h-9 appearance-none rounded-xl border border-white/10 bg-white/[0.05] py-1.5 pl-8 pr-9 text-sm font-medium text-white outline-none transition hover:border-violet-400/30 hover:bg-white/[0.08] focus:border-violet-400/40 focus:ring-1 focus:ring-violet-500/30"
-            >
-              {centers.map((c) => (
-                <option
-                  key={c.id}
-                  value={c.id}
-                  className="bg-[#0f172a] text-white"
-                >
-                  {c.location}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={14}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-          </div>
-
-          {/* Batch selector */}
-          <div className="relative">
-            <GraduationCap
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fuchsia-400"
-            />
-            <select
-              value={selectedBatch.id}
-              onChange={(e) => onBatchSelect(e.target.value)}
-              className="h-9 appearance-none rounded-xl border border-white/10 bg-white/[0.05] py-1.5 pl-8 pr-9 text-sm font-medium text-white outline-none transition hover:border-violet-400/30 hover:bg-white/[0.08] focus:border-violet-400/40 focus:ring-1 focus:ring-violet-500/30"
-            >
-              {batches.map((b) => (
-                <option
-                  key={b.id}
-                  value={b.id}
-                  className="bg-[#0f172a] text-white"
-                >
-                  {b.label} — {b.size} learners
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={14}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="hidden h-7 w-px bg-white/10 md:block" />
-
-        {/* Right: tab pills */}
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((tab) => {
-            const TabIcon = tab.icon;
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                  isActive
-                    ? "border-violet-400/30 bg-violet-500/15 text-violet-200 shadow-[0_0_20px_rgba(124,58,237,0.12)]"
-                    : "border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
-                }`}
-              >
-                <TabIcon size={15} />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <ProjectRosterHeader
+        summary={`${candidateRecords.length} ${candidateRecords.length === 1 ? "candidate" : "candidates"} in ${selectedBatch.label}${sampleCandidates.length > 0 ? ` · ${sampleCandidates.length} read-only samples` : ""}`}
+        centers={centers}
+        centerId={center.id}
+        batches={batches}
+        batchId={selectedBatch.id}
+        onCenterSelect={onCenterSelect}
+        onBatchSelect={onBatchSelect}
+      />
+      <ProjectRosterNavigation active={activeTab} onSelect={setActiveTab} />
 
       {/* Tab content */}
       {activeTab === "enrollment" ? (
@@ -2615,14 +1856,14 @@ function CandidateRosterTabs({
         />
       ) : activeTab === "training" ? (
         <TrainingDetailTable
-          candidates={selectedBatch.candidateRecords}
+          candidates={rosterCandidates}
           project={project}
           center={center}
           batchLabel={selectedBatch.label}
         />
       ) : activeTab === "placements" ? (
         <PlacementsTable
-          candidates={selectedBatch.candidateRecords}
+          candidates={rosterCandidates}
           project={project}
           center={center}
           batchLabel={selectedBatch.label}
@@ -2632,7 +1873,7 @@ function CandidateRosterTabs({
         />
       ) : activeTab === "kit" ? (
         <KitDistributionTable
-          candidates={selectedBatch.candidateRecords}
+          candidates={rosterCandidates}
           project={project}
           center={center}
           batchLabel={selectedBatch.label}
@@ -2640,19 +1881,19 @@ function CandidateRosterTabs({
         />
       ) : activeTab === "insurance" ? (
         <InsuranceDetailsTable
-          candidates={selectedBatch.candidateRecords}
+          candidates={rosterCandidates}
           project={project}
           center={center}
           batchLabel={selectedBatch.label}
           readOnly={readOnly}
         />
       ) : (
-        <CertificationTable
-          candidates={selectedBatch.candidateRecords}
-          project={project}
-          center={center}
+        <BatchCertificationRoster
+          key={`${selectedBatch.recordId || selectedBatch.id}:${scopeUser.id}`}
+          batchId={selectedBatch.recordId}
           batchLabel={selectedBatch.label}
-          readOnly={readOnly}
+          candidates={rosterCandidates}
+          user={scopeUser}
         />
       )}
     </section>
@@ -2784,7 +2025,7 @@ function TrainingDetailTable({ candidates, project, center, batchLabel }) {
           moduleName="Training Detail"
           fileName="training_detail"
           columns={exportColumns}
-          rows={filteredCandidates}
+          rows={filteredCandidates.filter((candidate) => !candidate.demo)}
           company={{ name: "Pantiss ERP", logo: "/activity.png" }}
         />
       </TableToolbar>
@@ -2966,7 +2207,7 @@ function KitDistributionTable({ candidates, project, center, batchLabel, readOnl
           moduleName="Kit Distribution"
           fileName="kit_distribution"
           columns={exportColumns}
-          rows={filteredRows}
+          rows={filteredRows.filter((candidate) => !candidate.demo)}
           company={{ name: "Pantiss ERP", logo: "/activity.png" }}
         />
       </TableToolbar>
@@ -3001,8 +2242,8 @@ function KitDistributionTable({ candidates, project, center, batchLabel, readOnl
                 </td>
                 {KIT_ITEM_CONFIG.map((item) => (
                   <td key={item.key} className="px-4 py-4">
-                    <label className={`inline-flex items-center gap-2 text-xs font-semibold text-slate-300 ${readOnly ? "" : "cursor-pointer"}`}>
-                      {readOnly ? (
+                    <label className={`inline-flex items-center gap-2 text-xs font-semibold text-slate-300 ${readOnly || candidate.demo ? "" : "cursor-pointer"}`}>
+                      {readOnly || candidate.demo ? (
                         <span className={`h-2.5 w-2.5 rounded-full ${candidate.issued[item.key] ? "bg-emerald-400" : "bg-slate-500"}`} />
                       ) : (
                         <input
@@ -3017,7 +2258,7 @@ function KitDistributionTable({ candidates, project, center, batchLabel, readOnl
                   </td>
                 ))}
                 <td className="px-4 py-4">
-                  <KitProofUploadCell candidate={candidate} readOnly={readOnly} onUpload={uploadProofImage} />
+                  <KitProofUploadCell candidate={candidate} readOnly={readOnly || candidate.demo} onUpload={uploadProofImage} />
                 </td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${getKitStatusClass(candidate.status)}`}>
@@ -3169,7 +2410,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
           moduleName="Insurance Details"
           fileName="insurance_details"
           columns={exportColumns}
-          rows={filteredRows}
+          rows={filteredRows.filter((candidate) => !candidate.demo)}
           company={{ name: "Pantiss ERP", logo: "/activity.png" }}
         />
       </TableToolbar>
@@ -3206,7 +2447,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   </span>
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">{candidate.insurance.provider || "—"}</span>
                   ) : (
                     <input
@@ -3217,7 +2458,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">{candidate.insurance.policyNo || "Pending"}</span>
                   ) : (
                     <input
@@ -3229,7 +2470,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">
                       {candidate.insurance.coverage ? `₹${formatNumber(candidate.insurance.coverage)}` : "—"}
                     </span>
@@ -3243,7 +2484,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">{candidate.insurance.startDate ? formatDate(candidate.insurance.startDate) : "—"}</span>
                   ) : (
                     <input
@@ -3255,7 +2496,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">{candidate.insurance.endDate ? formatDate(candidate.insurance.endDate) : "—"}</span>
                   ) : (
                     <input
@@ -3267,7 +2508,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className="text-xs font-bold text-slate-300">{candidate.insurance.nominee || "—"}</span>
                   ) : (
                     <input
@@ -3278,7 +2519,7 @@ function InsuranceDetailsTable({ candidates, project, center, batchLabel, readOn
                   )}
                 </td>
                 <td className="px-4 py-4">
-                  {readOnly ? (
+                  {readOnly || candidate.demo ? (
                     <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-black ${getInsuranceStatusClass(candidate.insurance.status || "Pending")}`}>
                       {candidate.insurance.status || "Pending"}
                     </span>
@@ -3319,219 +2560,6 @@ function ProgressValue({ value }) {
       <p className="font-black text-white">{value}%</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-700">
         <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.min(value, 100)}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function CertificationTable({ candidates, project, center, batchLabel, readOnly = false }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [certState, setCertState] = useState(() =>
-    Object.fromEntries(candidates.map((candidate, index) => [candidate.id, buildCertificationRecord(candidate, index)]))
-  );
-
-  useEffect(() => {
-    setCertState(Object.fromEntries(candidates.map((candidate, index) => [candidate.id, buildCertificationRecord(candidate, index)])));
-  }, [candidates]);
-
-  const rows = useMemo(
-    () => candidates.map((candidate) => ({ ...candidate, certification: certState[candidate.id] || {} })),
-    [candidates, certState]
-  );
-  const filteredRows = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return rows.filter((candidate) => {
-      const matchesSearch =
-        !query ||
-        candidate.name.toLowerCase().includes(query) ||
-        candidate.candidateCode.toLowerCase().includes(query) ||
-        candidate.jobRole.toLowerCase().includes(query) ||
-        String(candidate.certification.certificateId || "").toLowerCase().includes(query);
-      const matchesStatus = !statusFilter || candidate.certification.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
-  }, [rows, searchTerm, statusFilter]);
-  const exportColumns = useMemo(
-    () => [
-      { key: "name", header: "Student" },
-      { key: "candidateCode", header: "Candidate Code" },
-      { key: "projectName", header: "Project", exportValue: () => project.name },
-      { key: "centerName", header: "Center", exportValue: () => center.name },
-      { key: "batchLabel", header: "Batch", exportValue: () => batchLabel },
-      { key: "jobRole", header: "Job Role" },
-      { key: "attendanceRate", header: "Attendance %", type: "number" },
-      { key: "trainingProgress", header: "Module %", type: "number" },
-      { key: "status", header: "Certification Status", exportValue: (candidate) => candidate.certification.status },
-      { key: "certificateId", header: "Certificate ID", exportValue: (candidate) => candidate.certification.certificateId || "-" },
-      { key: "certifiedOn", header: "Certified On", exportValue: (candidate) => candidate.certification.certifiedOn || "-" },
-      { key: "certificateFile", header: "Certificate File", exportValue: (candidate) => candidate.certification.certificateFile?.name || "Not uploaded" },
-    ],
-    [batchLabel, center.name, project.name]
-  );
-
-  const updateCertification = (candidateId, field, value) => {
-    setCertState((current) => {
-      const next = { ...(current[candidateId] || {}), [field]: value };
-      if (field === "status" && value === "Certified" && !next.certifiedOn) {
-        next.certifiedOn = new Date().toISOString().split("T")[0];
-      }
-      if (field === "status" && value !== "Certified") {
-        next.certificateId = "";
-        next.certifiedOn = "";
-        next.certificateFile = null;
-      }
-      return { ...current, [candidateId]: next };
-    });
-  };
-
-  return (
-    <div className="mt-4 overflow-hidden rounded-[20px] border border-white/10">
-      <TableToolbar
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Search certifications..."
-        resultCount={filteredRows.length}
-        onClear={() => {
-          setSearchTerm("");
-          setStatusFilter("");
-        }}
-      >
-        <FilterSelect label="Status" value={statusFilter} onChange={setStatusFilter} options={CERTIFICATION_STATUSES} />
-        <TableExportActions
-          moduleName="Certification"
-          fileName="certification"
-          columns={exportColumns}
-          rows={filteredRows}
-          company={{ name: "Pantiss ERP", logo: "/activity.png" }}
-        />
-      </TableToolbar>
-      <div className="max-h-[560px] overflow-auto">
-        <table className="w-full min-w-[1540px] text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-[#0f172a] text-xs uppercase tracking-[0.16em] text-slate-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">Student</th>
-              <th className="px-4 py-3 font-medium">Project</th>
-              <th className="px-4 py-3 font-medium">Center</th>
-              <th className="px-4 py-3 font-medium">Batch</th>
-              <th className="px-4 py-3 font-medium">Attendance</th>
-              <th className="px-4 py-3 font-medium">Module</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Certificate ID</th>
-              <th className="px-4 py-3 font-medium">Certified On</th>
-              <th className="px-4 py-3 font-medium">Super Admin Certificate</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {filteredRows.map((candidate) => {
-              const disabled = candidate.certification.status !== "Certified";
-              return (
-                <tr key={candidate.id} className="align-top transition hover:bg-violet-500/[0.06]">
-                  <td className="px-4 py-4">
-                    <p className="font-medium text-white">{candidate.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{candidate.candidateCode}</p>
-                  </td>
-                  <td className="px-4 py-4 text-slate-300">{project.name}</td>
-                  <td className="px-4 py-4">
-                    <p className="text-slate-300">{center.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{center.location}</p>
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-xs font-semibold text-violet-200">
-                      {batchLabel}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4"><ProgressValue value={candidate.attendanceRate} /></td>
-                  <td className="px-4 py-4"><ProgressValue value={candidate.trainingProgress} /></td>
-                  <td className="px-4 py-4">
-                    {readOnly ? (
-                      <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-black ${getTrainingStatusMeta(candidate.certification.status || "Pending").badgeClass}`}>
-                        {candidate.certification.status || "Pending"}
-                      </span>
-                    ) : (
-                      <select
-                        value={candidate.certification.status || "Pending"}
-                        onChange={(event) => updateCertification(candidate.id, "status", event.target.value)}
-                        className="w-36 rounded-xl border border-white/10 bg-[#0b1220] px-3 py-2 text-xs font-black text-white outline-none focus:border-violet-400/50"
-                      >
-                        {CERTIFICATION_STATUSES.map((status) => (
-                          <option key={status} value={status}>{status}</option>
-                        ))}
-                      </select>
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
-                    {readOnly ? (
-                      <span className="text-xs font-bold text-slate-300">{candidate.certification.certificateId || "—"}</span>
-                    ) : (
-                      <input
-                        value={candidate.certification.certificateId || ""}
-                        onChange={(event) => updateCertification(candidate.id, "certificateId", event.target.value)}
-                        disabled={disabled}
-                        placeholder="Certificate no."
-                        className="w-44 rounded-xl border border-white/10 bg-[#0b1220] px-3 py-2 text-xs font-bold text-white outline-none placeholder:text-slate-600 focus:border-violet-400/50 disabled:cursor-not-allowed disabled:opacity-45"
-                      />
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
-                    {readOnly ? (
-                      <span className="text-xs font-bold text-slate-300">
-                        {candidate.certification.certifiedOn ? formatDate(candidate.certification.certifiedOn) : "—"}
-                      </span>
-                    ) : (
-                      <input
-                        type="date"
-                        value={candidate.certification.certifiedOn || ""}
-                        onChange={(event) => updateCertification(candidate.id, "certifiedOn", event.target.value)}
-                        disabled={disabled}
-                        className="w-36 rounded-xl border border-white/10 bg-[#0b1220] px-3 py-2 text-xs font-bold text-white outline-none focus:border-violet-400/50 disabled:cursor-not-allowed disabled:opacity-45"
-                      />
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
-                    {candidate.certification.certificateFile ? (
-                      <div className="min-w-52 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
-                        <div className="flex items-start gap-2">
-                          <FileText size={14} className="mt-0.5 shrink-0 text-emerald-300" />
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-black text-white">
-                              {candidate.certification.certificateFile.name}
-                            </p>
-                            <p className="mt-1 text-[11px] font-bold text-emerald-200/75">
-                              Uploaded by {candidate.certification.certificateFile.uploadedBy || "Super Admin"} on {candidate.certification.certificateFile.uploadedOn}
-                            </p>
-                          </div>
-                        </div>
-                        <a
-                          href={candidate.certification.certificateFile.url}
-                          download={candidate.certification.certificateFile.name}
-                          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-400/20 px-3 py-2 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/15"
-                        >
-                          <Download size={13} />
-                          Download
-                        </a>
-                      </div>
-                    ) : (
-                      <span className="inline-flex min-w-52 items-center justify-center rounded-xl border border-slate-700 bg-[#0b1220] px-3 py-2.5 text-xs font-black text-white/35">
-                        Awaiting Super Admin upload
-                      </span>
-                    )}
-                    {candidate.certification.certificateFile?.uploadedOn && (
-                      <p className="mt-1 text-[11px] font-bold text-emerald-300">Ready to download</p>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {!filteredRows.length && (
-              <tr>
-                <td colSpan={9} className="px-4 py-12 text-center text-sm font-bold text-slate-500">
-                  No certification records match the current filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
       </div>
     </div>
   );
@@ -3620,7 +2648,7 @@ function EnrollmentApprovalTable({
           moduleName="Enrollment"
           fileName="enrollment_report"
           columns={exportColumns}
-          rows={filteredCandidates}
+          rows={filteredCandidates.filter((candidate) => !candidate.demo)}
           company={{ name: "Pantiss ERP", logo: "/activity.png" }}
         />
       </TableToolbar>
@@ -3751,7 +2779,7 @@ function EnrollmentApprovalTable({
                         <Eye size={13} />
                         View
                       </button>
-                      {!readOnly && status === "Pending" ? (
+                      {!readOnly && !candidate.demo && status === "Pending" ? (
                         <>
                         <button
                           type="button"
@@ -4385,7 +3413,7 @@ function PlacementsTable({
             moduleName="Placements"
             fileName="placements_report"
             columns={exportColumns}
-            rows={filteredCandidates}
+            rows={filteredCandidates.filter((candidate) => !candidate.demo)}
             company={{ name: "Pantiss ERP", logo: "/activity.png" }}
           />
         </TableToolbar>
@@ -4487,7 +3515,7 @@ function PlacementsTable({
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2">
-                      {readOnly ? (
+                      {readOnly || candidate.demo ? (
                         <span className={`h-2.5 w-2.5 rounded-full ${verificationState[candidate.id] ? "bg-emerald-400" : "bg-slate-500"}`} />
                       ) : (
                         <VerificationToggle
@@ -4694,7 +3722,7 @@ function ProjectSelectionSpotlight({
           {project.centerCount} center{project.centerCount === 1 ? "" : "s"},{" "}
           {project.totalBatches} active batch
           {project.totalBatches === 1 ? "" : "es"}, and{" "}
-          {formatNumber(project.totalCandidates)} learners in motion.
+          {formatNumber(project.totalCandidates)} candidates in motion.
         </p>
       </div>
 
@@ -4708,7 +3736,7 @@ function ProjectSelectionSpotlight({
           value={`${project.avgAttendanceRate}%`}
         />
         <SmallStat
-          label="Learners"
+          label="Candidates"
           value={formatNumber(project.totalCandidates)}
         />
         <SmallStat
@@ -4805,7 +3833,7 @@ function ProjectRailCard({ project, isActive, onClick }) {
       <div className="relative mt-4 grid grid-cols-2 gap-3">
         <SmallStat label="Centers" value={`${project.centerCount}`} />
         <SmallStat
-          label="Learners"
+          label="Candidates"
           value={formatNumber(project.totalCandidates)}
         />
         <SmallStat
@@ -4919,7 +3947,7 @@ function CenterBenchmarkCard({ center, isActive, onClick }) {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <SmallStat label="Attendance" value={`${center.attendanceRate}%`} />
         <SmallStat label="Placement" value={`${center.placementRate}%`} />
-        <SmallStat label="Learners" value={formatNumber(center.candidates)} />
+        <SmallStat label="Candidates" value={formatNumber(center.candidates)} />
         <SmallStat label="Issues" value={`${center.grievances}`} />
       </div>
 
@@ -4982,7 +4010,7 @@ function CenterSwitchRow({ center, isActive, onClick }) {
           Placement {center.placementRate}%
         </span>
         <span className="rounded-full border border-white/10 bg-black/[0.18] px-3 py-1.5">
-          {formatNumber(center.candidates)} learners
+          {formatNumber(center.candidates)} candidates
         </span>
         <span
           className={`rounded-full border px-3 py-1.5 font-medium ${riskMeta.badgeClass}`}
@@ -5019,7 +4047,7 @@ function BatchNavigatorCard({ batch, isActive, onClick }) {
 
       <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-400">
         <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-          {formatNumber(batch.size)} learners
+          {formatNumber(batch.size)} candidates
         </span>
         <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
           Attendance {batch.attendanceRate}%

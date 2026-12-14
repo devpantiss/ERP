@@ -14,6 +14,7 @@ export default function Step1EventDetails({
   value = {},
   update,
   onValidChange,
+  projects = PROJECTS,
 }) {
   const {
     eventName = "",
@@ -35,7 +36,7 @@ export default function Step1EventDetails({
         participants
       )
     );
-  }, [eventName, project, block, gpName, eventDate, participants]);
+  }, [eventName, project, block, gpName, eventDate, participants, onValidChange]);
 
   return (
     <div className="grid md:grid-cols-2 gap-8">
@@ -55,7 +56,7 @@ export default function Step1EventDetails({
           className="input"
         >
           <option value="">Select</option>
-          {PROJECTS.map((p) => (
+          {projects.map((p) => (
             <option key={p}>{p}</option>
           ))}
         </select>

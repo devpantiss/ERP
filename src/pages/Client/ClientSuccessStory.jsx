@@ -141,10 +141,10 @@ export default function ClientSuccessStory() {
 
   return (
     <section className="client-stories space-y-7">
-      <ClientPageHeader eyebrow="Stories of change" title="Success Stories" description={`Learner voices from your ${projects.length} ${projects.length === 1 ? "program" : "programs"} — new skills, greater confidence, and meaningful careers.`} />
+      <ClientPageHeader eyebrow="Stories of change" title="Success Stories" description={`Candidate voices from your ${projects.length} ${projects.length === 1 ? "program" : "programs"} — new skills, greater confidence, and meaningful careers.`} />
       <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-6 shadow-xl shadow-black/20">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <SectionTitle eyebrow="Text Testimony" title={`${client.name} learner voices`} />
+          <SectionTitle eyebrow="Text Testimony" title={`${client.name} candidate voices`} />
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -192,7 +192,7 @@ export default function ClientSuccessStory() {
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100">
               <Video size={14} />
-              Learner perspectives
+              Candidate perspectives
             </div>
             <button
               type="button"

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectMilestones, trancheReleaseStatus, emptyFinancialPlan, validateFinancialPlan, invoiceDeadlineFlag, advanceTrancheInvoice, previousAttendanceWeek, usedProjectBudget } from '../src/features/project-finance/projectFinanceModel.js';
+import { projectMilestones, trancheReleaseStatus, emptyFinancialPlan, validateFinancialPlan, invoiceDeadlineFlag, advanceTrancheInvoice, previousAttendanceWeek, usedProjectBudget, trancheInvoiceAuditEntries } from '../src/features/project-finance/projectFinanceModel.js';
 import { buildOperationalAlerts } from '../src/components/monitoring/monitoringData.js';
 const project = { id: 'p', name: 'Project', startDate: '2026-01-01', endDate: '2026-12-31', status: 'ACTIVE' };
 const plan = () => ({ ...emptyFinancialPlan(), valuation: 100000, budget: 80000, tranches: [{ id: 't1', label: 'Tranche 1', amount: 40000, leadDueOn: '2026-11-10', financeDueOn: '2026-11-15' }, { id: 't2', label: 'Tranche 2', amount: 60000, leadDueOn: '2026-12-10', financeDueOn: '2026-12-15' }] });
@@ -98,4 +98,20 @@ test('tranche milestones validate deadlines and generate distinct delivery alert
   assert.match(validateFinancialPlan(value, project), /on or before/);
   value.tranches[0].conditions[0].dueOn = '2025-12-31';
   assert.match(validateFinancialPlan(value, project), /project timeline/);
+});
+
+
+test('invoice audit shows recorded handoffs with role labels when staff records are missing', () => {
+  assert.deepEqual(trancheInvoiceAuditEntries(null), []);
+  const raised = { leadRaisedAt: '2026-06-01T10:00:00Z', leadRaisedBy: 'lead', leadReference: 'LEAD/01' };
+  assert.deepEqual(trancheInvoiceAuditEntries(raised).map(({ action, actor, note }) => [action, actor, note]), [
+    ['Invoice Raised', 'Project Head', 'LEAD/01'],
+  ]);
+  const sent = { ...raised, financeSubmittedAt: '2026-06-02T10:00:00Z', financeSubmittedBy: 'head', financeReference: 'FIN/01' };
+  const entries = trancheInvoiceAuditEntries(sent, (actorId) => actorId === 'head' ? 'Ananya Mishra' : undefined);
+  assert.deepEqual(entries.map(({ action, actor, note }) => [action, actor, note]), [
+    ['Invoice Raised', 'Project Head', 'LEAD/01'],
+    ['Submitted to Finance', 'Ananya Mishra', 'FIN/01'],
+  ]);
+  assert.ok(entries.every(({ timestamp }) => timestamp && timestamp !== 'Invalid Date'));
 });

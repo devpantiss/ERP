@@ -1,3 +1,4 @@
+import { operationApprovalRows, updateOperationApproval } from "../shared/operationsApprovalWorkflow";
 import { useState, useMemo } from "react";
 import AuditTrail from "../../components/common/AuditTrail";
 import { buildGenericApprovalAuditTrail } from "../../utils/auditTrailHelpers";
@@ -20,9 +21,6 @@ import {
 import SlidePanel from "../../components/common/SlidePanel";
 import {
   PROJECT_REPORTS,
-  TRAINER_APPROVALS,
-  MOBILIZER_APPROVALS,
-  PLACEMENT_APPROVALS,
 } from "./adminPortalData";
 
 /* ── constants ── */
@@ -38,13 +36,6 @@ const tabs = [
   { id: "placement", label: "Placement", icon: BriefcaseBusiness },
 ];
 
-const ALL_APPROVALS = [
-  ...TRAINER_APPROVALS.map((a) => ({ ...a, _role: "trainer" })),
-  ...MOBILIZER_APPROVALS.map((a) => ({ ...a, _role: "mobilizer" })),
-  ...PLACEMENT_APPROVALS.map((a) => ({ ...a, _role: "placement" })),
-];
-
-/* ── helpers ── */
 const pendingCount = (list) => list.filter((r) => r.status === "Pending").length;
 
 const getPersonName = (req) => req.trainer || req.mobilizer || req.officer || "—";
@@ -59,23 +50,24 @@ export default function AdminApprovals() {
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [activeTab, setActiveTab] = useState("trainer");
   const [searchQuery, setSearchQuery] = useState("");
-  const [trainerReqs, setTrainerReqs] = useState(TRAINER_APPROVALS);
-  const [mobilizerReqs, setMobilizerReqs] = useState(MOBILIZER_APPROVALS);
-  const [placementReqs, setPlacementReqs] = useState(PLACEMENT_APPROVALS);
+  const [trainerReqs, setTrainerReqs] = useState(() => operationApprovalRows().filter((row) => row.role === "trainer"));
+  const [mobilizerReqs, setMobilizerReqs] = useState(() => operationApprovalRows().filter((row) => row.role === "mobilizer"));
+  const [placementReqs, setPlacementReqs] = useState(() => operationApprovalRows().filter((row) => row.role === "placement"));
   const [selectedRequest, setSelectedRequest] = useState(null);
 
   const selectedProject = PROJECT_REPORTS.find((p) => p.id === selectedProjectId) || null;
 
+  const allApprovals = useMemo(() => [...trainerReqs, ...mobilizerReqs, ...placementReqs], [trainerReqs, mobilizerReqs, placementReqs]);
   /* project-level aggregate counts for the cards */
   const projectMeta = useMemo(() => {
     const map = {};
-    ALL_APPROVALS.forEach((a) => {
+    allApprovals.forEach((a) => {
       if (!map[a.project]) map[a.project] = { total: 0, pending: 0 };
       map[a.project].total += 1;
       if (a.status === "Pending") map[a.project].pending += 1;
     });
     return map;
-  }, []);
+  }, [allApprovals]);
 
   /* filtered data for the selected project + active tab */
   const projectApprovals = useMemo(() => {
@@ -88,18 +80,18 @@ export default function AdminApprovals() {
     };
   }, [selectedProject, trainerReqs, mobilizerReqs, placementReqs]);
 
-  const activeData = projectApprovals[activeTab] || [];
-
   const filteredData = useMemo(() => {
+    const activeData = projectApprovals[activeTab] || [];
     if (!searchQuery) return activeData;
     const q = searchQuery.toLowerCase();
     return activeData.filter((r) => {
       const hay = `${r.id} ${r.requestType} ${r.center} ${r.status} ${getPersonName(r)}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [activeData, searchQuery]);
+  }, [projectApprovals, activeTab, searchQuery]);
 
   const updateStatus = (id, newStatus) => {
+    updateOperationApproval(id, { status: newStatus });
     const updater = (list) => list.map((r) => (r.id === id ? { ...r, status: newStatus } : r));
     setTrainerReqs(updater);
     setMobilizerReqs(updater);
@@ -135,21 +127,21 @@ export default function AdminApprovals() {
           <div className="grid gap-4 md:grid-cols-3">
             <SummaryCard
               label="Total Requests"
-              value={ALL_APPROVALS.length}
+              value={allApprovals.length}
               icon={ClipboardList}
               color="text-violet-400"
               bg="bg-violet-500/10"
             />
             <SummaryCard
               label="Pending Review"
-              value={pendingCount(ALL_APPROVALS)}
+              value={pendingCount(allApprovals)}
               icon={Eye}
               color="text-amber-400"
               bg="bg-amber-500/10"
             />
             <SummaryCard
               label="Approved"
-              value={ALL_APPROVALS.filter((r) => r.status === "Approved").length}
+              value={allApprovals.filter((r) => r.status === "Approved").length}
               icon={CheckCircle2}
               color="text-emerald-400"
               bg="bg-emerald-500/10"
@@ -194,7 +186,7 @@ export default function AdminApprovals() {
                     <MiniStat
                       label="Approved"
                       value={
-                        ALL_APPROVALS.filter(
+                        allApprovals.filter(
                           (a) => a.project === project.name && a.status === "Approved"
                         ).length
                       }

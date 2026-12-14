@@ -1,8 +1,9 @@
+import { operationApprovalRows, updateOperationApproval } from "../shared/operationsApprovalWorkflow";
 import { useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, BriefcaseBusiness, CheckCircle2, ClipboardList, FileCheck, FolderKanban, Megaphone, Search, XCircle } from "lucide-react";
 import SlidePanel from "../../components/common/SlidePanel";
 import { Breadcrumb, PageHeader } from "./SuperAdminSharedComponents";
-import { MOBILIZER_APPROVALS, PLACEMENT_APPROVALS, PROJECT_REPORTS, TRAINER_APPROVALS } from "../Admin/adminPortalData";
+import { PROJECT_REPORTS } from "../Admin/adminPortalData";
 
 const TABS = [
   { id: "trainer", label: "Trainer", icon: BookOpen },
@@ -10,21 +11,12 @@ const TABS = [
   { id: "placement", label: "Placement", icon: BriefcaseBusiness },
 ];
 
-const INITIAL_ROWS = [
-  ...TRAINER_APPROVALS.map((row) => ({ ...row, role: "trainer", person: row.trainer })),
-  ...MOBILIZER_APPROVALS.map((row) => ({ ...row, role: "mobilizer", person: row.mobilizer })),
-  ...PLACEMENT_APPROVALS.map((row) => ({ ...row, role: "placement", person: row.officer })),
-]
+const getApprovalRows = () => operationApprovalRows()
   .filter((row) => row.status === "Approved")
-  .map((row) => ({
-    ...row,
-    adminStatus: "Approved",
-    superStatus: "Pending Review",
-    adminApprovedOn: row.submittedOn,
-  }));
+  .map((row) => ({ ...row, adminStatus: "Approved", superStatus: row.superStatus || "Pending Review", adminApprovedOn: row.submittedOn }));
 
 export default function SuperAdminOperationsApprovals() {
-  const [rows, setRows] = useState(INITIAL_ROWS);
+  const [rows, setRows] = useState(getApprovalRows);
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeTab, setActiveTab] = useState("trainer");
   const [search, setSearch] = useState("");
@@ -44,13 +36,8 @@ export default function SuperAdminOperationsApprovals() {
   const totals = useMemo(() => summarizeTotals(rows), [rows]);
 
   const decide = (id, status) => {
-    setRows((current) =>
-      current.map((row) =>
-        row.id === id
-          ? { ...row, superStatus: status, superAdminDecidedOn: new Date().toISOString().split("T")[0] }
-          : row
-      )
-    );
+    updateOperationApproval(id, { superStatus: status, superAdminDecidedOn: new Date().toISOString().split("T")[0] });
+    setRows(getApprovalRows());
     setSelectedRequest(null);
   };
 

@@ -10,6 +10,10 @@ const SECTOR_TO_SEGMENT = {
 const STATUS_LABELS = {
   ACTIVE: "Active",
   INACTIVE: "Inactive",
+  DRAFT: "Draft",
+  SUBMITTED: "Pending",
+  UNDER_REVIEW: "Pending",
+  REJECTED: "Rejected",
   SCHEDULED: "Approved",
   IN_PROGRESS: "Approved",
   COMPLETED: "Completed",
@@ -50,9 +54,9 @@ export function selectPlacementDriveRows(drives) {
   return drives.map((drive) => ({
     ...drive,
     eventName: drive.eventName || `${drive.company?.name || "Employer"} Placement Drive`,
-    type: drive.candidateIds?.length > 1 ? "Multiple" : "Single",
-    companies: drive.company ? [drive.company.name] : [],
-    driveLocation: drive.center?.name || "-",
+    type: drive.type || (drive.candidateIds?.length > 1 ? "Multiple" : "Single"),
+    companies: Array.isArray(drive.companies) ? drive.companies : drive.company ? [drive.company.name] : [],
+    driveLocation: drive.driveLocation || drive.center?.name || "-",
     date: drive.scheduledOn,
     status: STATUS_LABELS[drive.status] || drive.status,
     geo: drive.geo || null,

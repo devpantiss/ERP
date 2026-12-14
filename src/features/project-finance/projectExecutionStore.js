@@ -1,4 +1,5 @@
 import { demoProjectFinance } from "./demoProjectFinance";
+import { advanceProjectClosure } from "./projectClosure";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { mockDb, getRoleScopes } from "../../mock-db";
@@ -16,7 +17,7 @@ const STORAGE_KEY = "pantiss:project-execution:v1";
 function commit(set, get, patch) {
   const next = { ...get(), ...patch };
   // Check persistence before publishing financial changes to the UI.
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { plans: next.plans, invoices: next.invoices, expenses: next.expenses, catalog: next.catalog }, version: 0 }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { plans: next.plans, invoices: next.invoices, expenses: next.expenses, catalog: next.catalog, closures: next.closures }, version: 0 }));
   set(patch);
 }
 const upsert = (entity, record) => {
@@ -30,10 +31,26 @@ export function restoreProjectCatalog(catalog = {}) {
     if (lead) { lead.projectIds = [...new Set([...lead.projectIds, entry.project.id])]; lead.centerIds = [...new Set([...lead.centerIds, entry.center.id])]; }
   }
 }
+function restoreClosedProjects(closures = {}) {
+  for (const [projectId, closure] of Object.entries(closures)) {
+    const project = mockDb.projects.byId[projectId];
+    if (project && closure.status === "APPROVED") mockDb.projects.byId[projectId] = { ...project, status: "CLOSED" };
+  }
+}
 export const useProjectExecutionStore = create(persist((set, get) => ({
-  ...demo, catalog: {},
+  ...demo, catalog: {}, closures: {},
+  changeClosure(projectId, action, note, user) {
+    authorizedProject(user, projectId, action === "REQUESTED" ? "lead" : "vertical");
+    const project = mockDb.projects.byId[projectId];
+    if (["CLOSED", "CANCELLED"].includes(project.status?.toUpperCase())) throw new Error("This project is already closed or cancelled.");
+    const closure = advanceProjectClosure(get().closures[projectId], action, note, user.id);
+    const closures = { ...get().closures, [projectId]: closure };
+    commit(set, get, { closures });
+    restoreClosedProjects(closures);
+  },
   raiseInvoice(projectId, trancheId, stage, details, user) {
     authorizedProject(user, projectId, stage);
+    if (["CLOSED", "CANCELLED"].includes(mockDb.projects.byId[projectId].status)) throw new Error("Invoices cannot be raised for a closed or cancelled project.");
     const tranche = get().plans[projectId]?.tranches.find((item) => item.id === trancheId);
     if (!tranche) throw new Error("This tranche is no longer available.");
     if (!trancheReleaseStatus(tranche, projectActuals(mockDb, projectId)).met) throw new Error("The tranche release conditions must be met before raising an invoice.");
@@ -43,6 +60,7 @@ export const useProjectExecutionStore = create(persist((set, get) => ({
   },
   recordExpense(projectId, expense, user) {
     authorizedProject(user, projectId, "vertical");
+    if (["CLOSED", "CANCELLED"].includes(mockDb.projects.byId[projectId].status)) throw new Error("Expenses cannot be recorded for a closed or cancelled project.");
     if (!expense.description?.trim() || !expense.paidOn || expense.paidOn > indiaToday() || !Number.isSafeInteger(toPaise(expense.amount)) || toPaise(expense.amount) <= 0) throw new Error("Enter the expense description, payment date and a positive amount.");
     commit(set, get, { expenses: { ...get().expenses, [projectId]: [...(get().expenses[projectId] || []), { ...expense, id: crypto.randomUUID(), recordedBy: user.id }] } });
   },
@@ -63,7 +81,7 @@ export const useProjectExecutionStore = create(persist((set, get) => ({
     invoices: { ...Object.fromEntries(Object.entries(demo.invoices).filter(([, invoice]) => seedIds.has(invoice.projectId))), ...saved.invoices },
     expenses: { ...Object.fromEntries(Object.entries(demo.expenses).filter(([id]) => seedIds.has(id))), ...saved.expenses },
   };
-}, onRehydrateStorage: () => (state) => { if (state) restoreProjectCatalog(state.catalog); } }));
+}, onRehydrateStorage: () => (state) => { if (state) { restoreProjectCatalog(state.catalog); restoreClosedProjects(state.closures); } } }));
 
 if (typeof window !== "undefined") {
   const sync = (event) => { if (event.key === STORAGE_KEY) useProjectExecutionStore.persist.rehydrate(); };

@@ -13,7 +13,7 @@ const STEPS = [
   { title: "Review & Submit", label: "Review & submit", description: "Check the programme details before submitting your entry." },
 ];
 
-export default function CommunityEventStepper({ onSubmit, onClose }) {
+export default function CommunityEventStepper({ onSubmit, onClose, projects }) {
   const [step, setStep] = useState(0);
   const [canProceed, setCanProceed] = useState(false);
 
@@ -51,8 +51,6 @@ export default function CommunityEventStepper({ onSubmit, onClose }) {
       lng: null,
       timestamp: null,
     };
-
-    console.log("Final Submission:", payload);
 
     if (onSubmit) onSubmit(payload);
   };
@@ -105,7 +103,7 @@ export default function CommunityEventStepper({ onSubmit, onClose }) {
       >
         <div className={`community-fields community-fields--${step}`}>
           {step === 0 && (
-            <Step1EventDetails
+            <Step1EventDetails projects={projects}
               value={formData}
               update={update}
               onValidChange={setCanProceed}

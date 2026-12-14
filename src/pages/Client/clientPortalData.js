@@ -212,6 +212,7 @@ export const buildClientProjectSnapshot = (project) => {
 
       return {
         ...parsed,
+        recordId: center.batchIdsByCode?.[parsed.label],
         track: center.jobRoles[batchIndex % center.jobRoles.length],
         attendanceRate: Math.max(70, Math.min(99, center.attendanceRate + ((batchIndex % 3) - 1) * 3)),
         assessmentRate: Math.max(64, Math.min(98, parsePercent(center.performanceMetrics[1]?.value) + ((batchIndex % 4) - 1) * 2)),
@@ -366,7 +367,7 @@ export const getClientDeliveryMetrics = (projects) => {
     {
       id: "retention",
       label: "3 Months Retention",
-      helper: "Placed learners with offer letter and 3 salary slips uploaded",
+      helper: "Placed candidates with offer letter and 3 salary slips uploaded",
       ...totals.retention,
     },
   ].map((metric) => ({

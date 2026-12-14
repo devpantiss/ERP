@@ -1,3 +1,6 @@
+import { mockDb, getRoleScopes } from "../../mock-db";
+import { useAuthStore } from "../../stores/authStore";
+import { placementService } from "../../services/placement.service";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import { useEffect, useState, useMemo } from "react";
@@ -75,6 +78,10 @@ async function addWatermark(file, geo) {
 ========================================================= */
 
 export default function PlacementDrivesPage({ role = "placement" }) {
+  const user = useAuthStore((state) => state.currentUser) || mockDb.users.byId["USR-0005"];
+  const scope = getRoleScopes(user, mockDb);
+  const centers = Object.values(mockDb.centers.byId).filter((center) => scope.centerIds.includes(center.id) || scope.projectIds.includes(center.projectId));
+  const companies = Object.values(mockDb.companies.byId).filter((company) => company.status === "ACTIVE");
   const { drives: driveRecords, fetchDrives, updateDrive } = usePlacementStore();
   const drives = useMemo(() => selectPlacementDriveRows(driveRecords), [driveRecords]);
   const [activeDrive, setActiveDrive] = useState(null);
@@ -97,6 +104,19 @@ export default function PlacementDrivesPage({ role = "placement" }) {
   useEffect(() => {
     fetchDrives();
   }, [fetchDrives]);
+
+  async function saveDrive(form, status) {
+    const center = centers.find((item) => item.id === form.centerId);
+    const companyIds = form.companies.map((name) => companies.find((company) => company.name === name)?.id).filter(Boolean);
+    if (!center || companyIds.length !== form.companies.length || !companyIds.length) throw new Error("Choose an assigned center and a registered company.");
+    const primary = companies.find((company) => company.id === companyIds[0]);
+    await placementService.drives.create({
+      ...form, projectId: center.projectId, centerId: center.id, companyId: primary.id, companyIds,
+      eventName: `${primary.name} placement drive`, scheduledOn: form.date,
+      placementOfficerEmployeeId: user.employeeId, candidateIds: [], offeredCtc: Number(form.salary), status,
+    }, { currentUser: user });
+    await fetchDrives();
+  }
 
   /* ================= PAGINATION ================= */
 
@@ -385,7 +405,7 @@ export default function PlacementDrivesPage({ role = "placement" }) {
 
       {/* SlidePanel Form */}
       {showForm && (
-        <PlacementDriveStepper onClose={() => setShowForm(false)} />
+        <PlacementDriveStepper onSave={saveDrive} centers={centers} companyOptions={companies.map((company) => company.name)} onClose={() => setShowForm(false)} />
       )}
 
       <style>{`

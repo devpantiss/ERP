@@ -40,9 +40,12 @@ const ACTION_CONFIG = {
   Paid:                 { icon: Wallet,        color: "text-emerald-400", bg: "bg-emerald-500/15", border: "border-emerald-500/25" },
   Verified:             { icon: ShieldCheck,   color: "text-violet-400",  bg: "bg-violet-500/15",  border: "border-violet-500/25" },
   Planned:              { icon: Clock,         color: "text-amber-400",   bg: "bg-amber-500/15",   border: "border-amber-500/25" },
+  Resolved:              { icon: CheckCircle2,  color: "text-emerald-400", bg: "bg-emerald-500/15", border: "border-emerald-500/25" },
+  Reopened:              { icon: Clock,         color: "text-amber-400",   bg: "bg-amber-500/15",   border: "border-amber-500/25" },
   Completed:            { icon: CheckCircle2,  color: "text-emerald-400", bg: "bg-emerald-500/15", border: "border-emerald-500/25" },
   "Enrolled":           { icon: FileText,      color: "text-sky-400",     bg: "bg-sky-500/15",     border: "border-sky-500/25" },
   "Invoice Raised":     { icon: FileText,      color: "text-sky-400",     bg: "bg-sky-500/15",     border: "border-sky-500/25" },
+  "Submitted to Finance": { icon: Forward,    color: "text-cyan-400",    bg: "bg-cyan-500/15",    border: "border-cyan-500/25" },
 };
 
 const DEFAULT_CONFIG = { icon: Circle, color: "text-slate-400", bg: "bg-slate-500/15", border: "border-slate-500/25" };

@@ -96,7 +96,7 @@ export default function SuperAdminCandidateDetails() {
                 onClick={() => setCenterId(c.id)}
                 stats={[
                   { label: "Batches", value: c.batches.length },
-                  { label: "Learners", value: c.batches.reduce((s, b) => s + b.learners, 0), color: "text-cyan-300" },
+                  { label: "Candidates", value: c.batches.reduce((s, b) => s + b.learners, 0), color: "text-cyan-300" },
                   { label: "Active", value: c.batches.filter((b) => b.status === "Active").length, color: "text-emerald-300" },
                 ]}
               />

@@ -48,7 +48,7 @@
 :root[data-role-theme="client"] :is(button, a):is(.bg-violet-400, .bg-violet-500) { color: var(--role-on-primary); }
 :root[data-role-theme="client"] .rounded-3xl { border-radius: var(--console-radius); }
 :root[data-role-theme="client"] .shadow-xl { box-shadow: var(--role-shadow); }
-:root[data-role-theme="client"] :is(.fixed, .client-media-surface) { --role-text: #edf0f5; --role-muted: #a0aaba; --role-panel: #131820; --role-surface: #0f141b; --role-line: #29313c; --role-accent: #b3c5e7; }
+:root[data-role-theme="client"] :is(.fixed:not(:has(.client-visit-schedule-form, .client-event-details)), .client-media-surface) { --role-text: #edf0f5; --role-muted: #a0aaba; --role-panel: #131820; --role-surface: #0f141b; --role-line: #29313c; --role-accent: #b3c5e7; }
 .client-portfolio-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .client-project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .client-project-grid > :only-child { grid-column: 1 / -1; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -24,7 +25,7 @@ const WIDTH_MAP = {
   full: "max-w-full",
 };
 
-export default function SlidePanel({ open, onClose, title, width = "md", children }) {
+export default function SlidePanel({ open, onClose, title, width = "md", managedFocus = false, portal = false, children }) {
   const panelRef = useRef(null);
 
   /* Close on Escape key */
@@ -47,10 +48,32 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !managedFocus) return;
+    const trigger = document.activeElement;
+    panelRef.current?.querySelector("[aria-label='Close panel']")?.focus();
+    return () => { if (trigger?.isConnected) trigger.focus(); };
+  }, [open, managedFocus]);
+
+  const keepFocus = (event) => {
+    if (!managedFocus || event.key !== "Tab") return;
+    const controls = [...panelRef.current.querySelectorAll("button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], summary")]
+      .filter((element) => (!element.hasAttribute("tabindex") || element.tabIndex >= 0) && element.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+  const overlay = (
+    <div className={`fixed inset-0 flex justify-end ${portal ? "z-[1200]" : "z-50"}`}>
       {/* ─── Backdrop ─────────────────────────────── */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-[fadeIn_0.2s_ease]"
@@ -60,9 +83,13 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
       {/* ─── Panel ────────────────────────────────── */}
       <div
         ref={panelRef}
+        role={managedFocus ? "dialog" : undefined}
+        aria-modal={managedFocus || undefined}
+        aria-label={managedFocus ? title : undefined}
+        onKeyDown={managedFocus ? keepFocus : undefined}
         className={`
           workspace-slide-panel relative w-full ${WIDTH_MAP[width] || WIDTH_MAP.md}
-          h-full bg-[#0b1220] border-l border-white/10
+          h-full bg-[#0b1220] border-l border-white/10 ${portal ? "text-[var(--role-text,currentColor)]" : ""}
           shadow-[-8px_0_32px_rgba(0,0,0,0.5)]
           flex flex-col
           animate-[slideInRight_0.3s_cubic-bezier(0.16,1,0.3,1)]
@@ -101,4 +128,6 @@ export default function SlidePanel({ open, onClose, title, width = "md", childre
       </div>
     </div>
   );
+
+  return portal ? createPortal(overlay, document.body) : overlay;
 }

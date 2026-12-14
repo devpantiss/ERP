@@ -41,7 +41,7 @@ export function selectInvoiceRows(invoices) {
     const project = mockDb.projects.byId[invoice.projectId]
     const center = mockDb.centers.byId[invoice.centerId]
     const manager = center?.managerEmployeeId ? mockDb.employees.byId[center.managerEmployeeId] : null
-    const key = monthKey(invoice.raisedOn)
+    const key = invoice.billingMonth || monthKey(invoice.raisedOn)
     const attendanceRows = Object.values(mockDb.attendance.byId).filter((entry) => entry.centerId === invoice.centerId)
     const attendancePct = attendanceRows.length
       ? Math.round((attendanceRows.filter((entry) => entry.status === "PRESENT").length / attendanceRows.length) * 100)
@@ -64,11 +64,11 @@ export function selectInvoiceRows(invoices) {
       details: { students: attendanceRows.length || 0, rate: invoice.amount, attendance: attendancePct },
       notes: invoice.notes || "",
       evidence: typeEvidence(type, invoice, attendancePct),
-      category: type === "Food Billing" ? "Food" : type === "Operations Billing" ? "Others" : type,
+      category: ["Electricity", "Rent"].includes(invoice.category) ? invoice.category : type === "Food Billing" ? "Food" : type === "Operations Billing" ? "Others" : type,
       sourceCategory: invoice.category,
       billName: invoice.vendorName,
-      fileName: `${invoice.id}.pdf`,
-      description: `${invoice.category} - ${center?.name || "Center"}`,
+      fileName: invoice.fileName || `${invoice.id}.pdf`,
+      description: invoice.notes || `${invoice.category} - ${center?.name || "Center"}`,
     }
   })
 }

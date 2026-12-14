@@ -1,3 +1,4 @@
+import { PENDING_DOCUMENTATION } from "../../features/center-documents/centerDocumentationStore.js"
 import { mockDb } from "../../mock-db/index.js"
 import { applyRoleScope } from "../../services/mockApiClient.js"
 import { denormalize } from "../../mock-db/shared/normalize.js"
@@ -18,7 +19,7 @@ export function selectProjectDirectory(records = denormalize(mockDb.projects)) {
       placementDriveCount: drives.length,
       centers,
       batches,
-      status: project.status === "ACTIVE" ? "Active" : project.status,
+      status: project.status === "ACTIVE" ? "Active" : project.status === PENDING_DOCUMENTATION ? "Pending documentation" : project.status,
     }
   })
 }
@@ -115,6 +116,7 @@ export function selectAdminProjectReports(records = denormalize(mockDb.projects)
             { label: "Retention After 90 Days", value: `${Math.max(62, placementRate - 7)}%` },
           ],
           employeeList: employees.map(getEmployeeName),
+          batchIdsByCode: Object.fromEntries(batches.map(({ code, id }) => [code, id])),
           normalizedCandidatesByBatch: Object.fromEntries(
             batches.map((batch) => {
               const batchEnrollments = enrollments.filter((enrollment) => enrollment.batchId === batch.id)
@@ -177,7 +179,7 @@ export function selectAdminProjectReports(records = denormalize(mockDb.projects)
         status: employee.status,
         centerIds: employee.centerIds || [],
       })),
-      status: project.status === "ACTIVE" ? "Active" : project.status === "MONITORING" ? "Monitoring" : project.status,
+      status: project.status === "ACTIVE" ? "Active" : project.status === "MONITORING" ? "Monitoring" : project.status === PENDING_DOCUMENTATION ? "Pending documentation" : project.status,
       startDate: project.startDate,
       endDate: project.endDate,
       centers,
@@ -316,4 +318,36 @@ export function selectAdminDashboardData(projectRecords = denormalize(mockDb.pro
 
 function getEmployeeName(employee) {
   return [employee?.firstName, employee?.lastName].filter(Boolean).join(" ")
+}
+
+export function selectProjectOverviewMetrics(projectId, centers, db = mockDb) {
+  const centerIds = new Set(centers.map(({ id }) => id))
+  const inScope = (record) => record.projectId === projectId && centerIds.has(record.centerId)
+  const candidates = new Set(denormalize(db.enrollments)
+    .filter((record) => inScope(record) && db.candidates.byId[record.candidateId])
+    .map(({ candidateId }) => candidateId))
+  const placed = new Set([...candidates].filter((id) => db.candidates.byId[id].status === "PLACED"))
+
+  for (const drive of denormalize(db.placementDrives).filter(inScope)) {
+    for (const student of drive.placedStudents || []) {
+      if (candidates.has(student.candidateId)) placed.add(student.candidateId)
+    }
+  }
+
+  const candidateMarks = denormalize(db.attendance).filter((record) =>
+    inScope(record) && record.subjectType === "CANDIDATE" && candidates.has(record.subjectId) &&
+    record.date && ["PRESENT", "LATE", "ABSENT"].includes(record.status)
+  )
+  const attendanceDays = [...new Map(candidateMarks.map((record) => [
+    `${record.subjectId}:${record.date}`, record.status
+  ])).values()]
+
+  return {
+    candidates: candidates.size,
+    batches: denormalize(db.batches).filter(inScope).length,
+    placed: placed.size,
+    attendance: attendanceDays.length
+      ? Math.round(attendanceDays.filter((status) => status !== "ABSENT").length / attendanceDays.length * 100)
+      : null,
+  }
 }

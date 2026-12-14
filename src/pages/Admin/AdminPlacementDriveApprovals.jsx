@@ -1,3 +1,6 @@
+import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
+import { mockDb } from "../../mock-db";
+import { placementService } from "../../services/placement.service";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import AuditTrail from "../../components/common/AuditTrail";
@@ -5,28 +8,25 @@ import { buildPlacementDriveAuditTrail } from "../../utils/auditTrailHelpers";
 import { useState, useMemo } from "react";
 import { CheckCircle, XCircle, Eye, MapPin, Calendar, History } from "lucide-react";
 
-const DRIVES = Array.from({ length: 15 }, (_, i) => ({
-  id: i + 1,
-  name: `Placement Drive ${i + 1}`,
-  officer: ["Rahul Patel", "Anjali Mohanty", "Meera Pradhan"][i % 3],
-  company: ["Tata Steel", "Adani", "L&T", "JSW", "Vedanta", "Reliance"][i % 6],
-  trade: ["Electrical", "Fitter", "Safety", "Welder"][i % 4],
-  location: ["Angul", "Jajpur", "Kalahandi", "Jharsuguda"][i % 4],
-  date: `2026-03-${String((i % 28) + 1).padStart(2, "0")}`,
-  candidates: Math.floor(Math.random() * 30) + 20,
-  selected: Math.floor(Math.random() * 15) + 5,
-  status: i % 4 === 0 ? "Pending" : i % 4 === 1 ? "Approved" : i % 4 === 2 ? "Completed" : "Rejected",
-  image: i % 3 === 0 ? "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=200" : null,
-}));
-
 export default function AdminPlacementDriveApprovals() {
-  const [drives, setDrives] = useState(DRIVES);
+  const { user, projects } = useProjectLeadScope();
+  const [drives, setDrives] = useState(() => Object.values(mockDb.placementDrives.byId)
+    .filter((row) => row.status !== "DRAFT" && projects.some(({ id }) => id === row.projectId))
+    .map((row) => {
+      const officer = mockDb.employees.byId[row.placementOfficerEmployeeId];
+      const company = mockDb.companies.byId[row.companyId]?.name || "Employer";
+      const status = { SCHEDULED: "Approved", IN_PROGRESS: "Approved", SUBMITTED: "Pending", UNDER_REVIEW: "Pending", PENDING: "Pending", COMPLETED: "Completed", REJECTED: "Rejected", CANCELLED: "Cancelled" };
+      return { ...row, name: row.eventName || `${company} placement drive`, officer: officer ? `${officer.firstName} ${officer.lastName}` : "Unassigned",
+        company, trade: row.jobRoles || mockDb.batches.byId[row.batchId]?.trade || "—", location: row.driveLocation || mockDb.centers.byId[row.centerId]?.name,
+        date: row.scheduledOn, candidates: row.candidateIds?.length || 0, selected: row.placedStudents?.length || 0,
+        status: status[row.status] || row.status, image: row.eventImages?.[0] };
+    }));
   const [statusFilter, setStatusFilter] = useState("All");
   const [officerFilter, setOfficerFilter] = useState("All");
   const [previewImage, setPreviewImage] = useState(null);
   const [auditDrive, setAuditDrive] = useState(null);
 
-  const officers = ["All", ...new Set(DRIVES.map((d) => d.officer))];
+  const officers = ["All", ...new Set(drives.map((d) => d.officer))];
 
   const filtered = useMemo(() => {
     return drives.filter((d) => {
@@ -36,8 +36,12 @@ export default function AdminPlacementDriveApprovals() {
     });
   }, [drives, statusFilter, officerFilter]);
 
-  const approve = (id) => setDrives((p) => p.map((d) => d.id === id ? { ...d, status: "Approved" } : d));
-  const reject = (id) => setDrives((p) => p.map((d) => d.id === id ? { ...d, status: "Rejected" } : d));
+  const decide = (id, status) => {
+    placementService.drives.update(id, { status: status === "Approved" ? "SCHEDULED" : "REJECTED" }, { currentUser: user });
+    setDrives((previous) => previous.map((drive) => drive.id === id ? { ...drive, status } : drive));
+  };
+  const approve = (id) => decide(id, "Approved");
+  const reject = (id) => decide(id, "Rejected");
 
   const summary = useMemo(() => ({
     total: drives.length,

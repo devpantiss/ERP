@@ -1,3 +1,5 @@
+import { decideTour, tourApprovalRows } from "../shared/tourApprovalWorkflow";
+import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import { useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -12,42 +14,6 @@ import SlidePanel from "../../components/common/SlidePanel";
 import AuditTrail from "../../components/common/AuditTrail";
 import { buildTourAuditTrail } from "../../utils/auditTrailHelpers";
 
-const INITIAL_TOUR_REQUESTS = [
-  {
-    id: "TOUR-APR-001",
-    employee: "Ritika Sahoo",
-    role: "Mobilizer",
-    project: "PMKVY 4.0",
-    destination: "Angul rural cluster",
-    dates: "15 May - 17 May 2026",
-    purpose: "Community mobilisation and beneficiary verification.",
-    estimate: "₹8,400",
-    status: "Pending",
-  },
-  {
-    id: "TOUR-APR-002",
-    employee: "Sanjay Nayak",
-    role: "Trainer",
-    project: "DDU-GKY",
-    destination: "Jharsuguda training center",
-    dates: "18 May - 19 May 2026",
-    purpose: "Lab readiness audit and batch handover.",
-    estimate: "₹5,200",
-    status: "Pending",
-  },
-  {
-    id: "TOUR-APR-003",
-    employee: "Lopamudra Deo",
-    role: "Placement Officer",
-    project: "NULM",
-    destination: "Bhubaneswar employer visit",
-    dates: "21 May 2026",
-    purpose: "Employer onboarding and placement drive planning.",
-    estimate: "₹3,600",
-    status: "Approved",
-  },
-];
-
 const STATUS_CLASS = {
   Pending: "border-amber-400/25 bg-amber-500/10 text-amber-300",
   Approved: "border-emerald-400/25 bg-emerald-500/10 text-emerald-300",
@@ -55,7 +21,8 @@ const STATUS_CLASS = {
 };
 
 export default function AdminTourApprovals() {
-  const [requests, setRequests] = useState(INITIAL_TOUR_REQUESTS);
+  const { user, projects } = useProjectLeadScope();
+  const [requests, setRequests] = useState(() => tourApprovalRows(projects));
   const [auditRequest, setAuditRequest] = useState(null);
 
   const summary = useMemo(
@@ -67,12 +34,9 @@ export default function AdminTourApprovals() {
     [requests]
   );
 
-  const decide = (id, status) => {
-    setRequests((current) =>
-      current.map((request) =>
-        request.id === id ? { ...request, status } : request
-      )
-    );
+  const decide = async (id, status) => {
+    await decideTour(id, status, user);
+    setRequests(tourApprovalRows(projects));
   };
 
   return (

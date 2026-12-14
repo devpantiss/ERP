@@ -1,3 +1,6 @@
+import { mockDb, getRoleScopes } from "../../mock-db";
+import { useAuthStore } from "../../stores/authStore";
+import { useProjectEventStore } from "../../features/project-events/projectEventStore";
 import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -84,7 +87,29 @@ const createEvents = () => {
 /* ===================== COMPONENT ===================== */
 
 export default function CommunityHistory() {
-  const [events, setEvents] = useState(createEvents());
+  const [localEvents, setEvents] = useState(createEvents);
+  const user = useAuthStore((state) => state.currentUser) || mockDb.users.byId["USR-0004"];
+  const saved = useProjectEventStore((state) => state.events);
+  const save = useProjectEventStore((state) => state.save);
+  const scope = getRoleScopes(user, mockDb);
+  const centers = scope.centerIds.map((id) => mockDb.centers.byId[id]).filter(Boolean);
+  const projects = [...new Set(centers.map((center) => mockDb.projects.byId[center.projectId]?.name).filter(Boolean))];
+  const submitted = saved.filter((event) => event.kind === "community" && event.createdBy === user.id);
+  const edited = new Map(localEvents.map((event) => [event.id, event]));
+  const events = [...submitted.map((event) => edited.get(event.id) || event), ...localEvents.filter((event) => typeof event.id === "number")];
+  const [submissionError, setSubmissionError] = useState("");
+
+  const recordEvent = (event) => {
+    const center = centers.find((item) => mockDb.projects.byId[item.projectId]?.name === event.project);
+    if (!center) return setSubmissionError("Select a project with an assigned center.");
+    const person = mockDb.employees.byId[user.employeeId];
+    try {
+      save({ ...event, id: crypto.randomUUID(), title: event.name, kind: "community", projectId: center.projectId, centerId: center.id,
+        createdBy: user.id, owner: person ? `${person.firstName} ${person.lastName}` : undefined, documents: [] });
+      setSubmissionError("");
+      setShowEventForm(false);
+    } catch { setSubmissionError("The event could not be saved. Check browser storage and try again."); }
+  };
 
   const [previewImage, setPreviewImage] = useState(null);
   const [previewVideo, setPreviewVideo] = useState(null);
@@ -100,11 +125,13 @@ export default function CommunityHistory() {
   /* ===================== ACTIONS ===================== */
 
   const markCompleted = (id) => {
-    setEvents((prev) =>
-      prev.map((e) =>
-        e.id === id ? { ...e, status: "Completed" } : e
-      )
-    );
+    const submittedEvent = submitted.find((event) => event.id === id);
+    if (submittedEvent) {
+      try { save({ ...submittedEvent, status: "Completed" }); }
+      catch { setSubmissionError("The updated event status could not be saved."); }
+    } else {
+      setEvents((previous) => previous.map((event) => event.id === id ? { ...event, status: "Completed" } : event));
+    }
   };
 
   const uploadImage = async (id, file) => {
@@ -121,7 +148,7 @@ export default function CommunityHistory() {
       ]);
 
       setEvents((prev) =>
-        prev.map((e) =>
+        (prev.some((e) => e.id === id) ? prev : [...prev, event]).map((e) =>
           e.id === id
             ? {
                 ...e,
@@ -144,9 +171,10 @@ export default function CommunityHistory() {
       const timestamp = new Date().toLocaleString();
 
       const url = URL.createObjectURL(file);
+      const event = events.find((item) => item.id === id);
 
       setEvents((prev) =>
-        prev.map((e) =>
+        (prev.some((e) => e.id === id) ? prev : [...prev, event]).map((e) =>
           e.id === id
             ? {
                 ...e,
@@ -176,21 +204,17 @@ export default function CommunityHistory() {
 
   /* ===================== FILTERED DATA ===================== */
 
-  const filteredEvents = useMemo(() => {
-    return events.filter((e) => {
+  const filteredEvents = events.filter((e) => {
       if (filterGP && e.gp !== filterGP) return false;
       if (filterBlock && e.block !== filterBlock) return false;
       if (filterDate && e.date !== filterDate) return false;
       return true;
     });
-  }, [events, filterGP, filterBlock, filterDate]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-  const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredEvents.slice(start, start + itemsPerPage);
-  }, [filteredEvents, currentPage]);
+  const start = (currentPage - 1) * itemsPerPage;
+  const paginatedData = filteredEvents.slice(start, start + itemsPerPage);
   const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
   const exportColumns = useMemo(
     () => [
@@ -433,8 +457,9 @@ export default function CommunityHistory() {
       )}
 
       {/* ================= EVENT FORM MODAL ================= */}
+      {submissionError && <p role="alert" className="text-red-300">{submissionError}</p>}
       {showEventForm && (
-        <CommunityEventStepper onClose={() => setShowEventForm(false)} />
+        <CommunityEventStepper projects={projects} onSubmit={recordEvent} onClose={() => setShowEventForm(false)} />
       )}
     </>
   );

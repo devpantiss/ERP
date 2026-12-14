@@ -213,7 +213,7 @@ const REPORT_TYPES = [
     id: "newsletter",
     category: "program",
     title: "News Letter",
-    subtitle: "A concise stakeholder update featuring program highlights, learner outcomes, and key milestones.",
+    subtitle: "A concise stakeholder update featuring program highlights, candidate outcomes, and key milestones.",
     icon: Newspaper,
     sections: ["Program highlights", "Impact snapshot", "Stories and upcoming milestones"],
   },
@@ -489,7 +489,7 @@ export default function ClientReports() {
                 {reportSummary.centers} center{reportSummary.centers !== 1 ? "s" : ""} · {month} {year}
               </p>
               <p className="mt-1 text-xs leading-5 text-white/40">
-                {formatNumber(reportSummary.learners)} learners, {formatNumber(reportSummary.certified)} certified, {formatNumber(reportSummary.placed)} placed
+                {formatNumber(reportSummary.learners)} candidates, {formatNumber(reportSummary.certified)} certified, {formatNumber(reportSummary.placed)} placed
               </p>
             </div>
 
@@ -689,7 +689,7 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
     const isClosure = reportType === "closure";
     const rows = isClosure
       ? [
-          ["Learners enrolled", formatNumber(summary.learners), "Delivery scope completed or in progress"],
+          ["Candidates enrolled", formatNumber(summary.learners), "Delivery scope completed or in progress"],
           ["Training completed", formatNumber(summary.completed), percent(summary.completed, summary.learners)],
           ["Certified", formatNumber(summary.certified), percent(summary.certified, summary.completed)],
           ["Placed", formatNumber(summary.placed), percent(summary.placed, summary.learners)],
@@ -697,10 +697,10 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
         ]
       : [
           ["Active centers", formatNumber(summary.centers), "Program footprint"],
-          ["Learners reached", formatNumber(summary.learners), "Current reporting scope"],
-          ["Certified learners", formatNumber(summary.certified), `${analytics.passPercentage} pass rate`],
-          ["Placed learners", formatNumber(summary.placed), `${analytics.placementPercentage} placement rate`],
-          ["Average attendance", `${summary.attendance}%`, "Learner participation"],
+          ["Candidates reached", formatNumber(summary.learners), "Current reporting scope"],
+          ["Certified candidates", formatNumber(summary.certified), `${analytics.passPercentage} pass rate`],
+          ["Placed candidates", formatNumber(summary.placed), `${analytics.placementPercentage} placement rate`],
+          ["Average attendance", `${summary.attendance}%`, "Candidate participation"],
         ];
     autoTable(doc, {
       startY: 145,
@@ -711,8 +711,8 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
       styles: { fontSize: 9, cellPadding: 7 },
     });
     const narrative = isClosure
-      ? "The closure review consolidates delivery achievement, learner outcomes, unresolved center observations, and the evidence required for final program sign-off."
-      : `${project.name} continues to demonstrate measurable learner progress across training, certification, and livelihood outcomes. The selected reporting period captures current portfolio highlights for stakeholder communication.`;
+      ? "The closure review consolidates delivery achievement, candidate outcomes, unresolved center observations, and the evidence required for final program sign-off."
+      : `${project.name} continues to demonstrate measurable candidate progress across training, certification, and livelihood outcomes. The selected reporting period captures current portfolio highlights for stakeholder communication.`;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.setTextColor(71, 85, 105);
@@ -1072,13 +1072,13 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
   const metricY = y;
   drawMetricBox(margin, metricY, "Centers covered", summary.centers);
   drawMetricBox(margin + 132, metricY, "Active batches", summary.batches);
-  drawMetricBox(margin + 264, metricY, "Learners tracked", formatNumber(summary.learners));
+  drawMetricBox(margin + 264, metricY, "Candidates tracked", formatNumber(summary.learners));
   drawMetricBox(margin + 396, metricY, "Avg attendance", `${summary.attendance}%`);
   y += 86;
 
   addParagraphs([
-    `${project.name} reported steady monthly progress across ${summary.centers} center(s), with ${formatNumber(summary.learners)} learners tracked and ${summary.batches} active batch(es) under delivery. Mobilization remained aligned to center capacity, while average attendance stood at ${summary.attendance}%, indicating consistent learner participation.`,
-    `During ${month} ${year}, ${formatNumber(summary.completed)} learners completed training milestones, ${formatNumber(summary.certified)} learners were certified, and ${formatNumber(summary.placed)} learners moved into wage or employer-linked opportunities. Operational updates focused on batch continuity, assessment readiness, placement drives, and center compliance follow-up.`,
+    `${project.name} reported steady monthly progress across ${summary.centers} center(s), with ${formatNumber(summary.learners)} candidates tracked and ${summary.batches} active batch(es) under delivery. Mobilization remained aligned to center capacity, while average attendance stood at ${summary.attendance}%, indicating consistent candidate participation.`,
+    `During ${month} ${year}, ${formatNumber(summary.completed)} candidates completed training milestones, ${formatNumber(summary.certified)} candidates were certified, and ${formatNumber(summary.placed)} candidates moved into wage or employer-linked opportunities. Operational updates focused on batch continuity, assessment readiness, placement drives, and center compliance follow-up.`,
     `Key achievements include sustained attendance above ${analytics.avgAttendance}%, placement conversion of ${analytics.placementPercentage}, and continued coordination with recruiters across ${[...new Set(allCandidates.filter((candidate) => candidate.company !== "Not mapped").map((candidate) => candidate.company))].slice(0, 4).join(", ") || "Data Not Available"}.`,
   ]);
 
@@ -1142,7 +1142,7 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
   });
   addTable({
     body: [
-      ["Curriculum Progress", `${percent(analytics.completed, analytics.learners)} of enrolled learners have completed planned training milestones.`],
+      ["Curriculum Progress", `${percent(analytics.completed, analytics.learners)} of enrolled candidates have completed planned training milestones.`],
       ["Practical Sessions Conducted", analytics.batches.length ? `${analytics.batches.length * 3} practical/lab sessions documented during the month.` : "Data Not Available"],
       ["Special Workshops", "Placement readiness, workplace safety, soft skills, and assessment preparation workshops conducted as per batch requirement."],
     ],
@@ -1150,21 +1150,21 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
     fontSize: 8.5,
   });
 
-  startReportPage("Candidate Performance", "Assessments, certifications, and learner retention");
+  startReportPage("Candidate Performance", "Assessments, certifications, and candidate retention");
   sectionTitle("Candidate Performance", "Assessment statistics and certification outcomes.");
   addTable({
     body: [
       ["Assessment Completed", formatNumber(analytics.assessmentCompleted)],
       ["Certified Candidates", formatNumber(analytics.certified)],
       ["Pass Percentage", analytics.passPercentage],
-      ["Dropout / At-risk Learners", formatNumber(analytics.dropout)],
-      ["Dropout Analysis", analytics.dropout ? "Attendance follow-up and counselling are being prioritized for learners pending completion." : "No significant dropout variance observed in the selected reporting scope."],
+      ["Dropout / At-risk Candidates", formatNumber(analytics.dropout)],
+      ["Dropout Analysis", analytics.dropout ? "Attendance follow-up and counselling are being prioritized for candidates pending completion." : "No significant dropout variance observed in the selected reporting scope."],
     ],
     columnStyles: { 0: { fontStyle: "bold", fillColor: [248, 250, 252], cellWidth: 170 } },
     fontSize: 8.5,
   });
   addParagraphs([
-    `Performance indicators show a certification conversion of ${analytics.passPercentage}. Centers with attendance above 90% are showing stronger assessment readiness, while learners below attendance threshold require additional counselling and revision support.`,
+    `Performance indicators show a certification conversion of ${analytics.passPercentage}. Centers with attendance above 90% are showing stronger assessment readiness, while candidates below attendance threshold require additional counselling and revision support.`,
   ]);
 
   startReportPage("Placement & Livelihood", "Placement outcomes and employer engagement");
@@ -1214,7 +1214,7 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
   ], { color: muted });
 
   startReportPage("Success Stories", "Beneficiary outcomes");
-  sectionTitle("Success Stories", "Representative learner stories based on available candidate data.");
+  sectionTitle("Success Stories", "Selected candidate stories from the reporting period.");
   const successStories = allCandidates
     .filter((candidate) => candidate.placementStatus === "Placed")
     .slice(0, 3);
@@ -1240,7 +1240,7 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
     head: [["Challenge Area", "Observation", "Corrective Action Taken"]],
     body: [
       ["Operational", centers.flatMap((center) => center.grievancesList || []).slice(0, 3).join("; ") || "Data Not Available", "Center manager follow-up, vendor coordination, and compliance tracking initiated."],
-      ["Mobilization", "Learner documentation and counselling follow-up required in select locations.", "Additional counselling camps and document verification desks planned."],
+      ["Mobilization", "Candidate documentation and counselling follow-up required in select locations.", "Additional counselling camps and document verification desks planned."],
       ["Placement", "Employer mapping requires continued follow-up for candidates pending interviews.", "Recruiter pipeline review and placement readiness sessions scheduled."],
     ],
     fontSize: 8,
@@ -1250,7 +1250,7 @@ async function generateMonthlyProgressPdf({ centers, client, month, output, proj
   sectionTitle("Next Month Plan", "Priority actions for the upcoming month.");
   addBulletList([
     "Complete pending mobilization follow-ups and strengthen community outreach in under-served pockets.",
-    "Maintain batch attendance through daily tracking, trainer review, and learner counselling.",
+    "Maintain batch attendance through daily tracking, trainer review, and candidate counselling.",
     "Close assessment readiness gaps through revision sessions and practical demonstrations.",
     "Conduct placement drives with shortlisted recruiters and update employer mapping in the ERP.",
     "Resolve center-level infrastructure observations and document closure evidence.",

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Plus, ReceiptText } from "lucide-react";
+import { Banknote, CircleAlert, Download, History, Plus, ReceiptText, Wallet } from "lucide-react";
+import AuditTrail from "../../components/common/AuditTrail";
 import SlidePanel from "../../components/common/SlidePanel";
 import { mockDb, getRoleScopes } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
 import { useProjectExecutionStore } from "./projectExecutionStore";
-import { trancheReleaseStatus, invoiceDeadlineFlag, money, projectMilestones, projectActuals, usedProjectBudget } from "./projectFinanceModel";
+import { trancheReleaseStatus, invoiceDeadlineFlag, money, projectExpenditure, projectActuals, usedProjectBudget, trancheInvoiceAuditEntries } from "./projectFinanceModel";
 import "../../pages/ProjectLead/ProjectLead.css";
 import "../../components/monitoring/monitoring.css";
 import "./projectFinance.css";
 
-export default function ProjectFinancialPanel({ projectId, financeQueue = false }) {
+export default function ProjectFinancialPanel({ projectId, financeQueue = false, invoiceOnly = false, showExpenditure = true }) {
   const path = useLocation().pathname;
   const session = useAuthStore((state) => state.currentUser);
   const user = session || mockDb.users.byId[path.startsWith("/super-admin") ? "USR-0001" : path.startsWith("/center-incharge") ? "USR-0007" : "USR-0002"];
@@ -20,6 +21,7 @@ export default function ProjectFinancialPanel({ projectId, financeQueue = false 
   const plan = useProjectExecutionStore((state) => state.plans[projectId]);
   const invoices = useProjectExecutionStore((state) => state.invoices);
   const expenses = useProjectExecutionStore((state) => state.expenses[projectId]);
+  const [auditId, setAuditId] = useState(null);
   const [panel, setPanel] = useState(null);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
@@ -40,9 +42,10 @@ export default function ProjectFinancialPanel({ projectId, financeQueue = false 
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
   const used = usedProjectBudget(mockDb, projectId, expenses || []);
+  const expenditure = showExpenditure ? projectExpenditure(mockDb, projectId, expenses).sort((left, right) => (right.paidOn || "").localeCompare(left.paidOn || "")) : [];
   const actuals = projectActuals(mockDb, projectId);
   const project = mockDb.projects.byId[projectId];
-  const open = (type, tranche) => { setPanel({ type, tranche }); setError(""); setDraft(type === "expense" ? { amount: "", description: "", paidOn: "" } : { reference: "", file: null }); };
+  const open = (type, tranche) => { setAuditId(null); setPanel({ type, tranche }); setError(""); setDraft(type === "expense" ? { amount: "", description: "", paidOn: "" } : { reference: "", file: null }); };
   const save = async (event) => {
     event.preventDefault(); setError(""); setSaving(true);
     try {
@@ -61,23 +64,196 @@ export default function ProjectFinancialPanel({ projectId, financeQueue = false 
     } catch (issue) { setError(issue.message); } finally { setSaving(false); }
   };
   const filteredTranches = (plan?.tranches || []).filter((tranche) => !financeQueue || invoices[`${projectId}:${tranche.id}`]?.financeSubmittedAt);
-  return <section className="lead-workspace financial-project" aria-label="Project budget and tranche invoices">
-    <header className="financial-section-title"><div><p className="lead-eyebrow">{financeQueue ? "Finance division / Received invoices" : "Project financials"}</p><h2>{financeQueue ? project?.name : "Budget & payment tranches"}</h2><p>{financeQueue ? "Tranche invoices submitted by the Vertical Head." : "Allotted budget, recorded expenditure, and invoice deadlines."}</p></div>{vertical && plan && !financeQueue && <div className="financial-actions"><button onClick={() => open("expense")}><Plus size={15} />Record expense</button></div>}</header>
-    {plan?.demo && <p className="lead-notice">Demo project financials · Sample budgets, expenses and invoice handoffs for this project. Release readiness uses the project’s recorded learner outcomes.</p>}
+  const auditTranche = filteredTranches.find((tranche) => tranche.id === auditId);
+  const auditInvoice = auditTranche ? invoices[`${projectId}:${auditTranche.id}`] : null;
+  const closed = project?.status === "CLOSED" || project?.status === "CANCELLED";
+
+  return <div className="lead-workspace project-financial-overview" aria-label="Project financials">
     {message && <p className="lead-notice" role="status">{message}</p>}
-    {!financeQueue && <><div className="financial-budget-grid">{[["Project valuation", plan ? money(plan.valuation) : "Not configured"], ["Allotted budget", plan ? money(plan.budget) : "Not configured"], ["Budget used", money(used)], ["Remaining budget", plan ? money(Number(plan.budget) - used) : "Not configured"]].map(([label, value]) => <div key={label}><p>{label}</p><strong>{value}</strong></div>)}</div>{plan && <><progress className="financial-budget-progress" aria-label="Budget utilization" value={Math.min(used, Number(plan.budget))} max={Number(plan.budget)} /><p className={used > Number(plan.budget) ? "lead-error" : "lead-notice"}>{(used / Number(plan.budget) * 100).toFixed(1)}% used{used > Number(plan.budget) ? ` · Over budget by ${money(used - Number(plan.budget))}` : ""}</p></>}<p className="lead-notice">Used budget includes paid invoices, reimbursements, salaries and recorded expenses. Tranche income is excluded.</p></>}
-    {!plan && <p className="lead-notice">No financial plan was recorded when this project was created. Budgets and payment tranche schedules are entered only during project creation.</p>}
-    {!!filteredTranches.length && <div className="monitoring-table"><table><caption className="sr-only">Tranche invoice schedule and workflow</caption><thead><tr>{["Tranche / Amount", "Release conditions", "Project Lead → Vertical Head", "Vertical Head → Finance", "Status / Action"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead><tbody>{filteredTranches.map((tranche) => {
-      const invoice = invoices[`${projectId}:${tranche.id}`] || {};
-      const release = trancheReleaseStatus(tranche, actuals);
-      const flag = invoiceDeadlineFlag(tranche, invoice, undefined, Number(plan.warningDays));
-      return <tr key={tranche.id}><td><strong>{tranche.label}</strong><small>{money(tranche.amount)}</small></td><td><span className={`lead-status ${release.met ? "" : "monitoring-warning"}`}>{release.label}</span>{release.conditions.map((condition, index) => <small key={index} className="financial-capitalize">{condition.phase}: {condition.actual} / {condition.target} · {condition.met ? "Met" : "Pending"}{condition.dueOn ? ` · Due ${condition.dueOn}` : ""}</small>)}</td><td>{tranche.leadDueOn}<small>{invoice.leadRaisedAt ? `Raised ${invoice.leadRaisedAt.slice(0, 10)} · ${invoice.leadReference}` : "Awaiting Project Lead"}</small>{invoice.leadAttachment && <a href={invoice.leadAttachment.url} download={invoice.leadAttachment.name}>Download invoice</a>}</td><td>{tranche.financeDueOn}<small>{invoice.financeSubmittedAt ? `Submitted ${invoice.financeSubmittedAt.slice(0, 10)} · ${invoice.financeReference}` : "Awaiting Vertical Head submission"}</small>{invoice.financeAttachment && <a href={invoice.financeAttachment.url} download={invoice.financeAttachment.name}>Download finance invoice</a>}</td><td>{flag && <span className={`lead-status ${flag.severity === "Deadline missed" ? "monitoring-overdue" : "monitoring-warning"}`}>{flag.severity}</span>}<small>{flag?.detail || (invoice.financeSubmittedAt ? "Submitted to Finance" : "On schedule")}</small>{!financeQueue && lead && !invoice.leadRaisedAt && <button disabled={!release.met} onClick={() => open("lead", tranche)}><ReceiptText size={14} />Raise to Vertical Head</button>}{!financeQueue && vertical && invoice.leadRaisedAt && !invoice.financeSubmittedAt && <button disabled={!release.met} onClick={() => open("vertical", tranche)}><ReceiptText size={14} />Raise Invoice to Finance</button>}</td></tr>;
-    })}</tbody></table></div>}
-    {financeQueue && !filteredTranches.length && <p className="lead-notice">No tranche invoices submitted to Finance for this project.</p>}
-    {plan && !financeQueue && <div className="financial-milestones">{projectMilestones(plan).map((milestone) => { const phase = milestone.phase; return <div key={milestone.id}><small>{milestone.trancheLabel || "Project milestone"}</small><p className="financial-capitalize">{phase}</p><strong>{actuals[phase]} / {milestone?.target || "Not set"}</strong><small>{milestone?.dueOn ? `Target date: ${milestone.dueOn}` : "No target deadline set"}</small></div>; })}</div>}
-    {!!expenses?.length && !financeQueue && <details className="lead-notice"><summary>Recorded expenses ({expenses.length})</summary>{expenses.map((expense) => <p key={expense.id}>{expense.paidOn} · {expense.description} · {money(expense.amount)}</p>)}</details>}
+    {!financeQueue && !invoiceOnly && <>
+      <ProjectBudgetPanel plan={plan} used={used} />
+      {showExpenditure && <section className="financial-project" aria-labelledby="project-expenditure-heading">
+        <header className="financial-section-title"><div><h2 id="project-expenditure-heading">Expenditure</h2><p>Paid vendor invoices, reimbursements, salaries, and recorded project expenses.</p></div>
+          {vertical && plan && !closed && <button type="button" onClick={() => open("expense")}><Plus size={15} />Record expense</button>}
+        </header>
+        {expenditure.length ? <div className="monitoring-table"><table>
+          <caption className="sr-only">Project expenditure</caption>
+          <thead><tr>{["Description", "Type", "Paid on", "Amount"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{expenditure.map((row) => <tr key={`${row.type}:${row.id}`}><td>{row.description}</td><td>{row.type}</td><td>{row.paidOn || "—"}</td><td>{money(row.amount)}</td></tr>)}</tbody>
+        </table></div> : <p className="lead-notice">No paid expenditure recorded.</p>}
+      </section>}
+    </>}
+    <section className="financial-project financial-invoice-panel" aria-labelledby="project-invoices-heading">
+      <header className="financial-section-title">
+        <div>
+          <h2 id="project-invoices-heading">{financeQueue ? project?.name : "Invoices"}</h2>
+          <p>{financeQueue ? "Tranche invoices submitted to Finance." : "Payment tranches, release conditions, and pending handoffs."}</p>
+        </div>
+        {!!filteredTranches.length && <span className="financial-status">{filteredTranches.length} {filteredTranches.length === 1 ? "tranche" : "tranches"}</span>}
+      </header>
+      {filteredTranches.length ? (
+        <div className="monitoring-table financial-invoices">
+          <table role="table">
+            <caption className="sr-only">Tranche invoices</caption>
+            <thead role="rowgroup"><tr role="row">
+              {["Tranche", "Amount", "Current stage", "Next deadline", "Actions"].map((label) => (
+                <th role="columnheader" scope="col" key={label}>{label}</th>
+              ))}
+            </tr></thead>
+            <tbody role="rowgroup">
+              {filteredTranches.map((tranche) => {
+                const invoice = invoices[`${projectId}:${tranche.id}`] || {};
+                const release = trancheReleaseStatus(tranche, actuals);
+                const flag = !closed && invoiceDeadlineFlag(tranche, invoice, undefined, Number(plan.warningDays));
+                const stage = invoice.financeSubmittedAt ? "Submitted to Finance" : invoice.leadRaisedAt ? "Awaiting Vertical Head" : "Awaiting Project Head";
+                const action = lead && !invoice.leadRaisedAt ? "lead" : vertical && invoice.leadRaisedAt && !invoice.financeSubmittedAt ? "vertical" : null;
+                const dueOn = invoice.financeSubmittedAt || closed ? null : invoice.leadRaisedAt ? tranche.financeDueOn : tranche.leadDueOn;
+                return (
+                  <tr role="row" key={tranche.id}>
+                    <th role="rowheader" scope="row" className="financial-invoice-tranche">
+                      <strong>{tranche.label}</strong>
+                      <small className="financial-release" data-ready={release.met || undefined}>{release.label}</small>
+                    </th>
+                    <td role="cell" className="financial-invoice-amount">
+                      <span className="financial-mobile-label" aria-hidden="true">Amount</span>
+                      {money(tranche.amount)}
+                    </td>
+                    <td role="cell">
+                      <span className="financial-mobile-label" aria-hidden="true">Current stage</span>
+                      <span className="financial-status" data-tone={invoice.financeSubmittedAt ? "success" : invoice.leadRaisedAt ? "handoff" : undefined}>{stage}</span>
+                    </td>
+                    <td role="cell">
+                      <span className="financial-mobile-label" aria-hidden="true">Next deadline</span>
+                      {dueOn ? <time dateTime={dueOn}>{formatInvoiceDate(dueOn)}</time> : "—"}
+                      {flag && <small className="financial-deadline-note" data-tone={flag.severity === "Deadline missed" ? "danger" : "warning"}>
+                        <CircleAlert size={13} aria-hidden="true" />{flag.detail}
+                      </small>}
+                    </td>
+                    <td role="cell" className="financial-invoice-actions-cell">
+                      <div className="financial-invoice-actions">
+                        <button type="button" onClick={() => setAuditId(tranche.id)} aria-label={`Audit trail for ${tranche.label}`}><History size={15} aria-hidden="true" />Audit trail</button>
+                        {!financeQueue && !closed && action && (
+                          <button type="button" className="lead-primary" disabled={!release.met} onClick={() => open(action, tranche)}>
+                            <ReceiptText size={15} aria-hidden="true" />{action === "lead" ? "Raise invoice" : "Send to Finance"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="financial-empty">
+          <ReceiptText size={22} aria-hidden="true" />
+          <p>{financeQueue ? "No tranche invoices submitted to Finance for this project." : "No payment tranches configured."}</p>
+        </div>
+      )}
+    </section>
+    {auditTranche && (
+      <SlidePanel open managedFocus portal onClose={() => setAuditId(null)} title="Invoice — Audit Trail" width="md">
+        <InvoiceAuditDetails tranche={auditTranche} invoice={auditInvoice} actuals={actuals} vertical={vertical} />
+      </SlidePanel>
+    )}
     <SlidePanel open={!!panel} onClose={() => { if (!saving) setPanel(null); }} title={panel?.type === "expense" ? "Record project expense" : panel?.type === "lead" ? "Raise invoice to Vertical Head" : "Raise invoice to Finance"} width="2xl">
       {panel && <form ref={formRef} role="dialog" aria-modal="true" aria-label={panel.type === "expense" ? "Record project expense" : "Raise tranche invoice"} onKeyDown={containFocus} onSubmit={save} className="financial-form">{panel.type === "expense" ? <><label>Expense description<input required value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label><label>Amount paid (₹)<input type="number" min="0.01" step="0.01" required value={draft.amount} onChange={(event) => setDraft({ ...draft, amount: event.target.value })} /></label><label>Payment date<input type="date" required value={draft.paidOn} onChange={(event) => setDraft({ ...draft, paidOn: event.target.value })} /></label><p className="lead-notice">Record a paid expense not already present in the invoice or reimbursement records.</p></> : <><p>{panel.tranche.label} · {money(panel.tranche.amount)}</p><label>Invoice reference<input required value={draft.reference} onChange={(event) => setDraft({ ...draft, reference: event.target.value })} /></label><label>Invoice attachment (optional)<input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(event) => setDraft({ ...draft, file: event.target.files?.[0] })} /></label><p className="lead-notice">This records the invoice handoff in the ERP. Files up to 2 MB.</p></>}{error && <p className="lead-error" role="alert">{error}</p>}<footer className="financial-actions"><button type="button" onClick={() => setPanel(null)} disabled={saving}>Cancel</button><button className="lead-primary" disabled={saving}>{saving ? "Saving…" : panel.type === "vertical" ? "Submit to Finance" : panel.type === "lead" ? "Raise invoice" : "Save"}</button></footer></form>}
     </SlidePanel>
-  </section>;
+  </div>;
+}
+
+function ProjectBudgetPanel({ plan, used }) {
+  const allotted = Number(plan?.budget);
+  const configured = Number.isFinite(allotted) && allotted > 0;
+  const remaining = configured ? allotted - used : null;
+  const overBudget = remaining < 0;
+  const metrics = [
+    { label: "Allotted budget", value: configured ? money(allotted) : "Not configured", icon: Wallet },
+    { label: "Budget used", value: money(used), icon: ReceiptText },
+    { label: "Remaining budget", value: configured ? money(remaining) : "Not configured", icon: Banknote, tone: configured ? overBudget ? "danger" : "success" : undefined },
+  ];
+
+  return (
+    <section className="financial-project financial-budget-panel" aria-labelledby="project-budget-heading">
+      <header className="financial-section-title">
+        <div><h2 id="project-budget-heading">Budget</h2><p>Allocated funds, spending, and remaining balance.</p></div>
+        {plan?.demo && <span className="financial-status">Sample plan</span>}
+      </header>
+      <dl className="financial-budget-grid">
+        {metrics.map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="financial-budget-card" data-tone={tone}>
+            <dt><span className="financial-budget-icon"><Icon size={18} aria-hidden="true" /></span>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {configured ? (
+        <div className="financial-utilization" data-tone={overBudget ? "danger" : undefined}>
+          <div><span>Budget utilization</span><strong>{(used / allotted * 100).toFixed(1)}% used</strong></div>
+          <progress className="financial-budget-progress" aria-label="Budget utilization" value={Math.max(0, Math.min(used, allotted))} max={allotted} />
+          {overBudget && <p>Over budget by {money(-remaining)}</p>}
+        </div>
+      ) : <p className="lead-notice">No budget allocation was recorded for this project.</p>}
+    </section>
+  );
+}
+
+const invoiceDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+
+function formatInvoiceDate(date) {
+  if (!date) return "—";
+  const parsed = new Date(date);
+  return Number.isNaN(parsed.getTime()) ? date : invoiceDateFormatter.format(parsed);
+}
+
+function InvoiceAuditDetails({ tranche, invoice, actuals, vertical }) {
+  const conditions = trancheReleaseStatus(tranche, actuals).conditions;
+  const attachments = [["Project Head invoice", invoice?.leadAttachment], ["Finance invoice", invoice?.financeAttachment]]
+    .filter(([, attachment]) => attachment);
+
+  return (
+    <div className="space-y-5 financial-audit">
+      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <p className="text-sm font-semibold text-white">{tranche.label}</p>
+        <p className="mt-1 break-words text-xs text-slate-400">{money(tranche.amount)}{(invoice?.financeReference || invoice?.leadReference) && ` · ${invoice.financeReference || invoice.leadReference}`}</p>
+      </div>
+      <AuditTrail entries={trancheInvoiceAuditEntries(invoice, invoiceActor)} tone={vertical ? "red" : "violet"} />
+      <details className="financial-audit-details">
+        <summary>Tranche details</summary>
+        <div>
+          <h4>Handoff deadlines</h4>
+          <dl className="financial-audit-deadlines">
+            <div><dt>Project Head</dt><dd>{formatInvoiceDate(tranche.leadDueOn)}</dd></div>
+            <div><dt>Finance handoff</dt><dd>{formatInvoiceDate(tranche.financeDueOn)}</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h4>Release conditions</h4>
+          {conditions.length ? <ul className="financial-audit-conditions">
+            {conditions.map((condition, index) => (
+              <li key={index}>
+                <div><strong className="financial-capitalize">{condition.phase}</strong><span>{condition.actual} of {condition.target}{condition.dueOn ? ` · Due ${formatInvoiceDate(condition.dueOn)}` : ""}</span></div>
+                <span className="financial-status" data-tone={condition.met ? "success" : undefined}>{condition.met ? "Met" : "Pending"}</span>
+              </li>
+            ))}
+          </ul> : <p className="lead-notice">Release conditions not recorded.</p>}
+        </div>
+      </details>
+      {!!attachments.length && <section aria-label="Invoice attachments">
+        <h4>Attachments</h4>
+        <ul className="financial-audit-attachments">{attachments.map(([label, attachment]) => (
+          <li key={label}><a href={attachment.url} download={attachment.name}><Download size={15} aria-hidden="true" />Download {label}</a></li>
+        ))}</ul>
+      </section>}
+    </div>
+  );
+}
+
+function invoiceActor(actorId) {
+  const user = mockDb.users.byId[actorId];
+  const employee = mockDb.employees.byId[user?.employeeId];
+  return employee ? `${employee.firstName} ${employee.lastName}` : user?.name;
 }

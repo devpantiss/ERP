@@ -158,7 +158,7 @@ export default function SuperAdminTrainingTracking() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-xs font-black text-white">{b.label}</p>
-                        <p className="mt-1 truncate text-[10px] text-slate-500">{b.jobRole} • {b.learners} learners</p>
+                        <p className="mt-1 truncate text-[10px] text-slate-500">{b.jobRole} • {b.learners} candidates</p>
                         <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/[0.04] px-2 py-1 text-[10px] font-bold text-cyan-300">
                           <UserRound size={11} /> {b.trainer}
                         </p>

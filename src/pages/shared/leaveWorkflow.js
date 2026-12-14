@@ -1,3 +1,6 @@
+import { mockDb } from "../../mock-db/index.js";
+import { selectLeaveRows } from "../../stores/selectors/hrSelectors.js";
+
 export const LEAVE_STORAGE_KEY = "kovon-hre-leave-requests";
 
 export const LEAVE_POLICIES = [
@@ -80,33 +83,38 @@ export const INITIAL_LEAVES = [
 ];
 
 export const readLeaveRequests = () => {
-  if (typeof window === "undefined") return INITIAL_LEAVES;
-
+  let legacy = INITIAL_LEAVES;
   try {
-    const stored = localStorage.getItem(LEAVE_STORAGE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      const existingIds = new Set(parsed.map((request) => request.id));
-      const missingSeedRequests = INITIAL_LEAVES.filter((request) => !existingIds.has(request.id));
-
-      if (missingSeedRequests.length) {
-        const merged = [...parsed, ...missingSeedRequests];
-        localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(merged));
-        return merged;
-      }
-
-      return parsed;
+    const stored = JSON.parse(globalThis.localStorage?.getItem(LEAVE_STORAGE_KEY) || "null");
+    if (Array.isArray(stored)) {
+      const existingIds = new Set(stored.map((request) => request.id));
+      legacy = [...stored, ...INITIAL_LEAVES.filter((request) => !existingIds.has(request.id))];
     }
-    localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(INITIAL_LEAVES));
-    return INITIAL_LEAVES;
-  } catch {
-    return INITIAL_LEAVES;
-  }
+  } catch { /* Use the seed queue when browser storage is unavailable. */ }
+  const byId = mockDb.leaveRequests.byId;
+  return [...legacy.filter((request) => !byId[request.id]), ...selectLeaveRows(Object.values(byId)).map((request) => {
+    const employee = mockDb.employees.byId[request.employeeId];
+    const projectId = request.projectId || employee?.projectIds?.[0];
+    const saved = legacy.find((previous) => previous.id === request.id);
+    return { ...request, status: saved?.status || request.status, adminDecision: saved?.adminDecision || request.adminDecision,
+      superAdminDecision: saved?.superAdminDecision || request.superAdminDecision, adminRejectionReason: saved?.adminRejectionReason || request.adminRejectionReason,
+      superAdminRejectionReason: saved?.superAdminRejectionReason || request.superAdminRejectionReason, decisionNote: saved?.decisionNote || request.decisionNote,
+      role: request.role.toLowerCase().replaceAll(" ", "-"), projectId, project: mockDb.projects.byId[projectId]?.name };
+  })];
 };
 
 export const writeLeaveRequests = (requests) => {
   if (typeof window === "undefined") return;
   localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(requests));
+  const statuses = { "Pending Admin Review": "SUBMITTED", "Pending Super Admin Review": "ADMIN_APPROVED", Approved: "APPROVED", Rejected: "REJECTED" };
+  for (const request of requests) {
+    const original = mockDb.leaveRequests.byId[request.id];
+    if (!original || !statuses[request.status]) continue;
+    const { adminDecision, superAdminDecision, adminRejectionReason, superAdminRejectionReason, decisionNote } = request;
+    mockDb.leaveRequests.byId[request.id] = {
+      ...original, adminDecision, superAdminDecision, adminRejectionReason, superAdminRejectionReason, decisionNote, status: statuses[request.status],
+    };
+  }
 };
 
 export const getRoleFromPath = (pathname) => pathname.split("/")[1];

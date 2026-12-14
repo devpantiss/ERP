@@ -1,3 +1,7 @@
+import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
+import { selectExposureVisitRows } from "../../stores/selectors/trainingSelectors";
+import { mockDb } from "../../mock-db";
+import { exposureVisitService } from "../../services/exposureVisit.service";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import AuditTrail from "../../components/common/AuditTrail";
@@ -12,30 +16,6 @@ const DOC_FIELDS = [
   { key: "photos", label: "Visit Photos" },
   { key: "feedback", label: "Industry Feedback" },
 ];
-
-const sampleDoc = "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80";
-
-const buildVisits = () =>
-  Array.from({ length: 30 }, (_, i) => ({
-    id: i + 1,
-    trainer: ["Aditya Sahu", "Deepak Kumar", "Suresh Naik", "Rahul Sharma", "Amit Panda"][i % 5],
-    industry: ["Tata Power Substation", "JSW Steel Plant", "Aditya Aluminium Ltd", "Odisha Hydro Power Corp", "L&T Construction Yard"][i % 5],
-    spocName: ["Rajesh Mishra", "Priya Sahu", "Amit Das", "Sonal Behera"][i % 4],
-    project: ["PMKVY", "CSR - Tata Steel", "DDUGKY", "State Skill Mission"][i % 4],
-    batch: `BATCH-${101 + (i % 3)}`,
-    trade: ["Electrical", "Fitter", "Safety", "Welder"][i % 4],
-    date: `2026-03-${String((i % 28) + 1).padStart(2, "0")}`,
-    candidates: 30,
-    attended: 26,
-    status: i % 4 === 0 ? "Planned" : i % 4 === 1 ? "Approved" : i % 4 === 2 ? "Completed" : "Submitted",
-    docs: {
-      permission: i % 2 === 0 ? { url: sampleDoc, verified: false } : null,
-      attendance: i % 3 === 0 ? { url: sampleDoc, verified: false } : null,
-      report: i % 4 === 0 ? { url: sampleDoc, verified: false } : null,
-      photos: i % 3 === 0 ? { url: sampleDoc, verified: false } : null,
-      feedback: i % 5 === 0 ? { url: sampleDoc, verified: false } : null,
-    },
-  }));
 
 const MONTHS = ["January", "February", "March", "April", "May", "June"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -246,7 +226,13 @@ function CalendarView({ visits }) {
 /* ================= MAIN COMPONENT ================= */
 
 export default function AdminExposureVisitApprovals() {
-  const [visits, setVisits] = useState(buildVisits);
+  const { user, projects } = useProjectLeadScope();
+  const [visits, setVisits] = useState(() => selectExposureVisitRows(
+    Object.values(mockDb.exposureVisits.byId).filter((row) => projects.some(({ id }) => id === row.projectId))
+  ).map((visit) => {
+    const trainer = mockDb.employees.byId[visit.trainerEmployeeId || mockDb.batches.byId[visit.batchId]?.trainerEmployeeId];
+    return { ...visit, trainer: trainer ? `${trainer.firstName} ${trainer.lastName}` : "Unassigned", docs: visit.docs || {} };
+  }));
   const [trainerFilter, setTrainerFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [previewVisit, setPreviewVisit] = useState(null);
@@ -261,8 +247,12 @@ export default function AdminExposureVisitApprovals() {
     });
   }, [visits, trainerFilter, statusFilter]);
 
-  const approve = (id) => setVisits((prev) => prev.map((v) => v.id === id ? { ...v, status: "Approved" } : v));
-  const reject = (id) => setVisits((prev) => prev.map((v) => v.id === id ? { ...v, status: "Rejected" } : v));
+  const decide = (id, status) => {
+    exposureVisitService.update(id, { status: status.toUpperCase() }, { currentUser: user });
+    setVisits((previous) => previous.map((visit) => visit.id === id ? { ...visit, status } : visit));
+  };
+  const approve = (id) => decide(id, "Approved");
+  const reject = (id) => decide(id, "Rejected");
 
   const verifyDoc = (visitId, docKey) => {
     setVisits((prev) =>
@@ -404,7 +394,7 @@ export default function AdminExposureVisitApprovals() {
                     </td>
                     <td className="p-4">
                       <div className="flex items-center justify-center gap-2">
-                        {v.status === "Planned" && (
+                        {["Planned", "Submitted"].includes(v.status) && (
                           <>
                             <button onClick={() => approve(v.id)} className="p-1.5 rounded-lg hover:bg-emerald-500/10" title="Approve"><CheckCircle size={15} className="text-emerald-400" /></button>
                             <button onClick={() => reject(v.id)} className="p-1.5 rounded-lg hover:bg-red-500/10" title="Reject"><XCircle size={15} className="text-red-400" /></button>

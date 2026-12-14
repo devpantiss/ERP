@@ -1,3 +1,4 @@
+import { PENDING_DOCUMENTATION } from "../../features/center-documents/centerDocumentationStore.js"
 import { mockDb } from "../../mock-db/index.js"
 import { denormalize } from "../../mock-db/shared/normalize.js"
 
@@ -46,7 +47,7 @@ function toProjectCard(project) {
   return {
     ...project,
     fundingAgency: fundingAgency?.shortName || fundingAgency?.name || "-",
-    status: project.status === "ACTIVE" ? "Active" : project.status,
+    status: project.status === "ACTIVE" ? "Active" : project.status === PENDING_DOCUMENTATION ? "Pending documentation" : project.status,
   }
 }
 
@@ -454,7 +455,7 @@ export function selectExposureVisitReports(projects = denormalize(mockDb.project
         status,
         location: company?.city || center?.district || "-",
         proofImages: proofSet(index, status),
-        notes: `${batch?.trade || "Training"} learners visited ${company?.name || "the partner industry"} for practical exposure and workplace orientation.`,
+        notes: `${batch?.trade || "Training"} candidates visited ${company?.name || "the partner industry"} for practical exposure and workplace orientation.`,
       }
     })
 

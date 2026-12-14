@@ -3,13 +3,16 @@ import SlidePanel from "../../components/common/SlidePanel";
 
 /* ===================== MAIN ===================== */
 
-export default function NewPlacementDrivePage({ onClose }) {
+export default function NewPlacementDrivePage({ onClose, onSave, centers = [], companyOptions = [] }) {
 
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
     type: "",
+    centerId: centers.length === 1 ? centers[0].id : "",
     companies: [], // MULTI SELECT
     salary: "",
     jobRoles: "",
@@ -32,7 +35,7 @@ export default function NewPlacementDrivePage({ onClose }) {
 
   function validateStep() {
     if (step === 1) {
-      return form.type && form.companies.length && form.salary;
+      return form.centerId && form.type && form.companies.length && Number(form.salary) > 0;
     }
     if (step === 2) {
       return form.recruitmentLocation && form.driveLocation && form.date;
@@ -55,18 +58,18 @@ export default function NewPlacementDrivePage({ onClose }) {
     setForm(prev => ({ ...prev, [field]: value }));
   }
 
-  function handleSubmit() {
-    console.log("FINAL DATA", form);
-    alert("Placement Drive Created Successfully");
-    if (onClose) onClose();
+  async function save(status) {
+    setSaving(true);
+    setError("");
+    try {
+      await onSave(form, status);
+      onClose();
+    } catch (issue) {
+      setError(issue.message);
+    } finally {
+      setSaving(false);
+    }
   }
-
-  function handleDraft() {
-    console.log("DRAFT", form);
-    alert("Saved as Draft");
-  }
-
-  /* ================= UI ================= */
 
   return (
     <SlidePanel open={true} onClose={onClose} title="Create Placement Drive" width="4xl">
@@ -79,7 +82,14 @@ export default function NewPlacementDrivePage({ onClose }) {
           <AnimatedContainer step={step} direction={direction}>
 
             {step === 1 && (
-              <Step1 form={form} update={update} />
+              <>
+                <label className="block space-y-2 text-sm text-slate-300">Training center
+                  <select className="input" value={form.centerId} onChange={(event) => update("centerId", event.target.value)}>
+                    <option value="">Select center</option>{centers.map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}
+                  </select>
+                </label>
+                <Step1 form={form} update={update} companyOptions={companyOptions} />
+              </>
             )}
 
             {step === 2 && (
@@ -96,6 +106,7 @@ export default function NewPlacementDrivePage({ onClose }) {
 
           </AnimatedContainer>
 
+          {error && <p className="mt-4 text-red-300" role="alert">{error}</p>}
           {/* FOOTER */}
           <div className="flex justify-between mt-8">
 
@@ -110,7 +121,7 @@ export default function NewPlacementDrivePage({ onClose }) {
             <div className="flex gap-3">
 
               {step === 4 && (
-                <button onClick={handleDraft} className="btn-secondary">
+                <button disabled={saving} onClick={() => save("DRAFT")} className="btn-secondary">
                   Save Draft
                 </button>
               )}
@@ -122,7 +133,7 @@ export default function NewPlacementDrivePage({ onClose }) {
               )}
 
               {step === 4 && (
-                <button onClick={handleSubmit} className="btn-primary">
+                <button disabled={saving} onClick={() => save("SUBMITTED")} className="btn-primary">
                   Submit Drive
                 </button>
               )}
@@ -255,7 +266,7 @@ function Stepper({ step }) {
 
 /* ===================== STEP 1 ===================== */
 
-function Step1({ form, update }) {
+function Step1({ form, update, companyOptions }) {
   return (
     <div className="grid md:grid-cols-2 gap-4">
 
@@ -266,7 +277,7 @@ function Step1({ form, update }) {
         options={["Single Company", "Multiple Companies"]}
       />
 
-      <CompanyMultiSelect
+      <CompanyMultiSelect options={companyOptions}
         selected={form.companies}
         onChange={v => update("companies", v)}
       />
@@ -402,30 +413,19 @@ function Step4({ form }) {
 
 /* ===================== MULTI COMPANY SELECT ===================== */
 
-const COMPANY_OPTIONS = [
-  "Tata Steel",
-  "JSW Steel",
-  "Aditya Aluminium",
-  "Vedanta",
-  "Jindal Steel",
-  "Reliance Industries",
-  "L&T Construction",
-  "Adani Group",
-];
-
-function CompanyMultiSelect({ selected = [], onChange }) {
+function CompanyMultiSelect({ selected = [], onChange, options }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const ref = useRef();
 
-  const filtered = COMPANY_OPTIONS.filter(
+  const filtered = options.filter(
     c =>
       c.toLowerCase().includes(query.toLowerCase()) &&
       !selected.includes(c)
   );
 
   function addCompany(name) {
-    if (!name.trim()) return;
+    if (!options.includes(name)) return;
     if (selected.includes(name)) return;
 
     onChange([...selected, name]);
@@ -514,14 +514,7 @@ function CompanyMultiSelect({ selected = [], onChange }) {
             </div>
           ))}
 
-          {query && !COMPANY_OPTIONS.includes(query) && (
-            <div
-              onClick={() => addCompany(query)}
-              className="px-3 py-2 text-sm text-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
-            >
-              + Add "{query}"
-            </div>
-          )}
+          {query && !filtered.length && <p className="px-3 py-2 text-sm text-slate-400">No matching registered companies.</p>}
 
         </div>
       )}

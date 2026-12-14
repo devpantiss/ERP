@@ -1,3 +1,4 @@
+import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import ExportPDFButton from "../../components/common/ExportPDFButton";
@@ -40,6 +41,7 @@ function formatValue(value) {
 }
 
 export default function AdminCandidateApprovals() {
+  const { user } = useProjectLeadScope();
   const { records, fetchLifecycle, update } = useCandidateStore();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -51,8 +53,8 @@ export default function AdminCandidateApprovals() {
   const candidates = useMemo(() => selectCandidateLifecycle(records), [records]);
 
   useEffect(() => {
-    fetchLifecycle();
-  }, [fetchLifecycle]);
+    fetchLifecycle({ currentUser: user });
+  }, [fetchLifecycle, user]);
 
   const centers = useMemo(() => ["All", ...new Set(candidates.map((c) => c.center))], [candidates]);
   const jobRoles = useMemo(() => ["All", ...new Set(candidates.map((c) => c.jobrole))], [candidates]);
@@ -70,7 +72,7 @@ export default function AdminCandidateApprovals() {
   }, [candidates, search, statusFilter, centerFilter, jobRoleFilter]);
 
   const updateStatus = (id, status) => {
-    update(id, { status: status === "Approved" ? "IN_TRAINING" : "DROPPED" });
+    update(id, { status: status === "Approved" ? "IN_TRAINING" : "DROPPED" }, { currentUser: user });
     setViewCandidate(null);
   };
 

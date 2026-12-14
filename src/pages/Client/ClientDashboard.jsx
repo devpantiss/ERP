@@ -84,7 +84,7 @@ export default function ClientDashboard() {
       <div className="client-portfolio-stats">
         <ClientPortfolioStat icon={FolderIcon} label="Portfolio projects" value={projects.length} caption="Across your portfolio" />
         <ClientPortfolioStat icon={Building2} label="Training centers" value={projects.reduce((total, project) => total + getProjectSummary(project).centers, 0)} caption="Connected delivery network" />
-        <ClientPortfolioStat icon={Users} label="Learners enrolled" value={deliveryMetrics.metrics.find((metric) => metric.id === "enrolled")?.actual || 0} caption="Across assigned projects" />
+        <ClientPortfolioStat icon={Users} label="Candidates enrolled" value={deliveryMetrics.metrics.find((metric) => metric.id === "enrolled")?.actual || 0} caption="Across assigned projects" />
         <ClientPortfolioStat icon={BriefcaseBusiness} label="Candidates placed" value={deliveryMetrics.metrics.find((metric) => metric.id === "placed")?.actual || 0} caption="Recorded placement outcomes" />
       </div>
 
@@ -212,7 +212,7 @@ function DashboardRoiSection({ projects }) {
               />
             </div>
             <p className="mt-3 text-xs leading-5 text-white/35">
-              Indicative estimate using a ₹26,000 investment baseline per learner and recorded placement salaries annualized for 12 months.
+              Indicative estimate using a ₹26,000 investment baseline per candidate and recorded placement salaries annualized for 12 months.
             </p>
           </div>
         </div>
@@ -224,11 +224,11 @@ function DashboardRoiSection({ projects }) {
           </p>
           <div className="mt-5 space-y-3 border-t border-white/10 pt-5 text-sm">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-white/40">Learners</span>
+              <span className="text-white/40">Candidates</span>
               <span className="font-semibold text-white">{formatNumber(metrics.learners)}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-white/40">Placed learners</span>
+              <span className="text-white/40">Placed candidates</span>
               <span className="font-semibold text-white">{formatNumber(metrics.placed)}</span>
             </div>
           </div>
@@ -269,7 +269,7 @@ function AgendaSection({ projects }) {
           date: addDays(projectIndex + 1),
           eyebrow: "Delivery review",
           title: `${project.name} performance check-in`,
-          detail: `${formatNumber(summary.candidates)} learners · ${summary.attendanceRate}% attendance`,
+          detail: `${formatNumber(summary.candidates)} candidates · ${summary.attendanceRate}% attendance`,
           icon: TrendingUp,
           tone: "violet",
           projectId: project.id,

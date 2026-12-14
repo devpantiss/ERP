@@ -1,29 +1,180 @@
-.employee-back { display:inline-flex; align-items:center; gap:8px; color:var(--lead-muted); font-size:13px; margin-bottom:20px; }
-.employee-report-link { text-decoration:underline; text-decoration-color:currentColor; text-underline-offset:4px; text-decoration-thickness:1px; }
-.employee-report-link:hover { opacity:.8; }
-.employee-report-link:focus-visible { outline:2px solid currentColor; outline-offset:4px; border-radius:3px; }
-.employee-identity { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; padding:24px 0; border-bottom:1px solid var(--lead-line); }
-.employee-identity span, .employee-kpis span, .employee-role-metrics span { color:var(--lead-muted); font-size:12px; }
-.employee-identity p { font-size:13px; line-height:1.7; margin-top:5px; overflow-wrap:anywhere; }
-.employee-month-toolbar { margin:24px 0 12px; }
-.employee-month-picker { display:flex; align-items:flex-end; gap:10px; }
-.employee-month-toolbar label { display:grid; gap:6px; font-size:12px; color:var(--lead-muted); }
-.employee-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin:24px 0; }
-.employee-kpis > div { border:1px solid var(--lead-line); border-radius:14px; padding:20px; background:var(--lead-bg); }
-.employee-kpis strong { display:block; font-size:clamp(20px,2vw,28px); font-weight:500; margin:12px 0 8px; line-height:1.3; }
-.employee-kpis small { color:var(--lead-muted); font-size:12px; line-height:1.6; display:block; }
-.employee-tabs { display:flex; gap:8px; border-bottom:1px solid var(--lead-line); padding-bottom:12px; overflow-x:auto; margin:24px 0; }
-.employee-tabs button { white-space:nowrap; }
-.employee-tabs button[aria-selected=true] { background:var(--lead-soft); border-color:var(--lead-accent); color:var(--lead-accent); }
-.employee-report-sections { display:grid; gap:32px; }
-.employee-report-sections h2 { font-size:18px; margin-bottom:14px; }
-.employee-role-metrics { display:flex; gap:32px; flex-wrap:wrap; margin:20px 0; }
-.employee-role-metrics strong { display:block; font-size:22px; margin-top:8px; font-weight:500; }
-.employee-review { border:1px solid var(--lead-line); border-radius:14px; padding:20px; margin-top:12px; }
-.employee-review p { line-height:1.7; font-size:14px; }
-.employee-warning { border:1px solid var(--lead-line); background:var(--lead-soft); padding:16px 20px; border-radius:12px; color:var(--monitor-warning); font-size:13px; margin:20px 0; }
-.employee-warning ul { margin:8px 0 0; padding-left:18px; list-style:disc; line-height:1.8; }
-@media(max-width:900px) { .employee-identity, .employee-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:480px) { .employee-identity { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .employee-kpis { gap:12px; } .employee-kpis > div { padding:14px; } .employee-month-toolbar .employee-month-picker { width:100%; } .employee-month-picker label { flex:1; min-width:0; } .employee-month-picker input { width:100%; } }
-.employee-report-sections { grid-template-columns:minmax(0,1fr); min-width:0; }
-.employee-report-sections > section { min-width:0; }
+.employee-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--lead-muted);
+  font-size: .875rem;
+}
+.employee-report-link { text-decoration: underline; text-underline-offset: .23em; }
+.employee-report-link:hover, .employee-back:hover { color: var(--lead-accent); }
+.employee-report-link:focus-visible, .employee-back:focus-visible, .performance-table:focus-visible {
+  outline: 2px solid var(--lead-accent);
+  outline-offset: 3px;
+  border-radius: .25rem;
+}
+
+.employee-month-report { width: 100%; padding: 0; background: transparent; }
+.employee-report-header, .employee-person {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.employee-report-header { justify-content: space-between; margin-block: .75rem 1.25rem; }
+.employee-report-header h1 { margin: .2rem 0; overflow-wrap: anywhere; }
+.employee-report-header h1:focus { outline: none; }
+.employee-report-header p:not(.lead-eyebrow) { color: var(--lead-muted); font-size: .875rem; }
+.employee-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 3.65rem;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  border: 1px solid var(--lead-line);
+  background: var(--lead-soft);
+  color: var(--lead-accent);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.employee-identity, .employee-kpis, .employee-role-metrics {
+  display: grid;
+  gap: .85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.employee-identity {
+  border-block: 1px solid var(--lead-line);
+  padding-block: 1rem;
+}
+.employee-identity dt, .employee-kpis dt, .employee-role-metrics dt {
+  color: var(--lead-muted);
+  font-size: .825rem;
+}
+.employee-identity dd { font-size: .875rem; margin-top: .25rem; overflow-wrap: anywhere; }
+.employee-identity small, .employee-kpis small { display: block; color: var(--lead-muted); }
+.employee-month-picker { display: flex; align-items: flex-end; gap: .5rem; }
+.employee-month-picker label { display: grid; gap: .3rem; font-size: .8rem; color: var(--lead-muted); }
+.employee-month-picker button { flex-shrink: 0; }
+.employee-month-toolbar button:disabled { cursor: default; }
+.employee-score-section h2 { margin-block: 0 .65rem; }
+.employee-kpis > div {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--lead-line);
+  border-radius: .85rem;
+  background: var(--lead-bg);
+}
+.employee-kpis > div:first-child { background: var(--lead-soft); border-color: var(--lead-accent); }
+.employee-kpis dt { display: flex; align-items: center; gap: .4rem; }
+.employee-kpis dt svg { flex-shrink: 0; color: var(--lead-accent); }
+.employee-kpis dd {
+  margin-top: .6rem;
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.employee-kpis small { margin-top: .35rem; font-weight: 400; line-height: 1.4; font-size: .75rem; }
+.employee-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-block: 1.35rem 1rem;
+  padding: .35rem;
+  border: 1px solid var(--lead-line);
+  border-radius: .85rem;
+  background: var(--lead-bg);
+}
+.employee-tabs button[aria-selected="true"] { background: var(--lead-soft); border-color: var(--lead-accent); color: var(--lead-accent); }
+.employee-report-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.employee-report-sections > section {
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.3rem);
+  border: 1px solid var(--lead-line);
+  border-radius: .85rem;
+  background: var(--lead-bg);
+}
+.employee-record-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding-bottom: .75rem;
+  margin-bottom: .85rem;
+  border-bottom: 1px solid var(--lead-line);
+}
+.employee-month-report .employee-record-views button,
+.employee-month-report .employee-table-pagination button { min-height: 44px; }
+.employee-month-report .employee-record-views button[aria-pressed="true"] {
+  background: var(--lead-soft);
+  border-color: var(--lead-accent);
+  color: var(--lead-accent);
+}
+.employee-record-views button span {
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--lead-muted);
+}
+.employee-record-heading h2 { margin: 0 0 .2rem; }
+.employee-table-footer,
+.employee-table-pagination { display: flex; align-items: center; gap: .55rem; }
+.employee-table-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: .65rem;
+  font-size: .8rem;
+  color: var(--lead-muted);
+  font-variant-numeric: tabular-nums;
+}
+.employee-month-report .employee-table-pagination button { min-width: 44px; padding: .45rem; }
+.employee-month-report .employee-table-pagination select { min-height: 44px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.employee-month-report .employee-table-pagination button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.employee-table-empty { padding-block: .65rem; }
+.employee-review summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: .2em; }
+.employee-review summary:focus-visible { outline: 2px solid var(--lead-accent); outline-offset: 2px; }
+.employee-review p { margin-top: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+:root[data-role-theme] .workspace-inner-page .employee-report-sections .performance-table table :is(th,td) {
+  padding-block: .7rem;
+}
+.employee-report-sections .monitoring-table { margin-top: .65rem; }
+.employee-role-metrics { gap: .55rem 1rem; margin-block: .75rem 1rem; }
+.employee-role-metrics dd { font-size: 1.125rem; font-weight: 600; margin-top: .25rem; }
+.employee-review p, .employee-empty, .employee-section-note { color: var(--lead-muted); font-size: .875rem; }
+.employee-warning { border: 1px solid var(--lead-line); border-radius: .85rem; padding: .8rem 1rem; margin-top: 1rem; color: var(--workspace-warning, var(--monitor-warning)); font-size: .875rem; }
+.employee-warning ul { margin: .4rem 0 0; padding-left: 1rem; list-style: disc; }
+.performance-table tbody th[scope="row"] { background: transparent; color: var(--lead-text); white-space: normal; border-bottom: 1px solid var(--lead-line); }
+.performance-table > table { min-width: 0 !important; }
+:root[data-role-theme] .workspace-inner-page .performance-table table :is(th, td) { min-width: 0; }
+
+@media (max-width: 850px) {
+  .performance-directory .performance-table :is(table, tbody, tr),
+  .employee-report-sections .performance-table :is(table, tbody, tr) { display: block; }
+  .performance-directory .performance-table thead,
+  .employee-report-sections .performance-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .performance-directory .performance-table tbody tr,
+  .employee-report-sections .performance-table tbody tr { padding: .65rem .85rem; border-bottom: 1px solid var(--lead-line); }
+  .performance-directory .performance-table tbody tr:last-child,
+  .employee-report-sections .performance-table tbody tr:last-child { border: 0; }
+  :root[data-role-theme] .workspace-inner-page :is(.performance-directory, .employee-report-sections) .performance-table :is(td,th)[data-label] {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: .15rem .65rem;
+    padding: .35rem 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .performance-table [data-label]::before { content: attr(data-label); color: var(--lead-muted); font-size: .75rem; font-weight: 400; }
+  .performance-table [data-label] small { grid-column: 2; margin: 0; }
+}
+
+@media (max-width: 520px) {
+  .employee-report-header, .employee-person { gap: .65rem; }
+  .employee-avatar { inline-size: 2.85rem; }
+  .employee-kpis, .employee-identity, .employee-role-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
+  .employee-kpis > div:first-child { grid-column: 1 / -1; }
+  .employee-month-picker { width: 100%; }
+  .employee-month-picker label { flex: 1; min-width: 0; }
+  .employee-month-picker input { width: 100%; }
+  .employee-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

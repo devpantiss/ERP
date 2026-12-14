@@ -1,51 +1,13 @@
+import { decideTour, tourApprovalRows } from "../shared/tourApprovalWorkflow";
+import { mockDb } from "../../mock-db";
+import { useAuthStore } from "../../stores/authStore";
+import { applyRoleScope } from "../../services/mockApiClient";
 import { useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, FolderKanban, History, MapPinned, Route, XCircle } from "lucide-react";
 import { Breadcrumb, PageHeader } from "./SuperAdminSharedComponents";
 import SlidePanel from "../../components/common/SlidePanel";
 import AuditTrail from "../../components/common/AuditTrail";
 import { buildTourAuditTrail } from "../../utils/auditTrailHelpers";
-
-const INITIAL_REQUESTS = [
-  {
-    id: "TOUR-SA-001",
-    employee: "Lopamudra Deo",
-    role: "Placement Officer",
-    project: "PMKVY 4.0 Odisha Skills",
-    destination: "Bhubaneswar employer visit",
-    dates: "21 May 2026",
-    purpose: "Employer onboarding and placement drive planning.",
-    estimate: "₹3,600",
-    adminApprovedBy: "Rakesh Swain",
-    adminApprovedOn: "2026-05-18",
-    status: "Pending Review",
-  },
-  {
-    id: "TOUR-SA-002",
-    employee: "Sonal Behera",
-    role: "Mobilizer",
-    project: "DDUGKY Rural Youth Employment Program",
-    destination: "Junagarh Block",
-    dates: "26 May 2026",
-    purpose: "Candidate verification after community mobilization.",
-    estimate: "₹2,250",
-    adminApprovedBy: "Harsha Nayak",
-    adminApprovedOn: "2026-05-25",
-    status: "Pending Review",
-  },
-  {
-    id: "TOUR-SA-003",
-    employee: "Sneha Mohanty",
-    role: "Trainer",
-    project: "Tata Steel Foundation Livelihood Program",
-    destination: "Jharsuguda Industrial Training Center",
-    dates: "18 May - 19 May 2026",
-    purpose: "Lab readiness audit and batch handover.",
-    estimate: "₹5,200",
-    adminApprovedBy: "Pradip Nanda",
-    adminApprovedOn: "2026-05-16",
-    status: "Approved",
-  },
-];
 
 const STATUS_CLASS = {
   "Pending Review": "border-amber-400/25 bg-amber-500/10 text-amber-300",
@@ -54,7 +16,10 @@ const STATUS_CLASS = {
 };
 
 export default function SuperAdminTourApprovals() {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+  const session = useAuthStore((state) => state.currentUser);
+  const user = session || mockDb.users.byId["USR-0001"];
+  const projectsInScope = applyRoleScope("projects", Object.values(mockDb.projects.byId), user);
+  const [requests, setRequests] = useState(() => tourApprovalRows(projectsInScope, true));
   const [selectedProject, setSelectedProject] = useState(null);
   const [auditRequest, setAuditRequest] = useState(null);
 
@@ -62,14 +27,9 @@ export default function SuperAdminTourApprovals() {
   const rows = selectedProject ? requests.filter((request) => request.project === selectedProject) : [];
   const totals = useMemo(() => summarizeTotals(requests), [requests]);
 
-  const decide = (id, status) => {
-    setRequests((current) =>
-      current.map((request) =>
-        request.id === id
-          ? { ...request, status, superAdminDecidedOn: new Date().toISOString().split("T")[0] }
-          : request
-      )
-    );
+  const decide = async (id, status) => {
+    await decideTour(id, status, user, true);
+    setRequests(tourApprovalRows(projectsInScope, true));
   };
 
   return (

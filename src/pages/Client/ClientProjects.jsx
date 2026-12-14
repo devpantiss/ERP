@@ -1,10 +1,10 @@
-import { ClientEmptyState } from "./ClientPageHeader";
+import { mockDb } from "../../mock-db";
+import { batchEnrollments, issuedCertificate } from "../../utils/certificationDocuments";
+import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft,
-  ArrowUpRight,
   Award,
   BookOpen,
   Briefcase,
@@ -27,106 +27,212 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import TableExportActions from "../../components/common/TableExportActions";
+import ProjectEventsTable from "../../features/project-events/ProjectEventsTable";
+import { CenterDirectory, ProjectDetailsHeading, ProjectDirectoryCards, ProjectDirectoryHeading, ProjectOverviewCards, ProjectRosterHeader, ProjectRosterNavigation, ProjectViewNavigation } from "../../features/project-details/ProjectDashboard";
+import { selectProjectOverviewMetrics } from "../../stores/selectors/projectSelectors";
+import "../ProjectLead/ProjectLead.css";
+import "../../components/monitoring/monitoring.css";
 import { exportWorkbookToExcel } from "../../utils/export/tableExportUtils";
-import { Header, Stat } from "./ClientDashboard";
+import { Stat } from "./ClientDashboard";
 import {
   buildClientProjectSnapshot,
   getClientProjects,
-  getProjectSummary,
   getStoredClient,
 } from "./clientPortalData";
 
 export default function ClientProjects() {
-  const client = getStoredClient();
-  const projects = getClientProjects(client.name);
+  const navigate = useNavigate();
+  const projects = getClientProjects(getStoredClient().name).map((project) => ({
+    ...project,
+    centerCount: project.centers.length,
+    totalCandidates: selectProjectOverviewMetrics(project.id, project.centers).candidates,
+  }));
 
   return (
-    <section className="space-y-7">
-      <Header
-        eyebrow="Project Portfolio"
-        title={`${client.name} projects`}
-        description="Track every project mapped to this client account with center-level delivery, attendance, placement, and grievance indicators."
-      />
-
-      {!projects.length && <ClientEmptyState />}
-      <div className="client-project-grid">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+    <section className="project-detail-dashboard">
+      <div className="project-directory">
+        <ProjectDirectoryHeading description="Select a project to view its centers and delivery." />
+        {projects.length ? <ProjectDirectoryCards projects={projects} onSelect={(id) => navigate(`/client/projects/${encodeURIComponent(id)}`)} /> : <ClientEmptyState />}
       </div>
     </section>
   );
 }
 
+export function ClientProjectMedia({ view }) {
+  const projects = getClientProjects(getStoredClient().name);
+  const [query, setQuery] = useSearchParams();
+  const projectId = query.get("projectId");
+  const project = projectId ? projects.find(({ id }) => id === projectId) : projects.length === 1 ? projects[0] : null;
+  const center = project?.centers.find(({ id }) => id === query.get("centerId"));
+  const isEvents = view === "events";
+  const eventCenters = center ? [center] : project?.centers;
+  const fieldClass = "min-h-11 w-full rounded-lg border border-[var(--role-line)] bg-[var(--role-surface)] px-3 text-[var(--role-text)] focus-visible:outline-2 focus-visible:outline-[var(--role-accent)]";
+
+  return <section className={isEvents ? "project-detail-dashboard" : "space-y-5"}>
+    <ClientPageHeader
+      title={isEvents ? "Events" : "Gallery"}
+      eyebrow="Project Insights"
+      action={isEvents && project ? {
+        label: center ? "Center details" : "Project details",
+        to: `/client/projects/${encodeURIComponent(project.id)}${center ? `?${new URLSearchParams({ centerId: center.id })}` : ""}`,
+      } : undefined}
+    />
+    {!projects.length ? <ClientEmptyState /> : <>
+      <div className="grid gap-3 rounded-2xl border border-[var(--role-line)] bg-[var(--role-panel)] p-4 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-2 text-sm">Project
+          <select className={fieldClass} value={project?.id || ""} onChange={(event) => setQuery({ projectId: event.target.value })}>
+            <option value="" disabled>Choose a project</option>
+            {projects.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm">Training center
+          <select className={fieldClass} value={center?.id || ""} disabled={!project?.centers.length}
+            onChange={(event) => setQuery(event.target.value ? { projectId: project.id, centerId: event.target.value } : { projectId: project.id })}>
+            <option value="" disabled={!isEvents}>{isEvents ? "All centers" : "Choose a center"}</option>
+            {project?.centers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      {isEvents && project ? <>
+        <ProjectEventsTable key={`${project.id}:${center?.id || "all"}`} projectId={project.id} centers={eventCenters} clientView />
+        {center && <ClientCenterEvidence key={center.id} project={project} centerId={center.id} />}
+      </> : center ? <CenterGallery key={center.id} project={project} center={center} />
+        : <p className="px-4 text-sm text-[var(--role-muted)]">
+          {project && !project.centers.length ? "No centers are assigned to this project."
+            : isEvents ? "Choose an assigned project to view its events." : "Choose a project and center to view gallery evidence."}
+        </p>}
+    </>}
+  </section>;
+}
+
+const clientProjectViews = [
+  ["centers", "Centers", MapPin],
+  ["delivery", "Delivery & Impact", TrendingUp],
+];
+
+const clientCenterViews = (eventsUrl) => [
+  ["roster", "Candidate Roster", Users],
+  ["events", "Events", CalendarDays, eventsUrl],
+  ["gallery", "Gallery", Eye],
+];
+
 export function ClientProjectDetail() {
   const { projectId } = useParams();
-  const client = getStoredClient();
-  const project = getClientProjects(client.name).find((item) => item.id === projectId);
-  const [selectedCenterId, setSelectedCenterId] = useState("");
-  const [selectedBatchId, setSelectedBatchId] = useState("all");
-  const [centralExporting, setCentralExporting] = useState(false);
-  const batchRefs = useRef({});
-  const snapshot = useMemo(() => (project ? buildClientProjectSnapshot(project) : null), [project]);
+  const [query, setQuery] = useSearchParams();
+  const navigate = useNavigate();
+  const page = useRef(null);
+  const project = getClientProjects(getStoredClient().name).find(({ id }) => id === projectId);
+  const center = project?.centers.find(({ id }) => id === query.get("centerId"));
+  const eventsUrl = center ? `/client/events?${new URLSearchParams({ projectId: project.id, centerId: center.id })}` : null;
+  const views = center ? clientCenterViews(eventsUrl) : clientProjectViews;
+  const requested = query.get("view");
+  const active = views.some(([id]) => id === requested) ? requested : views[0][0];
+  const locationKey = center?.id || project?.id;
+  const backToProjects = () => navigate("/client/projects");
 
   useEffect(() => {
-    if (!selectedBatchId || selectedBatchId === "all") return undefined;
-
-    const frame = requestAnimationFrame(() => {
-      batchRefs.current[selectedBatchId]?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [selectedBatchId]);
+    if (locationKey) page.current?.querySelector("h1")?.focus();
+  }, [locationKey]);
 
   if (!project) {
-    return (
-      <section className="space-y-5">
-        <Link to="/client/projects" className="inline-flex items-center gap-2 text-sm text-violet-200">
-          <ArrowLeft size={16} />
-          Back to projects
-        </Link>
-        <Header
-          eyebrow="Project not found"
-          title="This project is not available for your client account."
-          description="Use the Projects page to open a project assigned to your organization."
-        />
-      </section>
-    );
+    return <section className="project-detail-dashboard">
+      <ProjectDetailsHeading title="Project unavailable" subtitle="Open a project assigned to your organization." backLabel="Projects" onBack={backToProjects} />
+    </section>;
   }
 
-  const summary = snapshot.summary;
-  const selectedCenter =
-    snapshot.centers.find((center) => center.id === (selectedCenterId || snapshot.centers[0]?.id)) ||
-    snapshot.centers[0];
-  const selectedBatch =
-    selectedCenter?.batches.find((batch) => batch.id === selectedBatchId) ||
-    null;
-  const totalDataBatch = selectedCenter
-    ? {
-        id: "all",
-        label: "Total data",
-        track: "All batches",
-        candidateRecords: selectedCenter.batches.flatMap((batch) =>
-          (batch.candidateRecords || []).map((candidate) => ({
-            ...candidate,
-            sourceBatchId: batch.id,
-            sourceBatchLabel: batch.label,
-          }))
-        ),
-      }
-    : null;
+  if (requested === "events" && eventsUrl) return <Navigate to={eventsUrl} replace />;
 
-  const handleCenterChange = (centerId) => {
-    setSelectedCenterId(centerId);
-    setSelectedBatchId("all");
+  function openView(view) {
+    const nextQuery = new URLSearchParams(query);
+    nextQuery.set("view", view);
+    setQuery(nextQuery);
+  }
+
+  return (
+    <section ref={page} className="project-detail-dashboard">
+      <ProjectDetailsHeading
+        title={center?.name || project.name}
+        subtitle={center
+          ? `${project.name} · ${center.manager}`
+          : `${project.fundingAgency} · ${formatDate(project.startDate)} to ${formatDate(project.endDate)}`}
+        status={!center ? project.status : undefined}
+        backLabel={center ? "Centers" : "Projects"}
+        onBack={center ? () => setQuery({}) : backToProjects}
+      />
+      <ProjectOverviewCards projectId={project.id} centers={center ? [center] : project.centers} centerScoped={Boolean(center)} />
+      <ProjectViewNavigation label={center ? "Center sections" : "Project sections"} views={views} active={active} onSelect={openView} />
+      {active === "centers" && <CenterDirectory projectId={project.id} centers={project.centers} onSelect={(centerId) => setQuery({ centerId })} />}
+      {active === "delivery" && <ClientDeliveryImpact project={project} />}
+      {center && <div hidden={active !== "roster"}>
+        <ClientCenterRoster
+          key={center.id}
+          project={project}
+          centerId={center.id}
+          batchId={query.get("batchId")}
+          onCenterSelect={(centerId) => setQuery({ centerId })}
+          onBatchSelect={(batchId) => setQuery({ centerId: center.id, view: "roster", batchId }, { replace: true })}
+        />
+      </div>}
+      {active === "gallery" && <CenterGallery key={center.id} project={project} center={center} />}
+    </section>
+  );
+}
+
+function ClientDeliveryImpact({ project }) {
+  const snapshot = useMemo(() => buildClientProjectSnapshot(project), [project]);
+  const { summary } = snapshot;
+  return <div className="space-y-4">
+    <h2 className="text-xl font-semibold text-white">Delivery &amp; Impact</h2>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stat icon={Building2} label="Centers" value={summary.centers} />
+      <Stat icon={GraduationCap} label="Active Batches" value={snapshot.totalBatches} />
+      <Stat icon={Users} label="Candidates" value={summary.candidates} />
+      <Stat icon={Target} label="Placement Rate" value={`${summary.placementRate}%`} />
+      <MetricCard label="Training completed" value={snapshot.completedTraining} caption="Candidates with completed modules" icon={CheckCircle2} />
+      <MetricCard label="Certified" value={snapshot.certified} caption="Assessment cleared" icon={Award} />
+      <MetricCard label="Placed" value={snapshot.placed} caption="Offer or joining completed" icon={TrendingUp} />
+      <MetricCard label="Open issues" value={summary.grievances} caption="Center-level operational risks" icon={CircleAlert} />
+    </div>
+    <ReturnOnInvestmentSection project={project} snapshot={snapshot} />
+  </div>;
+}
+
+function ClientCenterEvidence({ project, centerId }) {
+  const [show, setShow] = useState(false);
+  const center = useMemo(() => buildClientProjectSnapshot(project).centers.find(({ id }) => id === centerId), [project, centerId]);
+  return <details className="rounded-2xl border border-[var(--details-line)] bg-[var(--details-panel)] p-4" onToggle={(event) => setShow(event.currentTarget.open)}>
+    <summary className="cursor-pointer text-sm font-semibold">Placement drive and exposure visit evidence</summary>
+    {show && <div className="mt-4"><ClientOperationsEvidenceSections project={project} center={center} /></div>}
+  </details>;
+}
+
+function ClientCenterRoster({ project, centerId, batchId, onCenterSelect, onBatchSelect }) {
+  const [activeView, setActiveView] = useState("enrollment");
+  const [centralExporting, setCentralExporting] = useState(false);
+  const snapshot = useMemo(() => buildClientProjectSnapshot(project), [project]);
+  const center = snapshot.centers.find(({ id }) => id === centerId);
+  const allBatches = {
+    id: "all",
+    label: "All batches",
+    candidateRecords: center.batches.flatMap((batch) =>
+      batch.candidateRecords.map((candidate) => ({
+        ...candidate,
+        sourceBatchId: batch.id,
+        recordBatchId: batch.recordId,
+        sourceBatchLabel: batch.label,
+      }))
+    ),
   };
+  const batches = center.batches.length
+    ? [...center.batches.map((batch) => ({ ...batch, id: batch.recordId || batch.id })), allBatches]
+    : [];
+  const selectedBatch = batches.find(({ id }) => id === batchId) || batches[0];
+  const count = selectedBatch?.candidateRecords.length ?? 0;
+  const summary = selectedBatch
+    ? `${formatNumber(count)} ${count === 1 ? "candidate" : "candidates"} in ${selectedBatch.id === "all" ? "all batches" : selectedBatch.label}`
+    : "No batches are assigned to this center.";
 
-  const handleCentralListDownload = async () => {
-    if (!snapshot) return;
-
+  async function handleCentralListDownload() {
     try {
       setCentralExporting(true);
       await exportWorkbookToExcel({
@@ -141,175 +247,45 @@ export function ClientProjectDetail() {
     } finally {
       setCentralExporting(false);
     }
-  };
+  }
 
   return (
-    <section className="space-y-7">
-      <Link to="/client/projects" className="inline-flex items-center gap-2 text-sm text-violet-200">
-        <ArrowLeft size={16} />
-        Back to projects
-      </Link>
-
-      <Header
-        eyebrow={project.fundingAgency}
-        title={project.name}
-        description={`Delivery window: ${formatDate(project.startDate)} to ${formatDate(project.endDate)}. Current status: ${project.status}.`}
+    <section className="enterprise-project-shell rounded-[26px] border border-[var(--details-line)] p-4 sm:p-5">
+      <ProjectRosterHeader
+        summary={summary}
+        centers={project.centers}
+        centerId={center.id}
+        batches={batches}
+        batchId={selectedBatch?.id || ""}
+        onCenterSelect={onCenterSelect}
+        onBatchSelect={onBatchSelect}
       />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={Building2} label="Centers" value={summary.centers} />
-        <Stat icon={GraduationCap} label="Active Batches" value={snapshot.totalBatches} />
-        <Stat icon={Users} label="Learners" value={summary.candidates} />
-        <Stat icon={Target} label="Placement Rate" value={`${summary.placementRate}%`} />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-4">
-        <MetricCard label="Training completed" value={snapshot.completedTraining} caption="Learners with completed modules" icon={CheckCircle2} />
-        <MetricCard label="Certified" value={snapshot.certified} caption="Assessment cleared" icon={Award} />
-        <MetricCard label="Placed" value={snapshot.placed} caption="Offer or joining completed" icon={TrendingUp} />
-        <MetricCard label="Open issues" value={summary.grievances} caption="Center-level operational risks" icon={CircleAlert} />
-      </div>
-
-      <ReturnOnInvestmentSection project={project} snapshot={snapshot} />
-
-      {selectedCenter && (
-        <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">
-                Center Summary
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">{selectedCenter.name}</h2>
-              <p className="mt-1 flex items-center gap-2 text-sm text-white/45">
-                <MapPin size={15} className="text-violet-300" />
-                {selectedCenter.location} • Managed by {selectedCenter.manager}
-              </p>
-            </div>
-            <div className="w-full max-w-sm">
-              <label className="text-xs font-semibold uppercase tracking-[0.14em] text-white/40">
-                Choose center
-              </label>
-              <select
-                value={selectedCenterId}
-                onChange={(event) => handleCenterChange(event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-violet-300/20 bg-black/25 px-4 py-3 text-sm text-white outline-none focus:border-violet-300/50"
-              >
-                {snapshot.centers.map((center) => (
-                  <option key={center.id} value={center.id}>
-                    {center.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+      {selectedBatch && <ProjectRosterNavigation active={activeView} onSelect={setActiveView} />}
+      <div className="my-3 flex flex-wrap items-center justify-between gap-2">
+        <details className="min-w-0 flex-1 rounded-xl border border-[var(--details-line)] px-3">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Delivery metrics</summary>
+          <div className="grid grid-cols-2 gap-2 pb-3 sm:grid-cols-4">
+            <Mini label="Center batches" value={center.batches.length} />
+            <Mini label="Center attendance" value={`${center.attendanceRate}%`} />
+            <Mini label="Center placement" value={`${center.placementRate}%`} />
+            <Mini label="Center issues" value={center.grievances} />
           </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-4">
-            <Mini label="Batches" value={selectedCenter.batches.length} />
-            <Mini label="Attendance" value={`${selectedCenter.attendanceRate}%`} />
-            <Mini label="Placement" value={`${selectedCenter.placementRate}%`} />
-            <Mini label="Issues" value={selectedCenter.grievances} />
-          </div>
-        </section>
-      )}
-
-      {selectedCenter && (
-        <div className="space-y-5">
-          <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20">
-            <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">
-                  Center Batch Details
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold text-white">{selectedCenter.name}</h2>
-                <p className="mt-1 text-sm text-white/45">
-                  Batch-wise learners, certification, placement, attendance, and assessment status.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="flex h-10 items-center gap-2 rounded-xl border border-violet-300/20 bg-black/25 px-3 text-sm text-white/55">
-                  <span className="whitespace-nowrap">Data view</span>
-                  <select
-                    value={selectedBatchId}
-                    onChange={(event) => setSelectedBatchId(event.target.value)}
-                    className="min-w-36 bg-transparent font-semibold text-white outline-none"
-                    aria-label="Filter batch details"
-                  >
-                    <option value="all">Total data</option>
-                    {selectedCenter.batches.map((batch) => (
-                      <option key={batch.id} value={batch.id}>{batch.label}</option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleCentralListDownload}
-                  disabled={centralExporting}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <FileSpreadsheet size={16} />
-                  {centralExporting ? "Preparing..." : "Central List"}
-                </button>
-                <Health value={selectedCenter.health} />
-              </div>
+          <p className="pb-3 text-sm">Center health <Health value={center.health} /></p>
+          {selectedBatch && selectedBatch.id !== "all" && (
+            <div className="grid grid-cols-2 gap-2 border-t border-[var(--details-line)] py-3 sm:grid-cols-4">
+              <Mini label="Batch certified" value={selectedBatch.certified} compact />
+              <Mini label="Batch placed" value={selectedBatch.placed} compact />
+              <Mini label="Batch attendance" value={`${selectedBatch.attendanceRate}%`} compact />
+              <Mini label="Batch assessment" value={`${selectedBatch.assessmentRate}%`} compact />
             </div>
-
-            <div className="mt-5 space-y-3">
-              {selectedBatchId === "all" && totalDataBatch ? (
-                <ClientBatchStudentDetails batch={totalDataBatch} center={selectedCenter} project={project} />
-              ) : null}
-
-              {selectedCenter.batches.map((batch) => (
-                <div
-                  key={batch.id}
-                  ref={(node) => {
-                    if (node) {
-                      batchRefs.current[batch.id] = node;
-                    } else {
-                      delete batchRefs.current[batch.id];
-                    }
-                  }}
-                  className={`overflow-hidden rounded-2xl border transition ${
-                    selectedBatch?.id === batch.id
-                      ? "border-violet-300/45 bg-violet-500/10 shadow-[0_0_28px_rgba(124,58,237,0.12)]"
-                      : "border-white/10 bg-black/20"
-                  } scroll-mt-5`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBatchId((current) => (current === batch.id ? "all" : batch.id))}
-                    className="w-full p-4 text-left transition hover:bg-violet-500/10"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-white">{batch.label}</p>
-                        <p className="mt-1 text-xs text-white/40">{batch.track} track</p>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 text-center">
-                        <Mini label="Learners" value={batch.size} compact />
-                        <Mini label="Certified" value={batch.certified} compact />
-                        <Mini label="Placed" value={batch.placed} compact />
-                      </div>
-                    </div>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <Progress label="Attendance" value={batch.attendanceRate} />
-                      <Progress label="Assessment" value={batch.assessmentRate} />
-                    </div>
-                  </button>
-
-                  {selectedBatch?.id === batch.id && (
-                    <div className="border-t border-white/10 p-4">
-                      <ClientBatchStudentDetails batch={batch} center={selectedCenter} project={project} />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <ClientOperationsEvidenceSections project={project} center={selectedCenter} />
-          <CenterGallery project={project} center={selectedCenter} />
-        </div>
-      )}
+          )}
+        </details>
+        <button type="button" onClick={handleCentralListDownload} disabled={centralExporting} className="client-button">
+          <FileSpreadsheet size={16} aria-hidden="true" />
+          {centralExporting ? "Preparing..." : "Central List"}
+        </button>
+      </div>
+      {selectedBatch && <ClientBatchStudentDetails batch={selectedBatch} center={center} project={project} activeView={activeView} />}
     </section>
   );
 }
@@ -350,7 +326,7 @@ function ReturnOnInvestmentSection({ project, snapshot }) {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">Return on Investment</p>
           <h2 className="mt-2 text-2xl font-semibold text-white">Economic impact generated</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-white/45">
-            Estimated annual income generated by placed learners compared with the program investment baseline.
+            Estimated annual income generated by placed candidates compared with the program investment baseline.
           </p>
         </div>
         <div className={`w-fit rounded-2xl border px-4 py-3 ${positiveReturn ? "border-emerald-300/20 bg-emerald-500/10" : "border-amber-300/20 bg-amber-500/10"}`}>
@@ -362,10 +338,10 @@ function ReturnOnInvestmentSection({ project, snapshot }) {
       </div>
 
       <div className="grid gap-px bg-white/10 sm:grid-cols-2 xl:grid-cols-4">
-        <RoiMetric label="Estimated investment" value={`₹${formatNumber(metrics.estimatedInvestment)}`} caption="₹26,000 baseline per learner" />
-        <RoiMetric label="Annual income generated" value={`₹${formatNumber(metrics.annualIncomeGenerated)}`} caption={`Annualized salary of ${formatNumber(metrics.placed)} placed learners`} />
+        <RoiMetric label="Estimated investment" value={`₹${formatNumber(metrics.estimatedInvestment)}`} caption="₹26,000 baseline per candidate" />
+        <RoiMetric label="Annual income generated" value={`₹${formatNumber(metrics.annualIncomeGenerated)}`} caption={`Annualized salary of ${formatNumber(metrics.placed)} placed candidates`} />
         <RoiMetric label="Net economic return" value={`${positiveReturn ? "" : "−"}₹${formatNumber(Math.abs(metrics.netEconomicReturn))}`} caption="Annual income less estimated investment" tone={positiveReturn ? "positive" : "warning"} />
-        <RoiMetric label="Cost per placement" value={metrics.placed ? `₹${formatNumber(metrics.costPerPlacement)}` : "—"} caption="Estimated investment per placed learner" />
+        <RoiMetric label="Cost per placement" value={metrics.placed ? `₹${formatNumber(metrics.costPerPlacement)}` : "—"} caption="Estimated investment per placed candidate" />
       </div>
 
       <div className="p-5">
@@ -380,7 +356,7 @@ function ReturnOnInvestmentSection({ project, snapshot }) {
           />
         </div>
         <p className="mt-3 text-xs leading-5 text-white/35">
-          Indicative economic-impact estimate based on a ₹26,000 investment baseline per learner and current recorded monthly salaries annualized for 12 months.
+          Indicative economic-impact estimate based on a ₹26,000 investment baseline per candidate and current recorded monthly salaries annualized for 12 months.
         </p>
       </div>
     </section>
@@ -399,56 +375,19 @@ function RoiMetric({ caption, label, tone = "default", value }) {
   );
 }
 
-function ClientBatchStudentDetails({
-  batch,
-  center,
-  project,
-}) {
-  const [activeView, setActiveView] = useState("training");
+function ClientBatchStudentDetails({ batch, center, project, activeView }) {
   const candidates = useMemo(
-    () => (batch.candidateRecords || []).map((candidate, index) => normalizeClientCandidate(candidate, index, batch)),
+    () => batch.candidateRecords.map((candidate, index) => normalizeClientCandidate(candidate, index, batch)),
     [batch]
   );
 
-  const tabs = [
-    { key: "enrollment", label: "Enrollment" },
-    { key: "training", label: "Training Detail" },
-    { key: "certified", label: "Certified List" },
-    { key: "kit", label: "Kit Distribution" },
-    { key: "placements", label: "Placements" },
-  ];
-
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#090315]/70 p-4">
-      <div className="flex flex-col gap-4 border-b border-violet-200/10 pb-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">Candidate Roster</p>
-          <h2 className="mt-2 text-xl font-semibold text-white">{batch.label} student details</h2>
-          <p className="mt-1 text-sm text-white/45">
-            {formatNumber(candidates.length)} candidates in {center.name}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 lg:justify-end">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveView(tab.key)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                activeView === tab.key
-                  ? "border-violet-400/40 bg-violet-500 text-white"
-                  : "border-white/10 bg-white/[0.04] text-white/45 hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <div>
       {activeView === "enrollment" ? (
         <ClientEnrollmentRoster candidates={candidates} center={center} project={project} batchLabel={batch.label} />
-      ) : activeView === "certified" ? (
+      ) : activeView === "insurance" ? (
+        <ClientInsuranceRoster candidates={candidates} batchLabel={batch.label} />
+      ) : activeView === "certification" ? (
         <ClientCertifiedRoster candidates={candidates} project={project} batchLabel={batch.label} />
       ) : activeView === "kit" ? (
         <ClientKitDistributionRoster candidates={candidates} center={center} project={project} batchLabel={batch.label} />
@@ -457,7 +396,7 @@ function ClientBatchStudentDetails({
       ) : (
         <ClientTrainingRoster candidates={candidates} project={project} batchLabel={batch.label} />
       )}
-    </section>
+    </div>
   );
 }
 
@@ -481,9 +420,11 @@ function normalizeClientCandidate(candidate, index, batch) {
   return {
     ...candidate,
     id: candidate.sourceBatchId ? `${candidate.sourceBatchId}-${candidate.id}` : candidate.id,
+    recordCandidateId: candidate.id,
+    recordBatchId: candidate.recordBatchId || batch.recordId,
     batchLabel: candidate.sourceBatchLabel || batch.label,
     aadharNumber: `XXXX-XXXX-${String(3400 + seed).slice(-4)}`,
-    address: `${candidate.batch}, ${candidate.jobRole} learner address`,
+    address: `${candidate.batch}, ${candidate.jobRole} candidate address`,
     candidateCode: candidate.code,
     completedTrainingDays,
     currentlyEmployed: isPlaced ? "Yes" : "No",
@@ -533,13 +474,8 @@ function getAllClientProjectCandidates(snapshot, project) {
 
 function buildClientCentralWorkbookSheets(snapshot, project) {
   const candidates = getAllClientProjectCandidates(snapshot, project);
-  const certifiedRows = candidates
-    .filter((candidate) => candidate.trainingStatus === "Certified")
-    .map((candidate, index) => ({
-      ...candidate,
-      certificateId: `CERT-${candidate.candidateCode || index + 1}`,
-      certifiedOn: `2026-${String((index % 5) + 4).padStart(2, "0")}-${String((index % 23) + 1).padStart(2, "0")}`,
-    }));
+  const certifiedRows = candidates.map(recordedCertification).filter(Boolean);
+  const insuranceRows = insuranceRosterRows(candidates);
   const kitRows = candidates.map((candidate, index) => {
     const issued = {
       safetyKit: candidate.kitIssued,
@@ -599,37 +535,15 @@ function buildClientCentralWorkbookSheets(snapshot, project) {
       ],
     },
     {
-      name: "Training Details",
-      rows: candidates,
+      name: "Insurance",
+      rows: insuranceRows,
       columns: [
-        { key: "name", header: "Name" },
+        { key: "name", header: "Candidate" },
         { key: "candidateCode", header: "Candidate Code" },
-        { key: "projectName", header: "Project" },
         { key: "centerName", header: "Center" },
         { key: "batchLabel", header: "Batch" },
-        { key: "jobRole", header: "Job Role" },
-        { key: "trainingStatus", header: "Training Status" },
-        { key: "completedTrainingDays", header: "Completed Days", type: "number" },
-        { key: "totalTrainingDays", header: "Total Days", type: "number" },
-        { key: "totalTheoryHours", header: "Theory Hours", type: "number" },
-        { key: "totalPracticalHours", header: "Practical Hours", type: "number" },
-        { key: "attendance", header: "Attendance %", type: "number" },
-      ],
-    },
-    {
-      name: "Certified",
-      rows: certifiedRows,
-      columns: [
-        { key: "name", header: "Student" },
-        { key: "candidateCode", header: "Candidate Code" },
-        { key: "projectName", header: "Project" },
-        { key: "centerName", header: "Center" },
-        { key: "batchLabel", header: "Batch" },
-        { key: "jobRole", header: "Job Role" },
-        { key: "attendance", header: "Attendance %", type: "number" },
-        { key: "trainingStatus", header: "Certification Status" },
-        { key: "certificateId", header: "Certificate ID" },
-        { key: "certifiedOn", header: "Certified On", type: "date" },
+        { key: "coverageRecord", header: "Coverage Record" },
+        { key: "coverageValidTo", header: "Valid Through", type: "date" },
       ],
     },
     {
@@ -649,6 +563,40 @@ function buildClientCentralWorkbookSheets(snapshot, project) {
         { key: "kitIssuedOn", header: "Issued On", type: "date" },
         { key: "proofImageName", header: "Proof Image" },
         { key: "status", header: "Status" },
+      ],
+    },
+    {
+      name: "Training",
+      rows: candidates,
+      columns: [
+        { key: "name", header: "Name" },
+        { key: "candidateCode", header: "Candidate Code" },
+        { key: "projectName", header: "Project" },
+        { key: "centerName", header: "Center" },
+        { key: "batchLabel", header: "Batch" },
+        { key: "jobRole", header: "Job Role" },
+        { key: "trainingStatus", header: "Training Status" },
+        { key: "completedTrainingDays", header: "Completed Days", type: "number" },
+        { key: "totalTrainingDays", header: "Total Days", type: "number" },
+        { key: "totalTheoryHours", header: "Theory Hours", type: "number" },
+        { key: "totalPracticalHours", header: "Practical Hours", type: "number" },
+        { key: "attendance", header: "Attendance %", type: "number" },
+      ],
+    },
+    {
+      name: "Certification",
+      rows: certifiedRows,
+      columns: [
+        { key: "name", header: "Student" },
+        { key: "candidateCode", header: "Candidate Code" },
+        { key: "projectName", header: "Project" },
+        { key: "centerName", header: "Center" },
+        { key: "batchLabel", header: "Batch" },
+        { key: "jobRole", header: "Job Role" },
+        { key: "attendance", header: "Attendance %", type: "number" },
+        { key: "trainingStatus", header: "Certification Status" },
+        { key: "certificateId", header: "Certificate ID" },
+        { key: "certifiedOn", header: "Certified On", type: "date" },
       ],
     },
     {
@@ -1003,19 +951,48 @@ function ClientEnrollmentRoster({ candidates, center, project, batchLabel }) {
   );
 }
 
+function insuranceRosterRows(candidates) {
+  const batchIds = new Set(candidates.map(({ recordBatchId }) => recordBatchId).filter(Boolean));
+  const enrollments = new Map([...batchIds].map((batchId) => [batchId, new Set(batchEnrollments(batchId).map((row) => row.candidateId))]));
+  const policies = new Map(Object.values(mockDb.insurance.byId).map((row) => [row.candidateId, row]));
+  return candidates.filter(({ recordBatchId, recordCandidateId }) => enrollments.get(recordBatchId)?.has(recordCandidateId)).map((candidate) => {
+    const policy = policies.get(candidate.recordCandidateId);
+    return { ...candidate, coverageRecord: policy ? "On file" : "Not recorded", coverageValidTo: policy?.validTo };
+  });
+}
+
+function recordedCertification(candidate) {
+  const issued = issuedCertificate(candidate.recordCandidateId, candidate.recordBatchId);
+  return issued ? { ...candidate, trainingStatus: "Certified", certificateId: issued.certificateNumber, certifiedOn: issued.issuedOn } : null;
+}
+
+function ClientInsuranceRoster({ candidates, batchLabel }) {
+  const rows = insuranceRosterRows(candidates);
+  return (
+    <div className="mt-4 overflow-auto rounded-[20px] border border-white/10">
+      <table className="w-full min-w-[480px] text-left text-sm">
+        <caption className="sr-only">Insurance for {batchLabel}</caption>
+        <thead className="bg-white/[0.04] text-slate-300">
+          <tr><th scope="col" className="p-3">Candidate</th><th scope="col" className="p-3">Coverage record</th><th scope="col" className="p-3">Valid through</th></tr>
+        </thead>
+        <tbody className="divide-y divide-white/10">{rows.map((candidate) => (
+          <tr key={candidate.id}>
+            <td className="p-3"><p className="font-medium">{candidate.name}</p><p className="text-xs text-slate-400">{candidate.candidateCode}</p></td>
+            <td className="p-3 text-slate-300">{candidate.coverageRecord}</td>
+            <td className="p-3 text-slate-300">{candidate.coverageValidTo ? formatDate(candidate.coverageValidTo) : "—"}</td>
+          </tr>
+        ))}
+        {!rows.length && <tr><td colSpan={3} className="p-5 text-slate-400">No enrolled candidates in this batch.</td></tr>}</tbody>
+      </table>
+    </div>
+  );
+}
+
 function ClientCertifiedRoster({ candidates, project, batchLabel }) {
   const [searchTerm, setSearchTerm] = useState("");
-  const certifiedCandidates = candidates.filter((candidate) => candidate.trainingStatus === "Certified");
-  const filteredCandidates = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return certifiedCandidates.filter(
-      (candidate) =>
-        !query ||
-        candidate.name.toLowerCase().includes(query) ||
-        candidate.candidateCode.toLowerCase().includes(query) ||
-        candidate.jobRole.toLowerCase().includes(query)
-    );
-  }, [certifiedCandidates, searchTerm]);
+  const query = searchTerm.trim().toLowerCase();
+  const rows = candidates.filter((candidate) => `${candidate.name} ${candidate.candidateCode} ${candidate.jobRole}`.toLowerCase().includes(query))
+    .map(recordedCertification).filter(Boolean);
 
   const exportColumns = useMemo(
     () => [
@@ -1031,12 +1008,6 @@ function ClientCertifiedRoster({ candidates, project, batchLabel }) {
     ],
     [batchLabel, project.name]
   );
-
-  const rows = filteredCandidates.map((candidate, index) => ({
-    ...candidate,
-    certificateId: `CERT-${candidate.candidateCode || index + 1}`,
-    certifiedOn: `2026-${String((index % 5) + 4).padStart(2, "0")}-${String((index % 23) + 1).padStart(2, "0")}`,
-  }));
 
   return (
     <div className="mt-4 overflow-hidden rounded-[20px] border border-white/10">
@@ -2170,40 +2141,6 @@ function ClientGalleryMetaRow({ label, value }) {
       </p>
       <p className="mt-1 break-words text-sm font-semibold text-white">{value}</p>
     </div>
-  );
-}
-
-function ProjectCard({ project }) {
-  const summary = getProjectSummary(project);
-
-  return (
-    <Link
-      to={`/client/projects/${project.id}`}
-      className="client-project-card"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">
-            {project.fundingAgency}
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">{project.name}</h2>
-          <p className="mt-2 flex items-center gap-2 text-sm text-white/45">
-            <CalendarDays size={15} />
-            {formatDate(project.startDate)} - {formatDate(project.endDate)}
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-2xl border border-violet-300/20 px-4 py-2 text-sm text-violet-200">
-          Open project
-          <ArrowUpRight size={16} />
-        </span>
-      </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-4">
-        <Mini label="Centers" value={summary.centers} />
-        <Mini label="Candidates" value={summary.candidates} />
-        <Mini label="Attendance" value={`${summary.attendanceRate}%`} />
-        <Mini label="Placement" value={`${summary.placementRate}%`} />
-      </div>
-    </Link>
   );
 }
 

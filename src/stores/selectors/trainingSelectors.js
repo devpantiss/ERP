@@ -269,7 +269,7 @@ export function selectExposureVisitRows(visits = denormalize(mockDb.exposureVisi
       date: visit.visitDate,
       candidates: visit.candidates || enrollmentCount,
       attended: visit.attended || Math.max(0, enrollmentCount - 1),
-      status: visit.status === "APPROVED" ? "Approved" : visit.status === "SUBMITTED" ? "Submitted" : visit.status === "COMPLETED" ? "Completed" : "Planned",
+      status: visit.status === "APPROVED" ? "Approved" : ["SUBMITTED", "UNDER_REVIEW", "PENDING"].includes(visit.status) ? "Submitted" : visit.status === "COMPLETED" ? "Completed" : visit.status === "REJECTED" ? "Rejected" : "Planned",
       image: visit.image || visit.images?.[0] || null,
     }
   })

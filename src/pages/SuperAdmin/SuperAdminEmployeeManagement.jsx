@@ -1,7 +1,7 @@
 import EmployeeReportLink from "../../features/employee-performance/EmployeeReportLink";
 import { scopedEmployeeRecords } from "../../features/employee-performance/scopedEmployeeRecords";
 import { useEmployeeTargetStore } from "../../features/employee-performance/employeeTargetStore";
-import { recentMonths } from "../../features/employee-performance/employeeReportModel";
+import { PROJECT_LEAD_METRICS, recentMonths } from "../../features/employee-performance/employeeReportModel";
 import { indiaToday } from "../../features/project-finance/projectFinanceModel";
 import { useAuthStore } from "../../stores/authStore";
 import { mockDb } from "../../mock-db";
@@ -28,6 +28,7 @@ const ROLES = ["Trainer", "Mobilizer", "Placement Officer", "Center Incharge"];
 const CURRENT_MONTH = indiaToday().slice(0, 7);
 const MONTHS = recentMonths(CURRENT_MONTH, 24);
 const TARGET_FIELDS_BY_ROLE = {
+  "Project Head": PROJECT_LEAD_METRICS.slice(0, 2),
   "Center Incharge": ["Center Attendance (%)", "Completed Batches"],
   Trainer: ["Training Hours", "Exposure Visits"],
   Mobilizer: ["Enrolled", "Community Drives"],

@@ -169,7 +169,15 @@ const project_MENU_ITEMS = [
 
 const vertical_SECTIONS = [
   { key: "procurement", title: "Procurement", icon: Icons.ShoppingCart, items: [{ label: "Approvals & Processing", path: "/super-admin/procurement", icon: Icons.ShoppingCart }] },
-  { key: "project-lead-monitoring", title: "Project Lead Monitoring", icon: Icons.FileCheck, items: [{ label: "Project Lead Work", path: "/super-admin/project-lead-monitoring", icon: Icons.FileCheck }] },
+  {
+    key: "performance",
+    title: "Performance Tracking",
+    icon: Icons.TrendingUp,
+    items: [
+      { label: "Project Lead Performance", path: "/super-admin/project-lead-monitoring", icon: Icons.FileCheck },
+      { label: "Employee Performance", path: "/super-admin/employee-performance", icon: Icons.Users },
+    ],
+  },
   { key: "alerts", title: "Alerts", icon: Icons.Bell, items: [{ label: "Alerts", path: "/super-admin/alerts", icon: Icons.Bell }] },
   {
     key: "project-details",
@@ -177,7 +185,6 @@ const vertical_SECTIONS = [
     icon: Icons.FolderKanban,
     items: [
       { label: "Project Details", path: "/super-admin/project-details", icon: Icons.FolderKanban },
-      { label: "Batch Certification", path: "/super-admin/batch-certification", icon: Icons.Award },
     ],
   },
   {
@@ -216,14 +223,6 @@ const vertical_SECTIONS = [
     items: [
       { label: "Budgets & Tranches", path: "/super-admin/project-budgets", icon: Icons.Wallet },
       { label: "Finance Handoff", path: "/super-admin/finance-handoff", icon: Icons.ReceiptText },
-    ],
-  },
-  {
-    key: "training",
-    title: "Training",
-    icon: Icons.BookOpen,
-    items: [
-      { label: "Module Content", path: "/super-admin/module-content", icon: Icons.BookOpen },
     ],
   },
   {
@@ -310,8 +309,11 @@ const executive_SECTIONS = [
 
 const client_NAV_ITEMS = [
   { label: "Dashboard", shortLabel: "Home", path: "/client/dashboard", icon: Icons.LayoutDashboard },
-  { label: "Projects", path: "/client/projects", icon: Icons.FolderKanban },
+  { label: "Project Details", path: "/client/projects", icon: Icons.FolderKanban },
+  { label: "Events", path: "/client/events", icon: Icons.CalendarDays },
+  { label: "Gallery", path: "/client/gallery", icon: Icons.Images },
   { label: "Reports", path: "/client/reports", icon: Icons.FileText },
+  { label: "Visit Planner", path: "/client/visit-planner", icon: Icons.CalendarDays },
   { label: "Success Story", shortLabel: "Story", path: "/client/success-story", icon: Icons.PlayCircle },
   { label: "Live Feed", shortLabel: "Live", path: "/client/live-feed", icon: Icons.Radio },
 ];
@@ -326,6 +328,7 @@ const hr = (items) => ({ label: "HR Entitlement", icon: Icons.CalendarCheck, chi
 const projectItems = project_MENU_ITEMS;
 const superItems = Object.fromEntries(vertical_SECTIONS.map((entry) => [entry.key, entry]));
 const superGroup = (key) => ({ label: superItems[key].title, icon: superItems[key].icon, children: superItems[key].items });
+export const CLIENT_DOCK_ITEMS = pick(client_NAV_ITEMS, ["Dashboard"]);
 
 export const ROLE_NAVIGATION = {
   trainer: [
@@ -363,15 +366,20 @@ export const ROLE_NAVIGATION = {
   ],
   vertical: [
     section("Overview", [{ label: "Dashboard", path: "/super-admin/dashboard", icon: Icons.LayoutDashboard }, ...superItems.alerts.items]),
-    section("Program oversight", [...superItems["project-details"].items, ...superItems["project-lead-monitoring"].items, ...superItems["live-feed"].items, ...superItems.training.items]),
+    section("Program oversight", [...superItems["project-details"].items, superGroup("performance"), ...superItems["live-feed"].items]),
     section("Finance & governance", [superGroup("approvals"), ...superItems.procurement.items, ...superItems.finance.items, ...superItems.grievances.items]),
-    section("Administration", [superGroup("access"), ...superItems.account.items]),
+    section("Administration", [
+      superGroup("access"),
+      { label: "Module Content", path: "/super-admin/module-content", icon: Icons.BookOpen },
+      ...superItems.account.items,
+    ]),
   ],
   executive: executive_SECTIONS.map((entry) => section(entry.title, entry.items)),
   client: [
     section("Overview", pick(client_NAV_ITEMS, ["Dashboard"])),
-    section("Project insights", pick(client_NAV_ITEMS, ["Projects", "Reports", "Live Feed"])),
+    section("Project Insights", pick(client_NAV_ITEMS, ["Project Details", "Events", "Gallery", "Live Feed"])),
     section("Impact", pick(client_NAV_ITEMS, ["Success Story"])),
+    section("Compliances and Audit", pick(client_NAV_ITEMS, ["Reports", "Visit Planner"])),
   ],
 };
 

@@ -254,7 +254,7 @@ export default function AdminTestimonials() {
 
       <TestimonialCarousel
         title="Textual Testimonies"
-        subtitle="Learner stories shown in the client testimonial carousel."
+        subtitle="Candidate stories shown in the client testimonial carousel."
         icon={FileText}
         items={filteredTextTestimonials}
         activeIndex={textIndex}
@@ -292,7 +292,7 @@ export default function AdminTestimonials() {
           </div>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Field label="Learner Name" value={form.name} onChange={(value) => updateForm("name", value)} placeholder="Sasmita Naik" theme={theme} />
+            <Field label="Candidate Name" value={form.name} onChange={(value) => updateForm("name", value)} placeholder="Sasmita Naik" theme={theme} />
             <Field label="Role / Trade" value={form.role} onChange={(value) => updateForm("role", value)} placeholder="Solar O&M Technician" theme={theme} />
             <Field label="Center" value={form.center} onChange={(value) => updateForm("center", value)} placeholder="Angul Solar Energy Skill Center" theme={theme} />
             <Field label="Outcome" value={form.outcome} onChange={(value) => updateForm("outcome", value)} placeholder="Placed at Vedanta Resources" theme={theme} />
@@ -301,7 +301,7 @@ export default function AdminTestimonials() {
           {activeType === "Text" ? (
             <>
               <UploadField
-                label="Learner Image"
+                label="Candidate Image"
                 icon={Image}
                 accept="image/*"
                 fileName={textForm.imageName}
@@ -313,7 +313,7 @@ export default function AdminTestimonials() {
                 label="Testimonial Text"
                 value={textForm.text}
                 onChange={(value) => updateForm("text", value)}
-                placeholder="Write the learner's success story in their words..."
+                placeholder="Write the candidate's success story in their words..."
                 theme={theme}
               />
             </>

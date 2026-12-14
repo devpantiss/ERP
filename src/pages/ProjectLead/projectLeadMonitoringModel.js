@@ -34,3 +34,18 @@ export function readProjectLeadMonitoring({ storage, projects, centers, leads })
   records.sort((a,b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
   return { records, teams, errors };
 }
+
+export function readLeadWorkForEmployees(db, employees, projects) {
+  const projectIds = new Set(projects.map(({ id }) => id));
+  const centers = Object.values(db.centers.byId).filter((center) => projectIds.has(center.projectId));
+  const employeeById = new Map(employees.map((employee) => [employee.id, employee]));
+  const leads = Object.values(db.users.byId).flatMap((user) => {
+    const employee = employeeById.get(user.employeeId);
+    return employee ? [{ userId: user.id, employeeId: employee.id, projectIds: employee.projectIds || [] }] : [];
+  });
+  try {
+    return readProjectLeadMonitoring({ storage: window.localStorage, projects, centers, leads });
+  } catch {
+    return { records: [], teams: [], errors: ["storage-unavailable"] };
+  }
+}

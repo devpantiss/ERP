@@ -7,12 +7,14 @@ export const recentMonths = (month, count = 12) => Array.from({ length: count },
 const rows = (db, name) => Object.values(db[name]?.byId || {});
 const isComplete = (status) => ["COMPLETED", "CLOSED", "PAID"].includes(status?.toUpperCase());
 const day = (value) => typeof value === "string" ? value.slice(0, 10) : "";
+export const PROJECT_LEAD_METRICS = ["Client Visits Completed", "Reports Submitted", "QC Audits Closed", "Tranche Invoices Raised"];
 const inMonth = (value, month) => day(value).slice(0, 7) === month;
 
-export function employeeWorkEvents(db, employee, projectIds, { invoices = {}, operations = [] } = {}) {
+export function employeeWorkEvents(db, employee, projectIds, { invoices = {}, operations = [], demoEvents = [] } = {}) {
   const allowed = new Set(projectIds);
   const events = [];
   const add = (record, values) => { if (allowed.has(record.projectId) && values.date) events.push({ id: record.id, projectId: record.projectId, centerId: record.centerId, ...values }); };
+  demoEvents.forEach((event) => add(event, event));
   const batches = rows(db, "batches");
   for (const record of rows(db, "enrollments")) {
     if (db.candidates?.byId[record.candidateId]?.mobilizerEmployeeId !== employee.id) continue;
@@ -49,7 +51,11 @@ export function employeeWorkEvents(db, employee, projectIds, { invoices = {}, op
   for (const record of operations) {
     if (record.employeeId !== employee.id) continue;
     const type = record.kind === "reports" ? "report" : record.kind === "audits" ? "audit" : "visit";
-    add(record, { type, date: record.date || record.createdAt || record.updatedAt, title: record.title || "Operational record", status: record.status, complete: isComplete(record.status) || (type === "report" && record.status === "Submitted") });
+    add(record, {
+      type, date: type === "audit" && isComplete(record.status) ? record.updatedAt || record.date : record.date || record.createdAt || record.updatedAt,
+      title: record.title || "Operational record", status: record.status,
+      complete: isComplete(record.status) || (type === "report" && record.status?.toUpperCase() === "SUBMITTED"),
+    });
   }
   return events.sort((left, right) => day(right.date).localeCompare(day(left.date)));
 }
@@ -79,7 +85,7 @@ export function buildEmployeeMonthReport(db, employee, month, projectIds, option
   const working = attendance.filter((record) => ["PRESENT", "LATE", "ABSENT"].includes(record.status));
   const attended = working.filter((record) => record.status !== "ABSENT").length;
   const attendanceRate = working.length ? attended / working.length * 100 : null;
-  const events = employeeWorkEvents(db, employee, projectIds, options).filter((event) => inMonth(event.date, month));
+  const events = employeeWorkEvents(db, employee, projectIds, options).filter((event) => inMonth(event.date, month) && day(event.date) <= today);
   const metricsFor = (work, centerId, metricProjectId) => {
     const completed = (type) => work.filter((event) => event.type === type && event.complete).length;
     const training = work.filter((event) => event.type === "training" && event.complete && event.hours !== null);
@@ -94,6 +100,10 @@ export function buildEmployeeMonthReport(db, employee, month, projectIds, option
       "Exposure Visits": completed("exposure"),
       "Placed Candidates": new Set(work.filter((event) => event.type === "placement").flatMap((event) => event.placedIds)).size,
       "Placement Drives Conducted": completed("placement"),
+      [PROJECT_LEAD_METRICS[0]]: options.operationsUnavailable ? null : completed("visit"),
+      [PROJECT_LEAD_METRICS[1]]: options.operationsUnavailable ? null : completed("report"),
+      [PROJECT_LEAD_METRICS[2]]: options.operationsUnavailable ? null : completed("audit"),
+      [PROJECT_LEAD_METRICS[3]]: completed("invoice"),
     };
   };
   const metrics = metricsFor(events);
@@ -135,4 +145,34 @@ export function buildEmployeeMonthReport(db, employee, month, projectIds, option
   if (pastMonth && measurableTargets.some((item) => item.achievement < 100)) warnings.push("One or more measurable monthly targets were not achieved.");
   if (reviews.some((review) => typeof review.score === "number" && review.score < 60)) warnings.push("A recorded performance review is below 60/100.");
   return { month, attendance, weeks, recordedDays: working.length, present: attended, absent: working.length - attended, late: working.filter((row) => row.status === "LATE").length, attendanceRate, events, metrics, targets, targetRate, completedWork: events.filter((event) => event.complete).length, leaves, leaveDays: leaveDays.size, salaries, reimbursements, reviews, warnings, noData, status: noData ? "No records" : warnings.length ? "Needs attention" : pastMonth ? "Recorded" : "In progress" };
+}
+
+export function overallEmployeeReport(monthly, targetRate) {
+  const collect = (field) => monthly.flatMap((report) => report[field]);
+  const sum = (field) => monthly.reduce((total, report) => total + report[field], 0);
+  const unique = (field, key = "id") => [...new Map(collect(field).map((record) => [record[key], record])).values()];
+  const recordedDays = sum("recordedDays");
+  const present = sum("present");
+  const warnings = [...new Set(collect("warnings"))];
+  return {
+    month: null,
+    attendance: collect("attendance"),
+    weeks: unique("weeks", "start"),
+    recordedDays,
+    present,
+    absent: sum("absent"),
+    late: sum("late"),
+    attendanceRate: recordedDays ? present / recordedDays * 100 : null,
+    events: collect("events"),
+    completedWork: sum("completedWork"),
+    targets: monthly.flatMap((report) => report.targets.map((target) => ({ ...target, month: report.month }))),
+    targetRate,
+    leaves: unique("leaves"),
+    leaveDays: sum("leaveDays"),
+    salaries: collect("salaries"),
+    reimbursements: collect("reimbursements"),
+    reviews: collect("reviews"),
+    status: warnings.length ? "Needs attention" : monthly.some((report) => !report.noData) ? "Recorded" : "No records",
+    warnings,
+  };
 }
