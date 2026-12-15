@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Activity, ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw, Target, Trophy } from "lucide-react";
 import { mockDb, getRoleScopes } from "../../mock-db";
@@ -27,18 +27,8 @@ const METRICS = {
   PLACEMENT_OFFICER: ["Placed Candidates", "Placement Drives Conducted"],
 };
 
-const compactReportQuery = "(max-width: 850px)";
-
-function subscribeToReportWidth(callback) {
-  const query = window.matchMedia(compactReportQuery);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-const reportPageSize = () => window.matchMedia(compactReportQuery).matches ? 3 : 5;
-
 function ReportTable({ title, headers, items, renderRow, empty }) {
-  const pageSize = useSyncExternalStore(subscribeToReportWidth, reportPageSize, () => 5);
+  const pageSize = 5;
   const [requestedOffset, setRequestedOffset] = useState(0);
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const page = Math.min(Math.floor(requestedOffset / pageSize) + 1, totalPages);

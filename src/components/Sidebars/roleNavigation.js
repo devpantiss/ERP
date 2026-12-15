@@ -323,6 +323,10 @@ const pick = (items, labels) => labels.map((label) => {
   if (!item) throw new Error(`Missing navigation item: ${label}`);
   return item;
 });
+const overview = (items) => {
+  const base = items[0].path.split("/")[1];
+  return section("Overview", [...items, { label: "Meetings", path: `/${base}/meetings`, icon: Icons.Video }]);
+};
 const section = (title, items) => ({ title, items });
 const hr = (items) => ({ label: "HR Entitlement", icon: Icons.CalendarCheck, children: items });
 const projectItems = project_MENU_ITEMS;
@@ -332,25 +336,25 @@ export const CLIENT_DOCK_ITEMS = pick(client_NAV_ITEMS, ["Dashboard"]);
 
 export const ROLE_NAVIGATION = {
   trainer: [
-    section("Overview", pick(trainer_TOP_MENU, ["Dashboard"])),
+    overview(pick(trainer_TOP_MENU, ["Dashboard"])),
     section("Training delivery", pick(trainer_TOP_MENU, ["Teaching Management", "Exposure Visits", "Testimonials"])),
     section("Placements", pick(trainer_TOP_MENU, ["Central Openings"])),
     section("My workspace", [hr(trainer_HR_MENU), ...trainer_BOTTOM_MENU]),
   ],
   mobilizer: [
-    section("Overview", pick(mobilizer_TOP_MENU, ["Dashboard"])),
+    overview(pick(mobilizer_TOP_MENU, ["Dashboard"])),
     section("Mobilization", pick(mobilizer_TOP_MENU, ["Community Engagement", "Candidate Enrollment"])),
     section("Placements", pick(mobilizer_TOP_MENU, ["Central Openings"])),
     section("My workspace", [hr(mobilizer_HR_MENU), ...mobilizer_BOTTOM_MENU]),
   ],
   placement: [
-    section("Overview", pick(placement_TOP_MENU, ["Dashboard"])),
+    overview(pick(placement_TOP_MENU, ["Dashboard"])),
     section("Employers & opportunities", pick(placement_TOP_MENU, ["Company Database", "Opening Dashboard", "Central Openings"])),
     section("Placement delivery", pick(placement_TOP_MENU, ["Placement Drives", "Placement List", "Testimonials"])),
     section("My workspace", [hr(placement_HR_MENU), ...placement_BOTTOM_MENU]),
   ],
   project: [
-    section("Overview", pick(projectItems, ["Dashboard", "Alerts"])),
+    overview(pick(projectItems, ["Dashboard", "Alerts"])),
     section("Project operations", pick(projectItems, ["Project Details", "Center-wise Team Setup", "Employee List", "Live Feed"])),
     section("Quality & reporting", pick(projectItems, ["Client Visit Tracking", "QC Audits", "Report Submission", "Testimonials"])),
     section("Placements", pick(projectItems, ["Central Openings"])),
@@ -358,15 +362,17 @@ export const ROLE_NAVIGATION = {
     section("My workspace", pick(projectItems, ["HR Entitlement", "Profile"])),
   ],
   center: [
-    section("Overview", pick(CENTER_MENU_ITEMS, ["Dashboard", "Alerts"])),
+    overview(pick(CENTER_MENU_ITEMS, ["Dashboard", "Alerts"])),
     section("Center operations", pick(CENTER_MENU_ITEMS, ["Project Details", "Center Team", "PPE Upload", "Testimonials"])),
     section("Placements", pick(CENTER_MENU_ITEMS, ["Central Openings"])),
     section("Finance & requests", pick(CENTER_MENU_ITEMS, ["Procurement Requests", "Raise Invoices"])),
     section("My workspace", pick(CENTER_MENU_ITEMS, ["HR Entitlement", "Profile"])),
   ],
   vertical: [
-    section("Overview", [{ label: "Dashboard", path: "/super-admin/dashboard", icon: Icons.LayoutDashboard }, ...superItems.alerts.items]),
-    section("Program oversight", [...superItems["project-details"].items, superGroup("performance"), ...superItems["live-feed"].items]),
+    overview([{ label: "Dashboard", path: "/super-admin/dashboard", icon: Icons.LayoutDashboard }, ...superItems.alerts.items]),
+    section("Program oversight", [...superItems["project-details"].items,
+      { label: "Client Visit Tracking", path: "/super-admin/client-visits", icon: Icons.CalendarCheck },
+      superGroup("performance"), ...superItems["live-feed"].items]),
     section("Finance & governance", [superGroup("approvals"), ...superItems.procurement.items, ...superItems.finance.items, ...superItems.grievances.items]),
     section("Administration", [
       superGroup("access"),
@@ -376,7 +382,7 @@ export const ROLE_NAVIGATION = {
   ],
   executive: executive_SECTIONS.map((entry) => section(entry.title, entry.items)),
   client: [
-    section("Overview", pick(client_NAV_ITEMS, ["Dashboard"])),
+    overview(pick(client_NAV_ITEMS, ["Dashboard"])),
     section("Project Insights", pick(client_NAV_ITEMS, ["Project Details", "Events", "Gallery", "Live Feed"])),
     section("Impact", pick(client_NAV_ITEMS, ["Success Story"])),
     section("Compliances and Audit", pick(client_NAV_ITEMS, ["Reports", "Visit Planner"])),

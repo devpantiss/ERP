@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
+import "./clientReports.css";
 import {
   BriefcaseBusiness,
   Camera,
@@ -10,7 +10,7 @@ import {
   Newspaper,
   CheckCircle2,
 } from "lucide-react";
-import { Header } from "./ClientDashboard";
+import Header from "./ClientPageHeader";
 import {
   buildClientProjectSnapshot,
   getClientFinanceRecords,
@@ -164,83 +164,43 @@ const getGalleryCategory = (asset) => {
 };
 
 const REPORT_TYPES = [
-  {
-    id: "mpr",
-    category: "program",
-    title: "MPR",
-    subtitle: "Full donor-ready monthly report with narrative sections, financials, success stories, and gallery.",
-    icon: FileText,
-    sections: [
-      "Cover page & table of contents",
-      "Executive summary with KPIs",
-      "Mobilization & training progress",
-      "Candidate performance & certification",
-      "Placement & livelihood outcomes",
-      "Financial utilization summary",
-      "Success stories & photo gallery",
-      "Challenges, mitigation & next-month plan",
-    ],
-  },
-  {
-    id: "placement",
-    category: "program",
-    title: "Placement Report",
-    subtitle: "Placement summary with placed candidates, recruiter mapping, salary range, designations, and pending pipeline.",
-    icon: BriefcaseBusiness,
-    sections: [
-      "Placement summary with conversion metrics",
-      "Placed candidates with employer & salary details",
-      "Pipeline candidates pending placement",
-    ],
-  },
-  {
-    id: "photobook",
-    category: "program",
-    title: "Photobook",
-    subtitle: "Visual evidence of mobilization, training, practical sessions, employer engagement, and field activities.",
-    icon: Camera,
-    sections: ["Activity gallery", "Center and location captions", "Evidence dates and ownership"],
-  },
-  {
-    id: "closure",
-    category: "program",
-    title: "Closure Report",
-    subtitle: "End-of-program delivery summary covering targets, outcomes, lessons, risks, and closure readiness.",
-    icon: CheckCircle2,
-    sections: ["Final delivery summary", "Outcomes and pending actions", "Closure recommendations"],
-  },
-  {
-    id: "newsletter",
-    category: "program",
-    title: "News Letter",
-    subtitle: "A concise stakeholder update featuring program highlights, candidate outcomes, and key milestones.",
-    icon: Newspaper,
-    sections: ["Program highlights", "Impact snapshot", "Stories and upcoming milestones"],
-  },
-  {
-    id: "audited-financial",
-    category: "financial",
-    title: "Audited Financial Report",
-    subtitle: "Financial utilization statement with approved budget, expenditure, commitments, and remaining balance.",
-    icon: Landmark,
-    sections: ["Budget utilization", "Invoice and procurement summary", "Financial observations"],
-  },
-  {
-    id: "invoices",
-    category: "financial",
-    title: "Invoices",
-    subtitle: "Consolidated invoice register for the selected project, centers, and reporting period.",
-    icon: FileText,
-    sections: ["Invoice register", "Vendor and center mapping", "Amounts, due dates, and status"],
-  },
+  { id: "mpr", title: "Monthly Progress Report", tab: "MPR", icon: FileText },
+  { id: "placement", title: "Placement Report", tab: "Placement", icon: BriefcaseBusiness },
+  { id: "photobook", title: "Photobook", icon: Camera },
+  { id: "closure", title: "Closure Report", tab: "Closure", icon: CheckCircle2 },
+  { id: "newsletter", title: "Newsletter", icon: Newspaper },
+  { id: "audited-financial", title: "Audited Financial Report", tab: "Audited financials", icon: Landmark, category: "financial" },
+  { id: "invoices", title: "Invoices", icon: FileText, category: "financial" },
 ];
 
-const REPORT_GROUPS = [
-  { id: "program", title: "Program Reports" },
-  { id: "financial", title: "Financial Reports" },
-];
+function ReportTabs({ selected, onSelect }) {
+  function moveFocus(event) {
+    const tabs = event.currentTarget.querySelectorAll('[role="tab"]');
+    const index = Array.from(tabs).indexOf(event.target);
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const next = destinations[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    tabs[next].focus();
+  }
 
-/* ─── Main Component ────────────────────────────────────────────────────────── */
+  return (
+    <div className="report-tabs" role="tablist" aria-label="Report type" onKeyDown={moveFocus}>
+      {REPORT_TYPES.map(({ id, title, tab, icon: Icon }) => (
+        <button key={id} type="button" role="tab" id={`report-${id}`}
+          aria-controls="report-panel" aria-selected={selected.id === id}
+          tabIndex={selected.id === id ? 0 : -1} onClick={() => onSelect(id)}>
+          <Icon size={16} aria-hidden="true" />{tab || title}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function ClientReports() {
   const client = useMemo(() => getStoredClient(), []);
@@ -251,10 +211,6 @@ export default function ClientReports() {
   const [centerId, setCenterId] = useState("all");
   const [month, setMonth] = useState(MONTH_OPTIONS[new Date().getMonth()]);
   const [year, setYear] = useState(String(new Date().getFullYear()));
-  const [generatingReport, setGeneratingReport] = useState("");
-  const [previewError, setPreviewError] = useState("");
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState("");
   const [selectedReportId, setSelectedReportId] = useState(REPORT_TYPES[0].id);
 
   const selectedCenters = useMemo(() => {
@@ -281,99 +237,18 @@ export default function ClientReports() {
   }, [selectedCenters]);
 
   const selectedReport = REPORT_TYPES.find((report) => report.id === selectedReportId) || REPORT_TYPES[0];
-  const reportPayload = useMemo(
-    () => ({
-      centers: selectedCenters,
-      client,
-      month,
-      project: selectedProject,
-      summary: reportSummary,
-      year,
-    }),
-    [client, month, reportSummary, selectedCenters, selectedProject, year]
-  );
-
-  useEffect(() => {
-    if (!selectedProject || !selectedCenters.length) {
-      setPreviewUrl((currentUrl) => {
-        if (currentUrl) URL.revokeObjectURL(currentUrl);
-        return "";
-      });
-      setPreviewError("Select a project and center to preview a report.");
-      return undefined;
-    }
-
-    let cancelled = false;
-    let nextUrl = "";
-
-    const renderPreview = async () => {
-      try {
-        setPreviewLoading(true);
-        setPreviewError("");
-
-        nextUrl = await generateReportByType(selectedReport.id, {
-          ...reportPayload,
-          output: "blob-url",
-        });
-
-        if (cancelled) {
-          if (nextUrl) URL.revokeObjectURL(nextUrl);
-          return;
-        }
-
-        setPreviewUrl((currentUrl) => {
-          if (currentUrl) URL.revokeObjectURL(currentUrl);
-          return nextUrl;
-        });
-      } catch (error) {
-        console.error(error);
-        if (!cancelled) {
-          setPreviewUrl((currentUrl) => {
-            if (currentUrl) URL.revokeObjectURL(currentUrl);
-            return "";
-          });
-          setPreviewError("Unable to render this report preview.");
-        }
-      } finally {
-        if (!cancelled) setPreviewLoading(false);
-      }
-    };
-
-    renderPreview();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [reportPayload, selectedCenters.length, selectedProject, selectedReport.id]);
-
-  useEffect(
-    () => () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    },
-    [previewUrl]
-  );
+  const monthly = selectedReport.id === "mpr";
+  const reportPayload = useMemo(() => ({
+    centers: selectedCenters,
+    client,
+    project: selectedProject,
+    summary: reportSummary,
+    ...(monthly && { month, year }),
+  }), [client, month, monthly, reportSummary, selectedCenters, selectedProject, year]);
 
   const handleProjectChange = (nextProjectId) => {
     setProjectId(nextProjectId);
     setCenterId("all");
-  };
-
-  const downloadReport = async (reportType) => {
-    if (!selectedProject || !selectedCenters.length) {
-      toast.error("Select a project and center to generate a report.");
-      return;
-    }
-
-    try {
-      setGeneratingReport(reportType);
-      await generateReportByType(reportType, reportPayload);
-      toast.success(`${REPORT_TYPES.find((report) => report.id === reportType)?.title || "Report"} downloaded.`);
-    } catch (error) {
-      console.error(error);
-      toast.error("Unable to generate the selected report.");
-    } finally {
-      setGeneratingReport("");
-    }
   };
 
   if (!selectedProject) {
@@ -389,198 +264,109 @@ export default function ClientReports() {
   }
 
   return (
-    <section className="space-y-6">
-      <Header
-        eyebrow="Reports"
-        title="Program & financial reports"
-        description="Preview and download program delivery documents and financial records for the selected reporting scope."
-      />
-
-      {/* ── Filters ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
-          Report Scope
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <FilterSelect
-            label="Project"
-            value={selectedProject.id}
-            onChange={handleProjectChange}
-          >
-            {snapshots.map((project) => (
-              <option key={project.id} value={project.id}>{project.name}</option>
-            ))}
-          </FilterSelect>
-          <FilterSelect label="Center" value={centerId} onChange={setCenterId}>
-            <option value="all">All centers</option>
-            {selectedProject.centers.map((center) => (
-              <option key={center.id} value={center.id}>{center.name}</option>
-            ))}
-          </FilterSelect>
-          <FilterSelect label="Month" value={month} onChange={setMonth}>
-            {MONTH_OPTIONS.map((item) => <option key={item}>{item}</option>)}
-          </FilterSelect>
-          <label className="block">
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
-              Year
-            </span>
-            <input
-              value={year}
-              onChange={(event) => setYear(event.target.value)}
-              className="h-11 w-full rounded-xl border border-violet-200/10 bg-white/[0.04] px-3 text-sm text-white outline-none transition focus:border-violet-300/50"
-            />
-          </label>
+    <section className="client-reports">
+      <Header eyebrow="Reports" title="Program & financial reports" />
+      <div className="report-workspace">
+        <ReportTabs selected={selectedReport} onSelect={setSelectedReportId} />
+        <div id="report-panel" role="tabpanel" aria-labelledby={`report-${selectedReport.id}`}>
+          <div className="report-filters" data-monthly={monthly}>
+            <FilterSelect label="Project" value={selectedProject.id} onChange={handleProjectChange}>
+              {snapshots.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+            </FilterSelect>
+            <FilterSelect label="Center" value={centerId} onChange={setCenterId}>
+              <option value="all">All centers</option>
+              {selectedProject.centers.map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}
+            </FilterSelect>
+            {monthly && <>
+              <FilterSelect label="Month" value={month} onChange={setMonth}>
+                {MONTH_OPTIONS.map((item) => <option key={item}>{item}</option>)}
+              </FilterSelect>
+              <label>Year
+                <input type="text" inputMode="numeric" maxLength={4} value={year}
+                  onChange={(event) => setYear(event.target.value.replace(/\D/g, ""))} />
+              </label>
+            </>}
+          </div>
+          {!selectedCenters.length ? <p className="report-feedback">No centers are assigned to this project.</p>
+            : monthly && !/^[1-9]\d{3}$/.test(year) ? <p className="report-feedback" role="alert">Enter a four-digit year to preview the MPR.</p>
+            : <ReportPreview
+                key={JSON.stringify([selectedReport.id, selectedProject.id, centerId, reportPayload.month, reportPayload.year])}
+                report={selectedReport} payload={reportPayload}
+              />}
         </div>
       </div>
-
-      {/* ── Document Picker + Preview ───────────────────────────────────────── */}
-      <section className="overflow-hidden rounded-3xl border border-violet-200/10 bg-[#12071f]/80 shadow-xl shadow-black/20">
-        <div className="border-b border-white/10 p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">
-            Document Preview
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">Select and review</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-white/45">
-            Choose a PDF report and preview the generated document for the selected scope.
-          </p>
-        </div>
-
-        <div className="grid min-h-[680px] lg:grid-cols-[360px_minmax(0,1fr)]">
-          <aside className="border-b border-white/10 bg-black/20 p-4 lg:border-b-0 lg:border-r">
-            <div className="space-y-5">
-              {REPORT_GROUPS.map((group) => (
-                <div key={group.id}>
-                  <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
-                    {group.title}
-                  </p>
-                  <div className="space-y-2">
-                    {REPORT_TYPES.filter((report) => report.category === group.id).map((report) => {
-                      const Icon = report.icon;
-                      const isActive = report.id === selectedReportId;
-                      return (
-                        <button
-                          key={report.id}
-                          type="button"
-                          onClick={() => setSelectedReportId(report.id)}
-                          className={`w-full rounded-xl border px-4 py-3 text-left transition ${
-                            isActive
-                              ? "border-violet-300/40 bg-violet-500/15 text-white"
-                              : "border-white/10 bg-white/[0.03] text-white/60 hover:border-violet-300/25 hover:text-white"
-                          }`}
-                        >
-                          <span className="flex items-start gap-3">
-                            <Icon size={18} className={isActive ? "mt-0.5 text-violet-200" : "mt-0.5 text-white/35"} />
-                            <span className="min-w-0">
-                              <span className="block text-sm font-semibold">{report.title}</span>
-                              <span className="mt-1 block text-xs leading-5 text-white/40">{report.subtitle}</span>
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">Scope</p>
-              <p className="mt-2 text-sm font-semibold text-white">
-                {reportSummary.centers} center{reportSummary.centers !== 1 ? "s" : ""} · {month} {year}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-white/40">
-                {formatNumber(reportSummary.learners)} candidates, {formatNumber(reportSummary.certified)} certified, {formatNumber(reportSummary.placed)} placed
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => downloadReport(selectedReport.id)}
-              disabled={!!generatingReport}
-              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-6 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {generatingReport === selectedReport.id ? (
-                <>
-                  <LoaderCircle size={16} className="animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <Download size={16} />
-                  Download PDF
-                </>
-              )}
-            </button>
-          </aside>
-
-          <div className="min-w-0 bg-[#070b16] p-4">
-            <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div>
-                <h3 className="text-lg font-semibold text-white">{selectedReport.title}</h3>
-                <p className="mt-1 text-sm text-white/45">{selectedReport.subtitle}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {selectedReport.sections.slice(0, 3).map((section) => (
-                  <span key={section} className="inline-flex items-center gap-1.5 rounded-lg border border-violet-300/15 bg-violet-500/10 px-2.5 py-1 text-xs font-semibold text-violet-100/80">
-                    <CheckCircle2 size={12} />
-                    {section}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative h-[620px] overflow-hidden rounded-2xl border border-white/10 bg-slate-950">
-              {previewLoading ? (
-                <div role="status" aria-live="polite" className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300">
-                  <LoaderCircle size={26} className="animate-spin text-violet-300" />
-                  <p className="text-sm font-semibold">Preparing preview...</p>
-                </div>
-              ) : previewError ? (
-                <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-slate-400">
-                  <FileText size={34} className="mb-3 text-slate-600" />
-                  <p className="text-sm font-semibold">{previewError}</p>
-                </div>
-              ) : previewUrl ? (
-                <iframe
-                  title={`${selectedReport.title} preview`}
-                  src={previewUrl}
-                  className="h-full w-full bg-white"
-                />
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </section>
-
     </section>
   );
 }
 
-/* ─── Shared UI Components ──────────────────────────────────────────────────── */
-
 function FilterSelect({ children, label, onChange, value }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
-        {label}
-      </span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-xl border border-violet-200/10 bg-white/[0.04] px-3 text-sm text-white outline-none transition focus:border-violet-300/50"
-      >
-        {children}
-      </select>
+    <label>{label}
+      <select value={value} onChange={(event) => onChange(event.target.value)}>{children}</select>
     </label>
   );
 }
 
-/* ─── CSV Utilities ─────────────────────────────────────────────────────────── */
+function ReportPreview({ report, payload }) {
+  const [preview, setPreview] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    let url;
+    generateReportByType(report.id, { ...payload, output: "blob-url" })
+      .then((result) => {
+        if (cancelled) {
+          URL.revokeObjectURL(result.url);
+          return;
+        }
+        url = result.url;
+        setPreview(result);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error(error);
+          setFailed(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [attempt, payload, report.id]);
+
+  return (
+    <>
+      <div className="report-toolbar">
+        <div>
+          <h2>{report.title}</h2>
+          <p>{payload.month && `${payload.month} ${payload.year} · `}
+            {getReportScopeLabel(payload.centers, payload.project)}
+          </p>
+        </div>
+        {preview && <a href={preview.url} download={preview.name}>
+          <Download size={16} aria-hidden="true" />Download PDF
+        </a>}
+      </div>
+      <div className="report-preview">
+        {failed ? <div role="alert" className="report-feedback">
+          Unable to prepare the preview.
+          <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Try again</button>
+        </div> : preview ? (
+          <iframe title={`${report.title} preview`} src={preview.url} />
+        ) : <div className="report-feedback" role="status">
+          <LoaderCircle size={20} className="motion-safe:animate-spin" aria-hidden="true" />Preparing preview…
+        </div>}
+      </div>
+    </>
+  );
+}
 
 function finalizeReportPdf(doc, fileName, output = "download") {
   const safeName = `${slugifyFileName(fileName)}.pdf`;
   if (output === "blob-url") {
-    return URL.createObjectURL(doc.output("blob"));
+    return { url: URL.createObjectURL(doc.output("blob")), name: safeName };
   }
 
   doc.save(safeName);
@@ -599,7 +385,7 @@ function generateReportByType(reportType, payload) {
   return generateMonthlyProgressPdf(payload);
 }
 
-async function generateSupportingReportPdf(reportType, { centers, client, month, output, project, summary, year }) {
+async function generateSupportingReportPdf(reportType, { centers, client, output, project, summary }) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
@@ -611,18 +397,16 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
   const margin = 40;
   const accent = report?.category === "financial" ? [5, 150, 105] : [124, 58, 237];
   const analytics = buildReportAnalytics(centers, project);
-  const scope = `${month} ${year} | ${getReportScopeLabel(centers, project)}`;
+  const scope = getReportScopeLabel(centers, project);
 
   addSimpleReportCover(doc, {
     accent,
     client,
     margin,
-    month,
     pageWidth,
     project,
     reportTitle: report?.title || "Client Report",
     subtitle: scope,
-    year,
   });
 
   if (reportType === "photobook") {
@@ -630,7 +414,7 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
     const items = gallery.slice(0, 12);
     for (let index = 0; index < items.length; index += 2) {
       doc.addPage();
-      addSimplePageHeader(doc, { accent, margin, month, pageWidth, title: "Program Evidence", year });
+      addSimplePageHeader(doc, { accent, margin, pageWidth, title: "Program Evidence" });
       const pair = items.slice(index, index + 2);
       for (let itemIndex = 0; itemIndex < pair.length; itemIndex += 1) {
         const item = pair[itemIndex];
@@ -712,7 +496,7 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
     });
     const narrative = isClosure
       ? "The closure review consolidates delivery achievement, candidate outcomes, unresolved center observations, and the evidence required for final program sign-off."
-      : `${project.name} continues to demonstrate measurable candidate progress across training, certification, and livelihood outcomes. The selected reporting period captures current portfolio highlights for stakeholder communication.`;
+      : `${project.name} continues to demonstrate measurable candidate progress across training, certification, and livelihood outcomes.`;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.setTextColor(71, 85, 105);
@@ -725,7 +509,7 @@ async function generateSupportingReportPdf(reportType, { centers, client, month,
     addSimpleFooter(doc, { client, margin, pageHeight, pageWidth, project, section: report?.title || "Client Report" });
   }
 
-  return finalizeReportPdf(doc, `${client.name}_${project.name}_${month}_${year}_${reportType}`, output);
+  return finalizeReportPdf(doc, `${client.name}_${project.name}_${reportType}`, output);
 }
 
 function buildDownloadableListRows(listType, centers, project) {
@@ -1508,7 +1292,7 @@ async function _generateBatchwiseDetailsPdf({ centers, client, month, output, pr
   return finalizeReportPdf(doc, `${client.name}_${project.name}_${month}_${year}_batchwise_details`, output);
 }
 
-async function generatePlacementReportPdf({ centers, client, month, output, project, year }) {
+async function generatePlacementReportPdf({ centers, client, output, project }) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
@@ -1537,12 +1321,10 @@ async function generatePlacementReportPdf({ centers, client, month, output, proj
     accent,
     client,
     margin,
-    month,
     pageWidth,
     project,
     reportTitle: "Placement Report",
-    subtitle: `${month} ${year} | ${getReportScopeLabel(centers, project)}`,
-    year,
+    subtitle: getReportScopeLabel(centers, project),
   });
 
   autoTable(doc, {
@@ -1586,10 +1368,8 @@ async function generatePlacementReportPdf({ centers, client, month, output, proj
   addSimplePageHeader(doc, {
     accent,
     margin,
-    month,
     pageWidth,
     title: "Placement Pipeline",
-    year,
   });
   autoTable(doc, {
     startY: 86,
@@ -1611,7 +1391,7 @@ async function generatePlacementReportPdf({ centers, client, month, output, proj
     didDrawPage: () => addSimpleFooter(doc, { client, margin, pageHeight, pageWidth, project, section: "Placement Pipeline" }),
   });
 
-  return finalizeReportPdf(doc, `${client.name}_${project.name}_${month}_${year}_placement_report`, output);
+  return finalizeReportPdf(doc, `${client.name}_${project.name}_placement_report`, output);
 }
 
 function addSimpleReportCover(doc, { accent, client, margin, month, pageWidth, project, reportTitle, subtitle, year }) {
@@ -1644,7 +1424,7 @@ function addSimplePageHeader(doc, { accent, margin, month, pageWidth, title, yea
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
-  doc.text(`${month} ${year}`, pageWidth - margin, 30, { align: "right" });
+  if (month && year) doc.text(`${month} ${year}`, pageWidth - margin, 30, { align: "right" });
 }
 
 function addSimpleFooter(doc, { client, margin, pageHeight, pageWidth, project, section }) {

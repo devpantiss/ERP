@@ -6,13 +6,13 @@ import { ClientEmptyState } from "./ClientPageHeader";
 import PageHeading from "../../components/common/PageHeading";
 import SlidePanel from "../../components/common/SlidePanel";
 import { indiaToday } from "../../features/project-finance/projectFinanceModel";
-import { readClientVisitSchedules, saveClientVisitSchedule } from "./clientVisitSchedules";
+import { assignedVisits, readClientVisitSchedules, saveClientVisitSchedule } from "./clientVisitSchedules";
 import { getClientProjects, getStoredClient } from "./clientPortalData";
 
-const dateLabel = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
-const timeLabel = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+import VisitTable from "./VisitTable";
+
 const scheduleField = "block w-full min-w-0 rounded-lg border border-[var(--role-line)] bg-[var(--role-surface)] px-3 py-2.5 text-[var(--role-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--role-accent)]";
-const visitStatuses = new Set(["Scheduled", "Completed", "Cancelled"]);
+const visitStatuses = new Set(["Scheduled", "Confirmed", "Completed", "Cancelled"]);
 
 export default function ClientVisitPlanner() {
   const [, refresh] = useState(0);
@@ -30,13 +30,12 @@ export default function ClientVisitPlanner() {
   }, []);
 
   const client = getStoredClient();
-  const projects = getClientProjects(client.name);
+  const projects = getClientProjects(client.name).filter((project) => !client.projectIds || client.projectIds.includes(project.id));
   const canSchedule = projects.some(({ centers }) => centers.length > 0);
   let clientVisits = [];
   let schedulesUnavailable = false;
   try {
-    clientVisits = readClientVisitSchedules(client.id).filter((visit) =>
-      projects.some((project) => project.id === visit?.projectId && project.centers.some((center) => center.id === visit.centerId)));
+    clientVisits = assignedVisits(readClientVisitSchedules(client.id), projects);
   } catch {
     schedulesUnavailable = true;
   }
@@ -71,9 +70,9 @@ export default function ClientVisitPlanner() {
     {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
     {!projects.length ? <ClientEmptyState /> : <>
       {(errors.length > 0 || schedulesUnavailable) && <p role="status" className="mb-4 text-sm text-[var(--role-muted)]">Some saved visits could not be loaded.</p>}
-      {visits.length ? <div className="grid gap-5">
-        <VisitList heading="Scheduled visits" items={scheduled} projects={projects} />
-        <VisitList heading="Visit history" items={history} projects={projects} />
+      {visits.length ? <div className="grid grid-cols-1 gap-5">
+        <VisitTable empty="No pending schedules." heading="Scheduled visits" items={scheduled} projects={projects} />
+        <VisitTable empty="Confirmed, completed and cancelled visits will appear here." heading="Visit history" items={history} projects={projects} />
       </div> : <section className="client-empty-state">
         <CalendarDays size={32} aria-hidden="true" />
         <h2>{errors.length || schedulesUnavailable ? "No visits available" : "No visits recorded"}</h2>
@@ -106,25 +105,4 @@ export default function ClientVisitPlanner() {
       </form>
     </SlidePanel>}
   </>;
-}
-
-function VisitList({ heading, items, projects }) {
-  return <section aria-label={heading} className="overflow-hidden rounded-2xl border border-[var(--role-line)] bg-[var(--role-panel)]">
-    <h2 className="px-5 pt-4 pb-3">{heading}</h2>
-    {items.length ? <ul className="divide-y divide-[var(--role-line)] border-t border-[var(--role-line)]">
-      {items.map((visit) => <li key={visit.monitoringId || visit.id} className="grid gap-2 px-5 py-4 sm:grid-cols-[1fr_8rem_7rem] sm:items-center">
-        <div className="min-w-0 break-words">
-          <p className="font-medium">{mockDb.centers.byId[visit.centerId]?.name}</p>
-          <p className="text-sm text-[var(--role-muted)]">{projects.find((project) => project.id === visit.projectId)?.name}</p>
-        </div>
-        <div className="text-sm tabular-nums text-[var(--role-muted)]">
-          <time dateTime={visit.date}>{dateLabel.format(new Date(visit.date))}</time>
-          {visit.source === "client" && Number.isFinite(Date.parse(`${visit.date}T${visit.time}:00+05:30`)) && (
-            <time className="mt-1 block" dateTime={`${visit.date}T${visit.time}+05:30`}>{timeLabel.format(new Date(`${visit.date}T${visit.time}:00+05:30`))} IST</time>
-          )}
-        </div>
-        <span className="w-fit rounded-full border border-[var(--role-line)] bg-[var(--role-surface)] px-2.5 py-1 text-xs">{visit.status}</span>
-      </li>)}
-    </ul> : <p className="px-5 pb-4 text-sm text-[var(--role-muted)]">{heading === "Scheduled visits" ? "No visits scheduled." : "No completed or cancelled visits."}</p>}
-  </section>;
 }

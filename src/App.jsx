@@ -26,12 +26,17 @@ const ClientLogin = lazy(() => import("./pages/Client/ClientLogin"));
 const ClientProtectedRoute = lazy(() => import("./pages/Client/ClientProtectedRoute"));
 const ClientDashboard = lazy(() => import("./pages/Client/ClientDashboard"));
 const ClientProjects = lazy(() => import("./pages/Client/ClientProjects"));
-const ClientProjectMedia = lazy(() =>
-  import("./pages/Client/ClientProjects").then((module) => ({ default: module.ClientProjectMedia }))
+const ClientEvents = lazy(() =>
+  import("./pages/Client/ClientProjects").then((module) => ({ default: module.ClientEvents }))
+);
+const ClientGallery = lazy(() =>
+  import("./pages/Client/ClientProjects").then((module) => ({ default: module.ClientGallery }))
 );
 const ClientPerformance = lazy(() => import("./pages/Client/ClientPerformance"));
 const ClientSuccessStory = lazy(() => import("./pages/Client/ClientSuccessStory"));
 const ClientReports = lazy(() => import("./pages/Client/ClientReports"));
+const Meetings = lazy(() => import("./features/meetings/Meetings"));
+const VisitTracker = lazy(() => import("./pages/ProjectLead/VisitTracker"));
 const ClientVisitPlanner = lazy(() => import("./pages/Client/ClientVisitPlanner"));
 const ClientLiveFeed = lazy(() => import("./pages/Client/ClientLiveFeed"));
 const ClientProjectDetail = lazy(() =>
@@ -182,12 +187,13 @@ function App() {
             {/* Client Portal Routes */}
             <Route element={<ClientProtectedRoute />}>
               <Route path="/client" element={<ClientLayout />}>
+                <Route path="meetings" element={<Meetings basePath="/client" />} />
                 <Route index element={<Navigate to="/client/dashboard" replace />} />
                 <Route path="dashboard" element={<ClientDashboard />} />
                 <Route path="projects" element={<ClientProjects />} />
                 <Route path="projects/:projectId" element={<ClientProjectDetail />} />
-                <Route path="events" element={<ClientProjectMedia key="events" view="events" />} />
-                <Route path="gallery" element={<ClientProjectMedia key="gallery" view="gallery" />} />
+                <Route path="events" element={<ClientEvents />} />
+                <Route path="gallery" element={<ClientGallery />} />
                 <Route path="performance" element={<ClientPerformance />} />
                 <Route path="reports" element={<ClientReports />} />
                 <Route path="visit-planner" element={<ClientVisitPlanner />} />
@@ -198,6 +204,7 @@ function App() {
 
             {/* Mobilizer Layout Routes */}
             <Route path="/mobilizer" element={<MobilizerLayout />}>
+              <Route path="meetings" element={<Meetings basePath="/mobilizer" />} />
               <Route path="central-openings" element={<CentralOpenings />} />
               {/* Default page */}
               <Route index element={<MobilizerDashboard />} />
@@ -223,6 +230,7 @@ function App() {
 
             {/* Trainer Layout Routes */}
             <Route path="/trainer" element={<TrainerLayout />}>
+              <Route path="meetings" element={<Meetings basePath="/trainer" />} />
               <Route path="central-openings" element={<CentralOpenings />} />
               <Route index element={<TrainerDashboard />} />
 
@@ -250,6 +258,7 @@ function App() {
 
             {/* Placement Layout Routes */}
             <Route path="/placement-officer" element={<PlacementLayout />}>
+              <Route path="meetings" element={<Meetings basePath="/placement-officer" />} />
               <Route path="central-openings" element={<CentralOpenings />} />
               <Route index element={<PlacementDashboard />} />
 
@@ -274,6 +283,7 @@ function App() {
             </Route>
 
             <Route path="/project-head" element={<AdminLayout />}>
+              <Route path="meetings" element={<Meetings basePath="/project-head" />} />
               <Route path="central-openings" element={<CentralOpenings />} />
               <Route path="procurement" element={<AdminProcurement />} />
               <Route path="employees/:employeeId/performance" element={<EmployeeMonthlyReport />} />
@@ -289,6 +299,7 @@ function App() {
               <Route path="qc-audits" element={<ProjectLeadOperations key="audits" kind="audits" />} />
             </Route>
             <Route path="/center-incharge" element={<AdminLayout role="center" />}>
+              <Route path="meetings" element={<Meetings basePath="/center-incharge" />} />
               <Route path="central-openings" element={<CentralOpenings />} />
               <Route path="procurement" element={<AdminProcurement />} />
               <Route path="alerts" element={<OperationalAlerts level="center" />} />
@@ -370,7 +381,9 @@ function App() {
 
             {/* Super Admin Layout Routes */}
             <Route path="/super-admin" element={<SuperAdminLayout />}>
+              <Route path="meetings" element={<Meetings basePath="/super-admin" />} />
               <Route path="procurement" element={<AdminProcurement />} />
+              <Route path="client-visits" element={<VisitTracker superAdmin />} />
               <Route path="project-lead-monitoring" element={<EmployeeLeaderboard pageTitle="Project Lead Performance" projectLeads />} />
               <Route path="project-lead-monitoring/:employeeId" element={<EmployeeMonthlyReport key="project-lead-performance" projectLead />} />
               <Route path="project-lead-work" element={<ProjectLeadMonitoring />} />

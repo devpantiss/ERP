@@ -5,6 +5,7 @@ import { CLIENT_DOCK_ITEMS, ROLE_NAVIGATION, getMobileNavigation } from "./roleN
 const originalPaths = {
   "trainer": [
     "/trainer/central-openings",
+    "/trainer/meetings",
     "/trainer/dashboard",
     "/trainer/teaching-management",
     "/trainer/exposure-visits",
@@ -17,6 +18,7 @@ const originalPaths = {
   ],
   "mobilizer": [
     "/mobilizer/central-openings",
+    "/mobilizer/meetings",
     "/mobilizer/dashboard",
     "/mobilizer/community-engagement",
     "/mobilizer/student-enrollment",
@@ -30,6 +32,7 @@ const originalPaths = {
   ],
   "placement": [
     "/placement-officer/central-openings",
+    "/placement-officer/meetings",
     "/placement-officer/dashboard",
     "/placement-officer/company-database",
     "/placement-officer/job-openings",
@@ -45,6 +48,7 @@ const originalPaths = {
     "/placement-officer/profile"
   ],
   "project": [
+    "/project-head/meetings",
     "/project-head/dashboard",
     "/admin/project-details-reports",
     "/admin/invoices",
@@ -77,6 +81,7 @@ const originalPaths = {
     "/super-admin/employee-performance",
     "/super-admin/alerts",
     "/super-admin/project-details",
+    "/super-admin/client-visits",
     "/super-admin/live-feed",
     "/super-admin/approvals/tour",
     "/super-admin/approvals/leave",
@@ -93,6 +98,7 @@ const originalPaths = {
     "/super-admin/create-projects",
     "/super-admin/settings",
     "/super-admin/profile",
+    "/super-admin/meetings",
     "/super-admin/dashboard"
   ],
   "executive": [
@@ -114,6 +120,7 @@ const originalPaths = {
     "/executive/profile"
   ],
   "client": [
+    "/client/meetings",
     "/client/dashboard",
     "/client/projects",
     "/client/events",
@@ -125,6 +132,7 @@ const originalPaths = {
   ],
   "center": [
     "/center-incharge/central-openings",
+    "/center-incharge/meetings",
     "/center-incharge/dashboard",
     "/center-incharge/alerts",
     "/center-incharge/team",

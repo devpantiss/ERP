@@ -163,7 +163,7 @@
   color: var(--details-text);
 }
 
-.project-section-nav :is(button, a)[aria-pressed="true"] {
+.project-section-nav button:is([aria-pressed="true"], [aria-selected="true"]) {
   border-color: color-mix(in srgb, var(--details-accent) 25%, transparent);
   background: var(--role-soft, var(--details-canvas));
   color: var(--details-accent);

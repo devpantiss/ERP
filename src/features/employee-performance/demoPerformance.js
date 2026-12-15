@@ -19,9 +19,9 @@ const activities = {
 const records = (items) => ({ byId: Object.fromEntries(items.map((item) => [item.id, item])) });
 
 export function demoPerformanceProfile(db, employee, projectIds, { targets = [], today }) {
-  if (!/^EMP-00(0[1-9]|1[0-3])$/.test(employee.id)
+  if ((!employee.demo && !/^EMP-00(0[1-9]|1[0-3])$/.test(employee.id))
     || !projectIds.length
-    || projectIds.some((id) => !/^PRJ-000[123]$/.test(id))
+    || projectIds.some((id) => !db.projects.byId[id]?.demo && !/^PRJ-000[123]$/.test(id))
     || targets.some((target) => target.empId === employee.id)) return null;
 
   const role = (employee.roleIds || []).map((id) => db.roles.byId[id]?.code).find((code) => activities[code]);
@@ -55,7 +55,10 @@ export function demoPerformanceProfile(db, employee, projectIds, { targets = [],
       marks.push({ ...scope, id: `${id}-attendance-${i}`, date, subjectType: "EMPLOYEE", subjectId: employee.id, status: i === absentDay ? "ABSENT" : i === (absentDay + 3) % 16 ? "LATE" : "PRESENT", punchIn: i === absentDay ? null : { time: "09:00" }, punchOut: i === absentDay ? null : { time: "17:30" } });
       if (role === "CENTER_INCHARGE") marks.push({ ...scope, id: `${id}-candidate-${i}`, date, subjectType: "CANDIDATE", subjectId: `${id}-candidate`, status: i === absentDay ? "ABSENT" : "PRESENT" });
     }
-    for (const [date, type, title] of activities[role]) {
+    const work = activities[role];
+    for (const [date, type, title] of [...work, ...[
+      [2, "review", "Monthly work plan"], [8, "review", "Team progress review"], [14, "review", "Action follow-up"],
+    ].slice(0, 5 - work.length)]) {
       events.push({ ...scope, id: `${id}-${date}`, date: dateOf(date), type, title, status: type === "report" ? "SUBMITTED" : "COMPLETED", complete: true, hours: 4 + (seed + index) % 4, placedIds: [`${id}-placement-${date}`] });
     }
     if (role === "CENTER_INCHARGE") batches.push({ ...scope, id: `${id}-batch`, completedOn: dateOf(21), status: "COMPLETED", code: "Sample batch" });

@@ -1,3 +1,4 @@
+import { mockDb } from "../../mock-db";
 import { useEffect, useRef, useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import Webcam from "react-webcam";
@@ -58,7 +59,10 @@ const MobilizerAttendance = () => {
 
   useEffect(() => {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    setAttendance(stored);
+    const samples = Object.values(mockDb.attendance.byId)
+      .filter((record) => record.demo && record.subjectId === "EMP-0003")
+      .map(({ date, punchIn, punchOut }) => [date, { punchIn, punchOut }]);
+    setAttendance({ ...Object.fromEntries(samples), ...stored });
   }, []);
 
   const saveAttendance = (data) => {

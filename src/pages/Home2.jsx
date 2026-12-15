@@ -45,6 +45,7 @@ export default function Home2() {
   function handleSubmit(event) {
     event.preventDefault();
     if (id === "kovon" && pw === "1234") {
+      sessionStorage.setItem("staffWorkspace", ROLE_ROUTE[role].split("/")[1]);
       window.location.href = ROLE_ROUTE[role];
     } else {
       setErr("The ID or password is incorrect. Please try again.");

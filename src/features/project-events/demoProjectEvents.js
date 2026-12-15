@@ -7,7 +7,7 @@ const examples = [
 ];
 
 export function demoProjectEvents(db, projectId, centers) {
-  if (!/^PRJ-000[123]$/.test(projectId)) return [];
+  if (!db.projects?.byId[projectId]?.demo && !/^PRJ-000[123]$/.test(projectId)) return [];
   return centers.flatMap((center) => {
     const batch = Object.values(db.batches.byId).find((row) => row.projectId === projectId && row.centerId === center.id);
     return examples.map((example) => ({

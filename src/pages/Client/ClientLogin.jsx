@@ -63,6 +63,7 @@ export default function ClientLogin() {
         signedInAt: new Date().toISOString(),
       })
     );
+    sessionStorage.removeItem("staffWorkspace");
     navigate("/client/dashboard");
   };
 

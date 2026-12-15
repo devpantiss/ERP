@@ -15,7 +15,7 @@ export const WORKFLOWS = {
   visits: {
     title: "Client Visit Tracking", description: "Plan client visits and record outcomes across your training centers.",
     action: "Schedule visit", empty: "No client visits scheduled", hint: "Schedule the next visit to keep center teams prepared.",
-    statuses: ["Scheduled", "Completed", "Cancelled"],
+    statuses: ["Scheduled", "Confirmed", "Completed", "Cancelled"],
     fields: [{ key: "title", label: "Client / organization", required: true }, { key: "contact", label: "Contact person", required: true }, { key: "date", label: "Visit date", type: "date", required: true }, { key: "purpose", label: "Visit purpose", required: true }, { key: "notes", label: "Outcomes and follow-up", type: "textarea" }],
   },
   reports: {

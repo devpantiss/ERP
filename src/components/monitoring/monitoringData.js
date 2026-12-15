@@ -34,7 +34,7 @@ export function buildOperationalAlerts({ projects, batches, employees, attendanc
   batches.filter((batch) => !["COMPLETED", "CANCELLED", "CLOSED"].includes(batch.status)).forEach((batch) => deadline(`batch-${batch.id}`, "Batch completion delayed", batch.endDate, batch.code, batch.centerId, batch.projectId));
   records.forEach((record) => {
     if (record.kind === "audits" && record.status !== "Closed") deadline(`audit-${record.id}`, record.title, record.dueDate, "QC corrective action", record.centerId, record.projectId);
-    if (record.kind === "visits" && record.status === "Scheduled") deadline(`visit-${record.id}`, record.title, record.date, "Client visit", record.centerId, record.projectId);
+    if (record.kind === "visits" && ["Scheduled", "Confirmed"].includes(record.status)) deadline(`visit-${record.id}`, record.title, record.date, "Client visit", record.centerId, record.projectId);
   });
   for (const project of projects) {
     if (["COMPLETED", "CANCELLED", "CLOSED"].includes(project.status?.toUpperCase())) continue;

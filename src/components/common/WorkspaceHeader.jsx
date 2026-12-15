@@ -1,3 +1,4 @@
+import MeetingBell from "../../features/meetings/MeetingBell";
 import { PRODUCT_BRAND } from "../../config/brand";
 import BrandMark from "./BrandMark";
 import { Link, useLocation } from "react-router-dom";
@@ -26,7 +27,8 @@ export default function WorkspaceHeader({ role, basePath }) {
       <div className="workspace-location" aria-label="Current workspace">
         <span>{role}</span><ChevronRight size={13} aria-hidden="true" /><span className="workspace-location-current">{label}</span>
       </div>
-      <span className="workspace-role-badge"><i aria-hidden="true" />{role}</span>
+      <MeetingBell basePath={basePath} />
+      <span className="workspace-role-badge" style={{ marginLeft: 0 }}><i aria-hidden="true" />{role}</span>
     </header>
   );
 }

@@ -21,7 +21,7 @@ export default function GroupedRoleSidebar({ role, title, logoutPath = "/", onLo
         </header>
         <GroupedNavigation key={role} groups={ROLE_NAVIGATION[role]} label={`${title} navigation`} collapsed={collapsed} onExpand={() => setCollapsed(false)} />
         <footer className="grouped-sidebar-footer">
-          <Link to={logoutPath} onClick={onLogout} title="Log out" className="grouped-nav-link"><LogOut size={18} aria-hidden="true" /><span className="perf-sidebar-label">Log Out</span></Link>
+          <Link to={logoutPath} onClick={onLogout ?? (() => sessionStorage.removeItem("staffWorkspace"))} title="Log out" className="grouped-nav-link"><LogOut size={18} aria-hidden="true" /><span className="perf-sidebar-label">Log Out</span></Link>
           <span className="perf-sidebar-label grouped-sidebar-caption"><span>{PRODUCT_BRAND.name}</span><small>{PRODUCT_BRAND.initiative}</small></span>
         </footer>
       </div>

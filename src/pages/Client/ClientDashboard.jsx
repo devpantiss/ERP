@@ -1,14 +1,9 @@
-import MetricCard from "../../components/common/MetricCard";
 import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   Award,
-  Building2,
-  FolderKanban as FolderIcon,
-  Users,
-  BriefcaseBusiness,
   CalendarDays,
   Clock3,
   IndianRupee,
@@ -80,13 +75,6 @@ export default function ClientDashboard() {
         description="Review project delivery, training outcomes, placement progress, and upcoming milestones across your portfolio."
         action={{ to: "/client/reports", label: "Explore reports" }}
       />
-
-      <div className="client-portfolio-stats">
-        <ClientPortfolioStat icon={FolderIcon} label="Portfolio projects" value={projects.length} caption="Across your portfolio" />
-        <ClientPortfolioStat icon={Building2} label="Training centers" value={projects.reduce((total, project) => total + getProjectSummary(project).centers, 0)} caption="Connected delivery network" />
-        <ClientPortfolioStat icon={Users} label="Candidates enrolled" value={deliveryMetrics.metrics.find((metric) => metric.id === "enrolled")?.actual || 0} caption="Across assigned projects" />
-        <ClientPortfolioStat icon={BriefcaseBusiness} label="Candidates placed" value={deliveryMetrics.metrics.find((metric) => metric.id === "placed")?.actual || 0} caption="Recorded placement outcomes" />
-      </div>
 
       <section className="overflow-hidden rounded-3xl border border-violet-200/10 bg-[#12071f]/80 shadow-xl shadow-black/20">
         <div className="border-b border-white/10 p-5 md:flex md:items-end md:justify-between">
@@ -638,10 +626,6 @@ function TargetDonut({ metrics, percentage }) {
 
 export function Header(props) {
   return <ClientPageHeader {...props} />;
-}
-
-function ClientPortfolioStat({ icon: Icon, label, value, caption }) {
-  return <MetricCard title={label} icon={<Icon size={18} />} value={formatNumber(value)} detail={caption} />;
 }
 
 export function Stat({ icon: Icon, label, value, caption }) {

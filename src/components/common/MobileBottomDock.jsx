@@ -238,7 +238,7 @@ const MobileBottomDock = ({
 
               {/* Logout */}
               <div className="mobile-drawer__divider" />
-              <Link to={logoutPath} onClick={onLogout} className="mobile-drawer__item text-red-400">
+              <Link to={logoutPath} onClick={onLogout ?? (() => sessionStorage.removeItem("staffWorkspace"))} className="mobile-drawer__item text-red-400">
                 <LogOut size={18} />
                 <span>Log Out</span>
               </Link>

@@ -1,7 +1,7 @@
 import { mockDb } from "../../mock-db";
 import { batchEnrollments, issuedCertificate } from "../../utils/certificationDocuments";
 import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -19,7 +19,6 @@ import {
   GraduationCap,
   MapPin,
   Search,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -58,21 +57,28 @@ export default function ClientProjects() {
   );
 }
 
-export function ClientProjectMedia({ view }) {
+function clientMediaLinks(project, center) {
+  const search = new URLSearchParams({ projectId: project.id, centerId: center.id });
+  return [
+    ["events", "Events", CalendarDays, `/client/events?${search}`],
+    ["gallery", "Gallery", Eye, "/client/gallery"],
+  ];
+}
+
+export function ClientEvents() {
   const projects = getClientProjects(getStoredClient().name);
   const [query, setQuery] = useSearchParams();
   const projectId = query.get("projectId");
   const project = projectId ? projects.find(({ id }) => id === projectId) : projects.length === 1 ? projects[0] : null;
   const center = project?.centers.find(({ id }) => id === query.get("centerId"));
-  const isEvents = view === "events";
   const eventCenters = center ? [center] : project?.centers;
   const fieldClass = "min-h-11 w-full rounded-lg border border-[var(--role-line)] bg-[var(--role-surface)] px-3 text-[var(--role-text)] focus-visible:outline-2 focus-visible:outline-[var(--role-accent)]";
 
-  return <section className={isEvents ? "project-detail-dashboard" : "space-y-5"}>
+  return <section className="project-detail-dashboard">
     <ClientPageHeader
-      title={isEvents ? "Events" : "Gallery"}
+      title="Events"
       eyebrow="Project Insights"
-      action={isEvents && project ? {
+      action={project ? {
         label: center ? "Center details" : "Project details",
         to: `/client/projects/${encodeURIComponent(project.id)}${center ? `?${new URLSearchParams({ centerId: center.id })}` : ""}`,
       } : undefined}
@@ -88,19 +94,15 @@ export function ClientProjectMedia({ view }) {
         <label className="grid min-w-0 gap-2 text-sm">Training center
           <select className={fieldClass} value={center?.id || ""} disabled={!project?.centers.length}
             onChange={(event) => setQuery(event.target.value ? { projectId: project.id, centerId: event.target.value } : { projectId: project.id })}>
-            <option value="" disabled={!isEvents}>{isEvents ? "All centers" : "Choose a center"}</option>
+            <option value="">All centers</option>
             {project?.centers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
       </div>
-      {isEvents && project ? <>
+      {project ? <>
         <ProjectEventsTable key={`${project.id}:${center?.id || "all"}`} projectId={project.id} centers={eventCenters} clientView />
         {center && <ClientCenterEvidence key={center.id} project={project} centerId={center.id} />}
-      </> : center ? <CenterGallery key={center.id} project={project} center={center} />
-        : <p className="px-4 text-sm text-[var(--role-muted)]">
-          {project && !project.centers.length ? "No centers are assigned to this project."
-            : isEvents ? "Choose an assigned project to view its events." : "Choose a project and center to view gallery evidence."}
-        </p>}
+      </> : <p className="px-4 text-sm text-[var(--role-muted)]">Choose an assigned project to view its events.</p>}
     </>}
   </section>;
 }
@@ -110,12 +112,6 @@ const clientProjectViews = [
   ["delivery", "Delivery & Impact", TrendingUp],
 ];
 
-const clientCenterViews = (eventsUrl) => [
-  ["roster", "Candidate Roster", Users],
-  ["events", "Events", CalendarDays, eventsUrl],
-  ["gallery", "Gallery", Eye],
-];
-
 export function ClientProjectDetail() {
   const { projectId } = useParams();
   const [query, setQuery] = useSearchParams();
@@ -123,9 +119,10 @@ export function ClientProjectDetail() {
   const page = useRef(null);
   const project = getClientProjects(getStoredClient().name).find(({ id }) => id === projectId);
   const center = project?.centers.find(({ id }) => id === query.get("centerId"));
-  const eventsUrl = center ? `/client/events?${new URLSearchParams({ projectId: project.id, centerId: center.id })}` : null;
-  const views = center ? clientCenterViews(eventsUrl) : clientProjectViews;
+  const mediaLinks = center ? clientMediaLinks(project, center) : [];
+  const views = center ? [["roster", "Candidate Roster", Users], ...mediaLinks] : clientProjectViews;
   const requested = query.get("view");
+  const linkedMediaView = mediaLinks.find(([id]) => id === requested);
   const active = views.some(([id]) => id === requested) ? requested : views[0][0];
   const locationKey = center?.id || project?.id;
   const backToProjects = () => navigate("/client/projects");
@@ -140,7 +137,7 @@ export function ClientProjectDetail() {
     </section>;
   }
 
-  if (requested === "events" && eventsUrl) return <Navigate to={eventsUrl} replace />;
+  if (linkedMediaView) return <Navigate to={linkedMediaView[3]} replace />;
 
   function openView(view) {
     const nextQuery = new URLSearchParams(query);
@@ -173,7 +170,6 @@ export function ClientProjectDetail() {
           onBatchSelect={(batchId) => setQuery({ centerId: center.id, view: "roster", batchId }, { replace: true })}
         />
       </div>}
-      {active === "gallery" && <CenterGallery key={center.id} project={project} center={center} />}
     </section>
   );
 }
@@ -1464,9 +1460,9 @@ function buildClientEvidenceMedia(prefix, index, month, dayStart) {
 }
 
 function buildClientPlacementDrives(project, center) {
-  const companies = ["Tata Steel", "Jindal Steel", "L&T Construction"];
-  const driveTitles = ["Hiring Drive", "Apprenticeship Selection Drive", "Walk-in Interview Drive"];
-  return Array.from({ length: 3 }, (_, index) => {
+  const companies = ["Tata Steel", "Jindal Steel", "L&T Construction", "Coastal Retail", "Sunrise Systems"];
+  const driveTitles = ["Hiring Drive", "Apprenticeship Selection Drive", "Walk-in Interview Drive", "Campus Interview", "Recruitment Day"];
+  return Array.from({ length: companies.length }, (_, index) => {
     const batch = center.batches[index % Math.max(center.batches.length, 1)] || {
       label: `Batch ${index + 1}`,
       track: center.jobRoles?.[index % Math.max(center.jobRoles?.length || 1, 1)] || "General Duty Assistant",
@@ -1500,9 +1496,9 @@ function buildClientPlacementDrives(project, center) {
 }
 
 function buildClientExposureVisits(project, center) {
-  const locations = ["Industrial safety lab", "Manufacturing unit", "Employer workshop"];
-  const visitNames = ["Safety Practice Exposure Visit", "Production Line Exposure Visit", "Employer Readiness Visit"];
-  return Array.from({ length: 3 }, (_, index) => {
+  const locations = ["Industrial safety lab", "Manufacturing unit", "Employer workshop", "Logistics hub", "Solar training facility"];
+  const visitNames = ["Safety Practice Exposure Visit", "Production Line Exposure Visit", "Employer Readiness Visit", "Warehouse Operations Tour", "Renewable Energy Workshop"];
+  return Array.from({ length: locations.length }, (_, index) => {
     const batch = center.batches[index % Math.max(center.batches.length, 1)] || {
       label: `Batch ${index + 1}`,
       track: center.jobRoles?.[index % Math.max(center.jobRoles?.length || 1, 1)] || "General Duty Assistant",
@@ -1908,92 +1904,63 @@ const CLIENT_GALLERY_ASSETS = [
   },
 ];
 
-function buildClientGalleryItems(project, center) {
-  return CLIENT_GALLERY_ASSETS.map((asset, index) => ({
-    ...asset,
-    id: `${project.id}-${center.id}-client-gallery-${index}`,
-    projectName: project.name,
-    centerName: center.name,
-    location: center.location,
-    capturedBy:
-      index % 3 === 0
-        ? center.manager
-        : index % 3 === 1
-          ? "Training team"
-          : "Client reporting team",
-    capturedOn: formatDate(
-      new Date(
-        2026,
-        (index + center.name.length) % 12,
-        4 + ((index * 3 + center.location.length) % 21)
-      )
-        .toISOString()
-        .slice(0, 10)
-    ),
-  }));
-}
+const categories = ["All", ...new Set(CLIENT_GALLERY_ASSETS.map((item) => item.category))];
 
-function CenterGallery({ project, center }) {
+export function ClientGallery() {
+  const galleryId = useId();
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
-  const galleryItems = useMemo(
-    () => buildClientGalleryItems(project, center),
-    [project, center]
-  );
-  const categories = useMemo(
-    () => ["All", ...Array.from(new Set(galleryItems.map((item) => item.category)))],
-    [galleryItems]
-  );
-  const visibleItems = useMemo(
-    () =>
-      activeCategory === "All"
-        ? galleryItems
-        : galleryItems.filter((item) => item.category === activeCategory),
-    [activeCategory, galleryItems]
-  );
+  const visibleItems = activeCategory === "All"
+    ? CLIENT_GALLERY_ASSETS
+    : CLIENT_GALLERY_ASSETS.filter((item) => item.category === activeCategory);
+  const activeIndex = categories.indexOf(activeCategory);
+
+  function handleTabKeyDown(event) {
+    const lastIndex = categories.length - 1;
+    let nextIndex;
+    switch (event.key) {
+      case "ArrowLeft": nextIndex = activeIndex === 0 ? lastIndex : activeIndex - 1; break;
+      case "ArrowRight": nextIndex = activeIndex === lastIndex ? 0 : activeIndex + 1; break;
+      case "Home": nextIndex = 0; break;
+      case "End": nextIndex = lastIndex; break;
+      default: return;
+    }
+    event.preventDefault();
+    setActiveCategory(categories[nextIndex]);
+    event.currentTarget.querySelectorAll('[role="tab"]')[nextIndex]?.focus();
+  }
 
   return (
-    <section className="rounded-3xl border border-violet-200/10 bg-[#12071f]/80 p-5 shadow-xl shadow-black/20">
-      <div className="mb-5 flex flex-col gap-4 border-b border-violet-200/10 pb-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-200">
-            <Sparkles size={14} />
-            Project gallery
-          </div>
-          <h2 className="mt-3 text-2xl font-semibold text-white">Report Evidence Gallery</h2>
-          <p className="mt-1 text-sm text-white/45">
-            {project.name} • {center.name}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                activeCategory === category
-                  ? "border-violet-400/40 bg-violet-500 text-white"
-                  : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+    <section className="project-detail-dashboard">
+      <ClientPageHeader title="Gallery" eyebrow="Project Insights" />
+      <div role="tablist" aria-label="Photo categories" className="project-section-nav project-section-nav--secondary" onKeyDown={handleTabKeyDown}>
+        {categories.map((category, index) => (
+          <button
+            key={category}
+            type="button"
+            role="tab"
+            id={`${galleryId}-tab-${index}`}
+            aria-controls={`${galleryId}-photos`}
+            aria-selected={index === activeIndex}
+            tabIndex={index === activeIndex ? 0 : -1}
+            onClick={() => setActiveCategory(category)}
+          >
+            {category}
+          </button>
+        ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div role="tabpanel" id={`${galleryId}-photos`} aria-labelledby={`${galleryId}-tab-${activeIndex}`} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibleItems.map((item) => (
           <button
             type="button"
-            key={item.id}
+            key={item.src}
             onClick={() => setSelectedItem(item)}
             className="client-media-surface group relative h-64 overflow-hidden rounded-[20px] border border-white/10 bg-black/20 text-left shadow-[0_18px_50px_rgba(2,6,23,0.28)] transition hover:-translate-y-0.5 hover:border-violet-400/40 focus:outline-none focus:ring-2 focus:ring-violet-300/50 sm:h-60 xl:h-56"
           >
             <img
               src={item.src}
-              alt={`${item.title} for ${item.centerName}`}
+              alt={item.title}
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               loading="lazy"
             />
@@ -2006,7 +1973,7 @@ function CenterGallery({ project, center }) {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4">
               <p className="text-sm font-semibold text-white">{item.title}</p>
               <p className="mt-1 text-xs text-slate-300">
-                {item.stage} • {item.capturedOn}
+                {item.stage}
               </p>
             </div>
           </button>
@@ -2066,7 +2033,7 @@ function ClientGalleryDrawer({ item, onClose }) {
             <div className="min-w-0">
               <h3 className="truncate text-xl font-semibold text-white">{item.title}</h3>
               <p className="mt-0.5 truncate text-xs text-slate-400">
-                {item.projectName} • {item.centerName}
+                {item.category} • {item.stage}
               </p>
             </div>
           </div>
@@ -2096,24 +2063,8 @@ function ClientGalleryDrawer({ item, onClose }) {
               <img
                 src={item.src}
                 alt={`${item.title} preview`}
-                className="max-h-[52vh] w-auto max-w-full rounded-lg object-contain shadow-[0_18px_45px_rgba(0,0,0,0.35)]"
+                className="max-h-[72vh] w-auto max-w-full rounded-lg object-contain shadow-[0_18px_45px_rgba(0,0,0,0.35)]"
               />
-            </div>
-          </div>
-
-          <div className="border-t border-white/10 bg-[#080d1a] p-5">
-            <div className={`mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] ${theme.sectionLabel}`}>
-              <FileText size={14} />
-              Event details
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <ClientGalleryMetaRow label="Captured on" value={item.capturedOn} />
-              <ClientGalleryMetaRow label="Category" value={item.category} />
-              <ClientGalleryMetaRow label="Location" value={item.location} />
-              <ClientGalleryMetaRow label="Captured by" value={item.capturedBy} />
-              <ClientGalleryMetaRow label="Project" value={item.projectName} />
-              <ClientGalleryMetaRow label="Center" value={item.centerName} />
-              <ClientGalleryMetaRow label="Stage" value={item.stage} />
             </div>
           </div>
         </div>
