@@ -27,7 +27,7 @@ function AlertRow({ alert, project, center, onView }) {
     <th role="rowheader" scope="row">
       <div className="alerts-subject">
         <Icon size={17} aria-hidden="true" />
-        <div><span>{alert.title}</span><small>{typeNames[alert.category] || alert.category}</small></div>
+        <div><span>{alert.title}</span><small>{alert.demo && <span className="alerts-demo-label">Demo</span>}{typeNames[alert.category] || alert.category}</small></div>
       </div>
     </th>
     <td role="cell" className="alerts-scope">{project?.name || "Assigned scope"}{center && <small>{center.name}</small>}</td>
@@ -76,11 +76,12 @@ function AlertList({ items, grouped, projectFor, centerFor, caption, onView }) {
   });
 }
 
-export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, embedded, projects, centers, level, storageUnavailable, selectedProjectId, userId }) {
+export default function AlertsWorkspace({ alerts: open, resolvedAlerts: resolved, samples = [], onResolve, embedded, projects, centers, level, storageUnavailable, selectedProjectId, userId }) {
   const filterId = useId();
   const [grouped, setGrouped] = useState(false);
   const panelId = useId();
   const activeTab = grouped ? "category" : "all";
+  const [includeDemo, setIncludeDemo] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [status, setStatus] = useState("open");
   const [category, setCategory] = useState("");
@@ -96,6 +97,9 @@ export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, emb
     if (notice) queueHeading.current?.focus();
   }, [notice]);
 
+  const examples = includeDemo ? samples : [];
+  const alerts = [...open, ...examples.filter((item) => !item.resolution)];
+  const resolvedAlerts = [...resolved, ...examples.filter((item) => item.resolution)];
   const rows = status === "resolved" ? resolvedAlerts : alerts;
   const centerFor = (alert) => centers.find((center) => center.id === alert.centerId);
   const projectFor = (alert) => projects.find((project) => project.id === (alert.projectId || centerFor(alert)?.projectId));
@@ -103,7 +107,7 @@ export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, emb
   const filtered = rows.filter((alert) => (!category || alert.category === category)
     && (!severity || (severity === "overdue" ? missed(alert) : !missed(alert)))
     && (!projectId || projectFor(alert)?.id === projectId)
-    && `${alert.title} ${alert.detail} ${projectFor(alert)?.name || ""} ${centerFor(alert)?.name || ""}`.toLowerCase().includes(search))
+    && `${alert.demo ? "demo " : ""}${alert.title} ${alert.detail} ${projectFor(alert)?.name || ""} ${centerFor(alert)?.name || ""}`.toLowerCase().includes(search))
     .sort((a, b) => (sort === "priority" ? urgency(a) - urgency(b) : 0)
       || (sort === "newest" ? (b.date || "").localeCompare(a.date || "") : (a.date || "9999").localeCompare(b.date || "9999")));
 
@@ -147,6 +151,11 @@ export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, emb
       <div><Heading>{embedded ? "Project alerts" : "Alerts"}</Heading><p>{selectedProject?.name || `${roleNames[level]} · Assigned ${level === "center" ? "center" : "projects"}`}</p></div>
       {!embedded && <Link className="alerts-link" to={selectedProjectId ? `${projectPath}?projectId=${encodeURIComponent(selectedProjectId)}` : projectPath}>Project details <ArrowUpRight size={15} aria-hidden="true" /></Link>}
     </div>
+
+    {samples.length > 0 && <label className="alerts-demo-toggle">
+      <input type="checkbox" checked={includeDemo} onChange={(event) => setIncludeDemo(event.target.checked)} />
+      Include demo alerts
+    </label>}
 
     <div className="alerts-queue-metrics" role="group" aria-label="Filter by alert queue">
       {summaries.map(([label, count, Icon, queue, nextCategory, nextSeverity]) => <button key={label} type="button"
@@ -239,7 +248,7 @@ function AlertDetails({ alert, project, center, actorLabel, userId, onClose, onR
 
   return <SlidePanel open managedFocus portal title="Alert details" width="lg" onClose={onClose}>
     <div className="alerts-detail">
-      <header><p>{typeNames[alert.category] || alert.category}</p><AlertStatus alert={alert} /><h2>{alert.title}</h2></header>
+      <header><p>{alert.demo && "Demo · "}{typeNames[alert.category] || alert.category}</p><AlertStatus alert={alert} /><h2>{alert.title}</h2></header>
       <dl className="alerts-detail-context">
         <div><dt>Project</dt><dd>{project?.name || "Assigned scope"}</dd></div>
         <div><dt>Center</dt><dd>{center?.name || "Project-wide"}</dd></div>
@@ -247,7 +256,10 @@ function AlertDetails({ alert, project, center, actorLabel, userId, onClose, onR
       </dl>
       <section><h3>Why this was flagged</h3><p>{alert.detail}</p></section>
       {error && <p className="alerts-data-warning" role="alert">{error}</p>}
-      {alert.href ? <section className="alerts-resolution">
+      {alert.demo ? <section className="alerts-resolution">
+        <h3>Demo alert</h3>
+        <p>{alert.resolution?.note || "This example is read-only. No action is required."}</p>
+      </section> : alert.href ? <section className="alerts-resolution">
         <h3>Resolve in workflow</h3>
         <p>Complete the required action in the linked workflow. This alert clears when the source record is updated.</p>
         <Link className="alerts-primary" to={alert.href}>{alert.category === "Approval" ? "Open approval" : "Open workflow"} <ArrowUpRight size={16} aria-hidden="true" /></Link>

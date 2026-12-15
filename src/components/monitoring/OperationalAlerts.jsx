@@ -1,5 +1,6 @@
 import { operationApprovalRows } from "../../pages/shared/operationsApprovalWorkflow";
 import { readLeaveRequests } from "../../pages/shared/leaveWorkflow";
+import { demoAlerts } from "./demoAlerts";
 import AlertsWorkspace from "./AlertsWorkspace";
 import { useProjectExecutionStore } from "../../features/project-finance/projectExecutionStore";
 import { projectActuals } from "../../features/project-finance/projectFinanceModel";
@@ -98,5 +99,6 @@ export default function OperationalAlerts({ level = "center", compact = false, d
     </section>;
   }
   if (compact) return <section className="lead-workspace monitoring-preview" aria-label="Alerts"><div><Bell size={20} /><div><h2>Alerts <span className="lead-status">{alerts.length}</span></h2><p>{alerts.filter((alert) => alert.severity === "Warning").length} warnings · {alerts.filter((alert) => ["Deadline missed", "Overdue"].includes(alert.severity)).length} missed deadlines · {alerts.filter((alert) => alert.category === "Performance").length} employee performance flags</p></div></div><Link to={href}>View alerts <ArrowUpRight size={16} /></Link></section>;
-  return <AlertsWorkspace key={selectedProjectId || "all"} userId={user.id} alerts={alerts} resolvedAlerts={allAlerts.filter((alert) => alert.resolution)} onResolve={resolve} embedded={embedded} projects={projects} centers={centers} level={level} storageUnavailable={storageUnavailable} selectedProjectId={selectedProjectId} />;
+  const samples = demoAlerts(openProjectIds, centers);
+  return <AlertsWorkspace samples={samples} key={selectedProjectId || "all"} userId={user.id} alerts={alerts} resolvedAlerts={allAlerts.filter((alert) => alert.resolution)} onResolve={resolve} embedded={embedded} projects={projects} centers={centers} level={level} storageUnavailable={storageUnavailable} selectedProjectId={selectedProjectId} />;
 }

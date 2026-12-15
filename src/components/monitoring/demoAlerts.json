@@ -1,0 +1,72 @@
+{
+  "projectId": "PRJ-0001",
+  "centerId": "CTR-0001",
+  "alerts": [
+    {
+      "id": "assessment-roster",
+      "category": "Approval",
+      "title": "Assessment roster awaiting sign-off",
+      "detail": "The training team submitted 28 candidates for the next assessment. Review the roster before the assessor confirms the visit.",
+      "severity": "Pending approval",
+      "days": 2
+    },
+    {
+      "id": "trainer-cover",
+      "category": "Staffing",
+      "title": "Evening batch needs a substitute trainer",
+      "detail": "The assigned trainer is on leave for two sessions. Confirm a substitute for the practical modules.",
+      "severity": "Action required",
+      "days": 1
+    },
+    {
+      "id": "invoice-evidence",
+      "category": "Invoice",
+      "title": "Attendance annexure missing from invoice",
+      "detail": "The second tranche invoice is missing the signed attendance register for three training days. Attach it before finance review.",
+      "severity": "Deadline missed",
+      "days": -3
+    },
+    {
+      "id": "placement-target",
+      "category": "Delivery",
+      "title": "Six placements short of the monthly target",
+      "detail": "The team has confirmed 24 of 30 placements. Review the remaining employer interviews and offer letters.",
+      "severity": "Warning",
+      "days": 5
+    },
+    {
+      "id": "site-visit",
+      "category": "Delay",
+      "title": "Lab readiness visit overdue",
+      "detail": "The equipment inspection was due two days ago. Confirm the revised visit date and assign a reviewer.",
+      "severity": "Overdue",
+      "days": -2
+    },
+    {
+      "id": "mentor-review",
+      "category": "Performance",
+      "title": "Trainer needs a coaching follow-up",
+      "detail": "The latest classroom observation scored 54 out of 100. Schedule a mentoring session focused on practical demonstrations.",
+      "severity": "Needs attention",
+      "days": 4
+    },
+    {
+      "id": "kit-delivery",
+      "category": "Delay",
+      "title": "Training kits arrived after induction",
+      "detail": "The supplier missed the distribution date for 25 learner kits.",
+      "severity": "Overdue",
+      "days": -7,
+      "resolutionNote": "All 25 kits were distributed and the signed receipt was filed."
+    },
+    {
+      "id": "counsellor-cover",
+      "category": "Staffing",
+      "title": "Weekend counselling shift unassigned",
+      "detail": "The weekend intake roster had no counsellor assigned.",
+      "severity": "Action required",
+      "days": -4,
+      "resolutionNote": "The relief counsellor confirmed the shift and the roster was updated."
+    }
+  ]
+}

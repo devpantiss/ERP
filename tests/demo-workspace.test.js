@@ -1,3 +1,4 @@
+import { demoAlerts } from "../src/components/monitoring/demoAlerts.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import "../src/mock-db/demoWorkspace.js";
@@ -63,4 +64,18 @@ test("demo meetings include upcoming and past sessions even across a year bounda
     assert.ok(sessions.some((item) => item.start > now));
     assert.ok(sessions.every((item) => validMeetLink(item.link)));
   }
+});
+
+test("demo alerts cover each category and stay within their active project and center", () => {
+  const centers = rows("centers");
+  const open = new Set(["PRJ-0001"]);
+  const alerts = demoAlerts(open, centers, Date.parse("2026-12-31T19:00Z"));
+  assert.equal(new Set(alerts.map((item) => item.id)).size, alerts.length);
+  assert.ok(alerts.every((item) => item.demo && !item.href && item.centerId === "CTR-0001" && open.has(item.projectId)));
+  assert.deepEqual(new Set(alerts.filter((item) => !item.resolution).map((item) => item.category)),
+    new Set(["Staffing", "Invoice", "Delivery", "Delay", "Performance", "Approval"]));
+  assert.ok(alerts.some((item) => item.resolution?.note));
+  assert.equal(alerts.find((item) => item.severity === "Overdue").date, "2026-12-30");
+  assert.deepEqual(demoAlerts(new Set(["PRJ-0002"]), centers), []);
+  assert.deepEqual(demoAlerts(open, centers.filter((center) => center.id !== "CTR-0001")), []);
 });
