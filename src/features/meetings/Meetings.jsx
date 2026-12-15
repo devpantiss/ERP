@@ -1,18 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { CalendarDays, Clock, Plus, Video } from "lucide-react";
-import PageHeading from "../../components/common/PageHeading";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { CalendarDays, Globe2, Plus } from "lucide-react";
+import MeetingAgenda from "./MeetingAgenda";
 import SlidePanel from "../../components/common/SlidePanel";
 import { indiaToday } from "../project-finance/projectFinanceModel";
-import { scheduleMeeting, validMeetLink } from "./meetingModel";
+import { scheduleMeeting } from "./meetingModel";
 import { notifyMeetings, useMeetings } from "./useMeetings";
 
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--role-primary)] px-4 py-2.5 text-sm font-medium !text-[var(--role-on-primary)] hover:brightness-110";
 const field = "block w-full min-w-0 rounded-lg border border-[var(--role-line)] bg-[var(--role-surface)] px-3 py-2.5 text-[var(--role-text)]";
 const muted = "text-sm text-[var(--role-muted)]";
-const dateFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" });
-const timeFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
-
 function ScheduleForm({ viewer, options, onClose, onSaved }) {
   const [kind, setKind] = useState("client");
   const [error, setError] = useState("");
@@ -68,34 +65,10 @@ function ScheduleForm({ viewer, options, onClose, onSaved }) {
   </SlidePanel>;
 }
 
-function MeetingRow({ meeting, now }) {
-  const { start, end, kind, title, agenda, projectName, clientName, link } = meeting;
-  const ongoing = start <= now && end > now;
-  return <article className="grid min-w-0 items-start gap-5 rounded-2xl border border-[var(--role-line)] bg-[var(--role-panel)] p-5 md:p-6 lg:grid-cols-[12rem_minmax(0,1fr)_auto]">
-    <div className="grid gap-2 text-sm tabular-nums">
-      <time dateTime={new Date(start).toISOString()} className="flex items-center gap-2 font-medium"><CalendarDays size={16} aria-hidden="true" />{dateFormat.format(start)}</time>
-      <span className={`flex items-center gap-2 ${muted}`}><Clock size={16} aria-hidden="true" />{timeFormat.format(start)} IST · {(end - start) / 60000} min</span>
-    </div>
-    <div className="min-w-0 [overflow-wrap:anywhere]">
-      <div className="text-xs font-medium text-[var(--role-accent)]">{meeting.demo ? "Demo · " : ongoing && "In progress · "}{kind === "internal" ? `Internal team meeting · ${projectName || "Unassigned"}` : `Client meeting · ${clientName} · ${projectName}`}</div>
-      <h2 className="mt-1 text-lg font-semibold">{title}</h2>
-      <p className={`mt-2 ${muted}`}>{kind === "client" ? "Super Admin, Project Head and client" : projectName ? "Project team" : "Organizer only"} · Hosted by Super Admin</p>
-      <h3 className="mt-4 text-sm font-medium">Agenda</h3>
-      <p className={`mt-1 whitespace-pre-wrap ${muted}`}>{agenda}</p>
-    </div>
-    {end > now && validMeetLink(link) && (
-      <a className={`${primary} min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--role-accent)]`}
-        href={link} target="_blank" rel="noopener noreferrer">
-        <Video size={17} aria-hidden="true" />Join Meet
-        <span className="sr-only"> for {title} · {projectName} (opens in a new tab)</span>
-      </a>
-    )}
-  </article>;
-}
-
 export default function Meetings({ basePath }) {
   const { viewer, options, upcoming, past, unread, seenKey, error, now } = useMeetings(basePath);
   const [open, setOpen] = useState(false);
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const history = params.get("view") === "past";
   const [notice, setNotice] = useState("");
@@ -113,19 +86,25 @@ export default function Meetings({ basePath }) {
   if (!viewer) return <p>Sign in to this workspace to view invitations. <Link className="underline" to={basePath === "/client" ? "/client-login" : "/"}>Sign in</Link></p>;
   const admin = viewer.role === "SUPER_ADMIN";
   const items = history ? past : upcoming;
-  return <>
-    <PageHeading title="Meetings" eyebrow="Calendar" description="Review your invitations and join on Google Meet. All times are in IST.">
-      {admin && <button type="button" className={primary} onClick={() => setOpen(true)}><Plus size={17} aria-hidden="true" />Schedule meeting</button>}
-    </PageHeading>
-    {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
-    <div className="mb-5 flex gap-6 border-b border-[var(--role-line)]">
-      {[false, true].map((previous) => <button key={String(previous)} type="button" aria-pressed={history === previous}
-        onClick={() => setParams(previous ? { view: "past" } : {})} className="border-b-2 border-transparent px-1 pb-3 text-sm text-[var(--role-muted)] aria-pressed:border-[var(--role-accent)] aria-pressed:text-[var(--role-text)]">
-        {previous ? `Past (${past.length})` : `Upcoming (${upcoming.length})`}
-      </button>)}
+  return <div className="meetings">
+    <div className="meeting-heading">
+      <h1><CalendarDays size={26} />Meetings</h1>
+      {admin && <button type="button" className={primary} onClick={() => setOpen(true)}><Plus size={17} />Schedule meeting</button>}
     </div>
-    <div className="grid grid-cols-1 gap-4">
-      {items.length ? items.map((item) => <MeetingRow key={item.id} meeting={item} now={now} />) :
+    {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
+    <div className="meeting-toolbar">
+      <div className="meeting-tabs" role="group" aria-label="Meeting period">
+        {[false, true].map((previous) => (
+          <button key={String(previous)} type="button" aria-pressed={history === previous}
+            onClick={() => setParams(previous ? { view: "past" } : {})}>
+            {previous ? "Past" : "Upcoming"} <span>{previous ? past.length : upcoming.length}</span>
+          </button>
+        ))}
+      </div>
+      <span className="inline-flex items-center gap-2 text-xs text-[var(--role-muted)]"><Globe2 size={15} />India Standard Time (IST)</span>
+    </div>
+    <div>
+      {items.length ? <MeetingAgenda key={location.key} history={history} items={items} now={now} /> :
         <div className="grid justify-items-center gap-3 rounded-2xl border border-[var(--role-line)] bg-[var(--role-panel)] px-5 py-14 text-center">
           <CalendarDays size={30} className="text-[var(--role-accent)]" aria-hidden="true" />
           <h2>{history ? "No past meetings" : "No upcoming meetings"}</h2>
@@ -135,5 +114,5 @@ export default function Meetings({ basePath }) {
     {admin && open && <ScheduleForm viewer={viewer} options={options} onClose={() => setOpen(false)} onSaved={() => {
       setParams({}); setOpen(false); setNotice("Meeting scheduled. Invitations are available in this browser.");
     }} />}
-  </>;
+  </div>;
 }

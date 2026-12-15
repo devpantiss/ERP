@@ -63,11 +63,12 @@ export function useMeetings(basePath) {
     if (!viewer) return {};
     const saved = readMeetings(localStorage.getItem(meetingKey));
     const samples = demoMeetings(viewer.projectIds.map((id) => mockDb.projects.byId[id]).filter(Boolean), now);
-    const visible = (items) => items.filter((item) => canAttend(item, viewer)).sort((a, b) => a.start - b.start);
+    const visible = (items) => items.filter((item) => canAttend(item, viewer));
+    const byStart = (a, b) => a.start - b.start;
     const meetings = visible(saved);
-    const examples = visible(samples);
-    const upcoming = [...meetings.filter((item) => item.end > now), ...examples.filter((item) => item.end > now).slice(0, 5)];
-    const past = [...meetings.filter((item) => item.end <= now).reverse(), ...examples.filter((item) => item.end <= now).slice(-5).reverse()];
+    const examples = visible(samples).sort(byStart);
+    const upcoming = [...meetings.filter((item) => item.end > now), ...examples.filter((item) => item.end > now).slice(0, 5)].sort(byStart);
+    const past = [...meetings.filter((item) => item.end <= now), ...examples.filter((item) => item.end <= now).slice(-5)].sort((a, b) => b.start - a.start);
     const seenKey = `${meetingKey}:seen:${viewer.role}:${viewer.id}`;
     const seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
     const unread = upcoming.filter((item) => !item.demo && !seen.has(item.id));
