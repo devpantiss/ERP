@@ -62,7 +62,7 @@ export function useMeetings(basePath) {
     const { viewer, options } = workspace(basePath, session);
     if (!viewer) return {};
     const saved = readMeetings(localStorage.getItem(meetingKey));
-    const samples = demoMeetings(viewer.projectIds.map((id) => mockDb.projects.byId[id]).filter(Boolean));
+    const samples = demoMeetings(viewer.projectIds.map((id) => mockDb.projects.byId[id]).filter(Boolean), now);
     const visible = (items) => items.filter((item) => canAttend(item, viewer)).sort((a, b) => a.start - b.start);
     const meetings = visible(saved);
     const examples = visible(samples);

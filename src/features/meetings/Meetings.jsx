@@ -4,7 +4,7 @@ import { CalendarDays, Clock, Plus, Video } from "lucide-react";
 import PageHeading from "../../components/common/PageHeading";
 import SlidePanel from "../../components/common/SlidePanel";
 import { indiaToday } from "../project-finance/projectFinanceModel";
-import { scheduleMeeting } from "./meetingModel";
+import { scheduleMeeting, validMeetLink } from "./meetingModel";
 import { notifyMeetings, useMeetings } from "./useMeetings";
 
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--role-primary)] px-4 py-2.5 text-sm font-medium !text-[var(--role-on-primary)] hover:brightness-110";
@@ -83,7 +83,13 @@ function MeetingRow({ meeting, now }) {
       <h3 className="mt-4 text-sm font-medium">Agenda</h3>
       <p className={`mt-1 whitespace-pre-wrap ${muted}`}>{agenda}</p>
     </div>
-    {end > now && !meeting.demo && <a className={primary} href={link} target="_blank" rel="noopener noreferrer"><Video size={17} aria-hidden="true" />Join Google Meet</a>}
+    {end > now && validMeetLink(link) && (
+      <a className={`${primary} min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--role-accent)]`}
+        href={link} target="_blank" rel="noopener noreferrer">
+        <Video size={17} aria-hidden="true" />Join Meet
+        <span className="sr-only"> for {title} · {projectName} (opens in a new tab)</span>
+      </a>
+    )}
   </article>;
 }
 

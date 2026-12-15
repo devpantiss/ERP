@@ -1,0 +1,34 @@
+{
+  "clients": {
+    "PRJ-0001": { "clientId": "nsdc", "clientName": "NSDC" },
+    "PRJ-0002": { "clientId": "tata-steel-foundation", "clientName": "Tata Steel Foundation" },
+    "PRJ-0003": { "clientId": "mord", "clientName": "MoRD" }
+  },
+  "sessions": [
+    {
+      "title": "Enrollment review",
+      "agenda": "Review applications, pending documents and the next intake.",
+      "link": "https://meet.google.com/abc-defg-hij"
+    },
+    {
+      "title": "Training progress",
+      "agenda": "Check attendance, module completion and support needs.",
+      "link": "https://meet.google.com/klm-nopq-rst"
+    },
+    {
+      "title": "Assessment planning",
+      "agenda": "Confirm assessment dates, assessors and venue readiness.",
+      "link": "https://meet.google.com/uvw-xyza-bcd"
+    },
+    {
+      "title": "Employer outreach",
+      "agenda": "Review open positions and shortlist candidates for interviews.",
+      "link": "https://meet.google.com/efg-hijk-lmn"
+    },
+    {
+      "title": "Project outcomes",
+      "agenda": "Compare placements against targets and agree on follow-up actions.",
+      "link": "https://meet.google.com/opq-rstu-vwx"
+    }
+  ]
+}

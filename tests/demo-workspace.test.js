@@ -7,7 +7,7 @@ import { demoProjectFinance } from "../src/features/project-finance/demoProjectF
 import { validateFinancialPlan } from "../src/features/project-finance/projectFinanceModel.js";
 import { readClientVisitSchedules } from "../src/pages/Client/clientVisitSchedules.js";
 import { demoMeetings } from "../src/features/meetings/demoMeetings.js";
-import { canAttend } from "../src/features/meetings/meetingModel.js";
+import { canAttend, validMeetLink } from "../src/features/meetings/meetingModel.js";
 
 const rows = (name) => Object.values(mockDb[name].byId);
 const minimum = (records, name) => assert.ok(records.length >= 5, name);
@@ -49,7 +49,18 @@ test("demo schedules stay in the assigned client and project", () => {
     const viewer = { role: "CLIENT", id, projectIds: [visits[0].projectId] };
     const meetings = demoMeetings(rows("projects")).filter((record) => canAttend(record, viewer));
     minimum(meetings, id);
-    assert.ok(meetings.every((row) => row.demo && row.kind === "client" && row.clientId === id && !row.link));
+    assert.ok(meetings.every((row) => row.demo && row.kind === "client" && row.clientId === id && validMeetLink(row.link)));
   }
   assert.deepEqual(readClientVisitSchedules("new-account", storage), []);
+});
+
+test("demo meetings include upcoming and past sessions even across a year boundary", () => {
+  const now = Date.parse("2027-12-31T23:45:00+05:30");
+  const meetings = demoMeetings([{ id: "PRJ-0001", name: "Skills" }], now);
+  for (const kind of ["internal", "client"]) {
+    const sessions = meetings.filter((item) => item.kind === kind);
+    assert.ok(sessions.some((item) => item.end <= now));
+    assert.ok(sessions.some((item) => item.start > now));
+    assert.ok(sessions.every((item) => validMeetLink(item.link)));
+  }
 });
