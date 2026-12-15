@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowUpRight, Bell, CalendarDays, CheckCircle2, ChevronRight, CircleAlert, ClipboardCheck, Filter, Search, ShieldCheck } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AlertTriangle, ArrowUpRight, Bell, BellRing, CalendarDays, CheckCircle2, ChevronRight, CircleAlert, ClipboardCheck, Clock3, Filter, Layers, List, ReceiptText, Search, ShieldCheck, SlidersHorizontal, Target, TrendingDown, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import AuditTrail from "../common/AuditTrail";
 import SlidePanel from "../common/SlidePanel";
@@ -8,6 +8,7 @@ import "./alertsWorkspace.css";
 const missed = (alert) => ["Deadline missed", "Overdue"].includes(alert.severity);
 const urgency = (alert) => missed(alert) ? 0 : alert.category === "Approval" ? 1 : 2;
 const typeNames = { Approval: "Pending approvals", Staffing: "Staffing gaps", Invoice: "Tranche invoices", Delivery: "Delivery targets", Delay: "Schedule delays", Performance: "Employee performance" };
+const typeIcons = { Approval: ClipboardCheck, Staffing: Users, Invoice: ReceiptText, Delivery: Target, Delay: Clock3, Performance: TrendingDown };
 const roleNames = { vertical: "Vertical Head", project: "Project Head", center: "Center Incharge" };
 const projectPaths = { vertical: "/super-admin/project-details", project: "/project-head/project-details", center: "/center-incharge/project-details" };
 const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -20,7 +21,67 @@ function AlertStatus({ alert }) {
   </span>;
 }
 
+function AlertRow({ alert, project, center, onView }) {
+  const Icon = typeIcons[alert.category] || Bell;
+  return <tr role="row">
+    <th role="rowheader" scope="row">
+      <div className="alerts-subject">
+        <Icon size={17} aria-hidden="true" />
+        <div><span>{alert.title}</span><small>{typeNames[alert.category] || alert.category}</small></div>
+      </div>
+    </th>
+    <td role="cell" className="alerts-scope">{project?.name || "Assigned scope"}{center && <small>{center.name}</small>}</td>
+    <td role="cell" className="alerts-priority"><AlertStatus alert={alert} /></td>
+    <td role="cell" className="alerts-deadline">
+      <span>{alert.date && <CalendarDays size={14} aria-hidden="true" />}{formatDate(alert.date)}</span>
+    </td>
+    <td role="cell" className="alerts-action">
+      <button type="button" className="alerts-detail-button" aria-label={`View alert: ${alert.title} · ${center?.name || project?.name || "Assigned scope"}`} onClick={onView}>
+        View details <ChevronRight size={15} aria-hidden="true" />
+      </button>
+    </td>
+  </tr>;
+}
+
+function AlertList({ items, grouped, projectFor, centerFor, caption, onView }) {
+  function renderTable(rows, label) {
+    return <table className="alerts-table" role="table">
+      <caption className="sr-only">{label}</caption>
+      <thead role="rowgroup"><tr role="row">{["Alert", "Project / Center", "Priority", "Deadline", "Action"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody role="rowgroup">{rows.map((alert) => (
+        <AlertRow key={alert.id} alert={alert} project={projectFor(alert)} center={centerFor(alert)}
+          onView={() => onView(alert.id)} />
+      ))}</tbody>
+    </table>;
+  }
+
+  if (!grouped) return renderTable(items, caption);
+
+  const groups = new Map();
+  for (const alert of items) {
+    if (!groups.has(alert.category)) groups.set(alert.category, []);
+    groups.get(alert.category).push(alert);
+  }
+  return [...groups].map(([type, rows]) => {
+    const Icon = typeIcons[type] || Bell;
+    const label = typeNames[type] || type;
+    return <details key={type} className="alerts-category">
+      <summary>
+        <Icon size={18} aria-hidden="true" />{label}
+        <span>{rows.length}<span className="sr-only"> alerts</span></span>
+        <ChevronRight size={17} aria-hidden="true" />
+      </summary>
+      {renderTable(rows, label)}
+    </details>;
+  });
+}
+
 export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, embedded, projects, centers, level, storageUnavailable, selectedProjectId, userId }) {
+  const filterId = useId();
+  const [grouped, setGrouped] = useState(false);
+  const panelId = useId();
+  const activeTab = grouped ? "category" : "all";
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [status, setStatus] = useState("open");
   const [category, setCategory] = useState("");
   const [severity, setSeverity] = useState("");
@@ -46,7 +107,12 @@ export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, emb
     .sort((a, b) => (sort === "priority" ? urgency(a) - urgency(b) : 0)
       || (sort === "newest" ? (b.date || "").localeCompare(a.date || "") : (a.date || "9999").localeCompare(b.date || "9999")));
 
-  const hasFilters = Boolean(category || severity || projectId || search);
+  const activeFilters = [
+    typeNames[category],
+    projectId && (projects.find((item) => item.id === projectId)?.name || "Selected project"),
+    severity && (severity === "overdue" ? "Overdue" : "Other alerts"),
+  ].filter(Boolean);
+  const hasFilters = activeFilters.length > 0 || Boolean(search);
   const selected = [...alerts, ...resolvedAlerts].find((alert) => alert.id === selectedId);
   const overdue = alerts.filter(missed).length;
   const approvalCount = alerts.filter((alert) => alert.category === "Approval").length;
@@ -76,52 +142,75 @@ export default function AlertsWorkspace({ alerts, resolvedAlerts, onResolve, emb
   const selectedProject = projects.find((project) => project.id === selectedProjectId);
 
   return <section className={`lead-workspace alerts-workspace${embedded ? " alerts-embedded" : ""}`}>
-    <header className="alerts-desk-heading">
+    <div className="alerts-title">
+      <BellRing size={24} aria-hidden="true" />
       <div><Heading>{embedded ? "Project alerts" : "Alerts"}</Heading><p>{selectedProject?.name || `${roleNames[level]} · Assigned ${level === "center" ? "center" : "projects"}`}</p></div>
       {!embedded && <Link className="alerts-link" to={selectedProjectId ? `${projectPath}?projectId=${encodeURIComponent(selectedProjectId)}` : projectPath}>Project details <ArrowUpRight size={15} aria-hidden="true" /></Link>}
-    </header>
+    </div>
 
     <div className="alerts-queue-metrics" role="group" aria-label="Filter by alert queue">
       {summaries.map(([label, count, Icon, queue, nextCategory, nextSeverity]) => <button key={label} type="button"
         aria-pressed={status === queue && category === nextCategory && severity === nextSeverity && !projectId && !search}
         data-tone={nextSeverity ? "danger" : nextCategory ? "review" : queue === "resolved" ? "success" : "neutral"}
         onClick={() => switchQueue(queue, nextCategory, nextSeverity)}>
-        <span><Icon size={18} aria-hidden="true" />{label}</span><strong>{count}</strong>
+        <Icon size={18} aria-hidden="true" /><span>{label}</span><strong>{count}</strong>
       </button>)}
     </div>
 
     {storageUnavailable && <p className="alerts-data-warning" role="alert"><AlertTriangle size={17} aria-hidden="true" />Some saved visits and audits could not be read. Available alerts are shown.</p>}
 
     <section className="alerts-desk" aria-label="Alert queue">
-      <div className="alerts-desk-heading">
-        <div><h2 ref={queueHeading} tabIndex={-1}>{status === "resolved" ? "Resolved alerts" : "Open alerts"}</h2>
-          <p role="status">{filtered.length} {filtered.length === 1 ? "alert" : "alerts"}{hasFilters ? ` of ${rows.length}` : ""}{notice ? ` · ${notice}` : ""}</p>
+      <div className="alerts-tabs" role="tablist" aria-label="Alert view">
+        {[["all", "All alerts", List], ["category", "By category", Layers]].map(([id, label, Icon]) => (
+          <button key={id} type="button" role="tab" id={`${panelId}-${id}`} aria-controls={panelId}
+            aria-selected={activeTab === id} tabIndex={activeTab === id ? 0 : -1}
+            onClick={() => setGrouped(id === "category")}
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              const next = event.key === "Home" ? false : event.key === "End" ? true : !grouped;
+              const tabs = event.currentTarget.parentElement.children;
+              tabs[next ? 1 : 0].focus();
+              setGrouped(next);
+            }}>
+            <Icon size={16} aria-hidden="true" />{label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${activeTab}`}>
+        <div className="alerts-toolbar">
+          <label className="alerts-search">
+            <span className="sr-only">Search alerts</span><Search size={17} aria-hidden="true" />
+            <input type="search" placeholder="Search alerts, projects or centers" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+          <button type="button" aria-expanded={filtersOpen} aria-controls={filterId} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={16} aria-hidden="true" />Filters{activeFilters.length > 0 && ` (${activeFilters.length})`}
+          </button>
+          <label><span className="sr-only">Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="priority">Priority first</option><option value="oldest">Oldest deadline</option><option value="newest">Latest deadline</option></select></label>
         </div>
-        {hasFilters && <button type="button" onClick={reset}>Clear filters</button>}
-      </div>
-      <div className="alerts-filter-row">
-        <label className="alerts-search"><span className="sr-only">Search alerts</span><Search size={17} aria-hidden="true" /><input type="search" placeholder="Search alerts…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        <label>Type<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">All types</option>{Object.entries(typeNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        {projects.length > 1 && <label>Project<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">All projects</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>}
-        <label>Urgency<select value={severity} onChange={(event) => setSeverity(event.target.value)}><option value="">All priorities</option><option value="overdue">Overdue</option><option value="followup">Other alerts</option></select></label>
-        <label>Sort by<select value={sort} onChange={(event) => setSort(event.target.value)}><option value="priority">Priority first</option><option value="oldest">Oldest deadline</option><option value="newest">Latest deadline</option></select></label>
-      </div>
+        <div className="alerts-filter-row" id={filterId} hidden={!filtersOpen}>
+          <label>Type<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">All types</option>{Object.entries(typeNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          {projects.length > 1 && <label>Project<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">All projects</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>}
+          <label>Urgency<select value={severity} onChange={(event) => setSeverity(event.target.value)}><option value="">All priorities</option><option value="overdue">Overdue</option><option value="followup">Other alerts</option></select></label>
+        </div>
+        <div className="alerts-results">
+          <h2 ref={queueHeading} tabIndex={-1}>{status === "resolved" ? "Resolved alerts" : "Open alerts"}</h2>
+          <p role="status">
+            <span>{filtered.length}{hasFilters && ` of ${rows.length}`}<span className="sr-only"> alerts</span></span>
+            {activeFilters.length > 0 && activeFilters.join(" · ")}
+            {notice && <strong>{notice}</strong>}
+          </p>
+          {hasFilters && <button type="button" onClick={reset}>Clear filters</button>}
+        </div>
 
-      {filtered.length > 0 ? <table className="alerts-table" role="table">
-        <caption className="sr-only">{status === "resolved" ? "Resolved alert queue" : "Open alert queue"}</caption>
-        <thead role="rowgroup"><tr role="row">{["Alert", "Project / Center", "Priority", "Deadline", "Action"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
-        <tbody role="rowgroup">{filtered.map((alert) => <tr role="row" key={alert.id}>
-          <th role="rowheader" scope="row" data-label="Alert"><small>{typeNames[alert.category] || alert.category}</small><span>{alert.title}</span></th>
-          <td role="cell" data-label="Project / Center">{projectFor(alert)?.name || "Assigned scope"}{centerFor(alert) && <small>{centerFor(alert).name}</small>}</td>
-          <td role="cell" data-label="Priority"><AlertStatus alert={alert} /></td>
-          <td role="cell" data-label="Deadline">{formatDate(alert.date)}</td>
-          <td role="cell" data-label="Action"><button type="button" className="alerts-detail-button" aria-label={`View alert: ${alert.title}`} onClick={() => { setNotice(null); setSelectedId(alert.id); }}>View details <ChevronRight size={15} aria-hidden="true" /></button></td>
-        </tr>)}</tbody>
-      </table> : <div className="alerts-empty">
-        {hasFilters ? <Filter size={28} aria-hidden="true" /> : <ShieldCheck size={28} aria-hidden="true" />}
-        <h3>{hasFilters ? "No alerts match your filters" : status === "resolved" ? "No manually resolved alerts" : "No open alerts"}</h3>
-        <p>{hasFilters ? "Clear filters to return to the full queue." : status === "resolved" ? "Alerts resolved with a note appear here." : "There are no open alerts in your scope."}</p>
-      </div>}
+        {filtered.length > 0 ? <AlertList items={filtered} grouped={grouped} projectFor={projectFor} centerFor={centerFor}
+          caption={status === "resolved" ? "Resolved alert queue" : "Open alert queue"}
+          onView={(id) => { setNotice(null); setSelectedId(id); }} /> : <div className="alerts-empty">
+          {hasFilters ? <Filter size={28} aria-hidden="true" /> : <ShieldCheck size={28} aria-hidden="true" />}
+          <h3>{hasFilters ? "No alerts match your filters" : status === "resolved" ? "No manually resolved alerts" : "No open alerts"}</h3>
+          <p>{hasFilters ? "Clear filters to return to the full queue." : status === "resolved" ? "Alerts resolved with a note appear here." : "There are no open alerts in your scope."}</p>
+        </div>}
+      </div>
     </section>
 
     {!embedded && <details className="alerts-rules"><summary>How alerts are flagged</summary><div>
