@@ -2,11 +2,20 @@
 
 SkillAxis, a Pantiss Skill Universe initiative, is a role-based React and Vite application for program delivery, training, placement, HR entitlement, approvals, finance, live monitoring, and client reporting.
 
+## LMS sign-in
+
+The Employee, Client and LMS sign-in screens share a portal switcher. The LMS tab at `/lms-login` embeds the existing training application. LMS authentication, attendance, and browser storage stay on the LMS origin. The parent receives only a signed-in flag.
+
+For local development, run `npm run dev -- --port 5173 --strictPort` in the LMS checkout and `npm run dev -- --port 5174 --strictPort` in SkillAxis. Open `http://localhost:5174/lms-login`. Use localhost consistently.
+
+For deployment, set `VITE_LMS_URL` in SkillAxis and `VITE_ERP_ORIGIN` in the LMS to the respective opposite HTTPS origins, without paths or trailing slashes. Rebuild both apps. Allow the ERP to frame the LMS and delegate camera and geolocation access for attendance. Prefer same-site hosting so browser storage partitioning does not separate embedded accounts from standalone accounts.
+
 ## Role-Based App Flow
 
 ```mermaid
 flowchart TD
     Home["Public Website<br/>/"] --> StaffLogin["Staff Login<br/>role selector"]
+    Home --> LMSLogin["LMS portal<br/>/lms-login"]
     Home --> ClientLogin["Client Login<br/>/client-login"]
     Home --> PublicLive["Public Live Feed Viewer<br/>/live/:sessionId"]
 

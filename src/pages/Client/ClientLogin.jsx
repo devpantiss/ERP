@@ -1,3 +1,4 @@
+import PortalSwitcher from "../../components/common/PortalSwitcher";
 import { PRODUCT_BRAND } from "../../config/brand";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -7,7 +8,6 @@ import "../Home2.css";
 import "./clientPortal.css";
 import { CLIENT_ACCOUNTS } from "./clientPortalData";
 
-const preloadStaffLogin = () => import("../Home2").catch(() => {});
 
 const GENERATED_CLIENT_ACCOUNTS_KEY = "generatedClientAccounts";
 
@@ -73,6 +73,7 @@ export default function ClientLogin() {
       <section className="login-workspace" aria-labelledby="client-login-title">
         <div className="login-workspace-top"><span className="login-portal-label">Skill development ERP</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> Client portal</span></div>
         <div className="login-panel">
+          <PortalSwitcher />
           <div className="login-heading">
             <span className="login-eyebrow">Your portfolio awaits</span>
             <h2 id="client-login-title">Welcome back</h2>
@@ -92,7 +93,6 @@ export default function ClientLogin() {
             {error && <p id="client-login-error" className="login-error" role="alert">{error}</p>}
             <button type="submit" className="login-submit">Sign in <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
-          <div className="login-client"><span>Part of the Pantiss team?</span><Link to="/" state={{ authSwitch: true }} onMouseEnter={preloadStaffLogin} onFocus={preloadStaffLogin}>Go to staff portal <ArrowRight size={14} aria-hidden="true" /></Link></div>
           <details className="login-demo"><summary>Demo access</summary><p>Demo organizations use password <code>client123</code>. New clients use the password provided by their project administrator.</p></details>
         </div>
         <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>{PRODUCT_BRAND.initiative}</span></footer>

@@ -22,6 +22,7 @@ const RoleWorkspace = lazy(() => import("./pages/shared/RoleWorkspace"));
 // Public
 const Home2 = lazy(() => import("./pages/Home2"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const LmsLogin = lazy(() => import("./pages/LmsLogin"));
 const ClientLogin = lazy(() => import("./pages/Client/ClientLogin"));
 const ClientProtectedRoute = lazy(() => import("./pages/Client/ClientProtectedRoute"));
 const ClientDashboard = lazy(() => import("./pages/Client/ClientDashboard"));
@@ -180,6 +181,7 @@ function App() {
             {/* Public Routes */}
             <Route path="/" element={<Home2 />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/lms-login" element={<LmsLogin />} />
             <Route path="/client-login" element={<ClientLogin />} />
             <Route path="/live/:sessionId" element={<TrainerLiveFeedViewer />} />
             <Route path="/trainer/live/:sessionId" element={<TrainerLiveFeedViewer />} />
