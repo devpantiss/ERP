@@ -1,11 +1,11 @@
+import PortalSwitcher from "../components/common/PortalSwitcher";
 import { PRODUCT_BRAND } from "../config/brand";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { AuthBrandIcon as BrandIcon } from "../components/common/AuthBrand";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, ChevronDown } from "lucide-react";
 import "./Home2.css";
 
-const preloadClientLogin = () => import("./Client/ClientLogin").catch(() => {});
 
 const ROLE_ROUTE = {
   "Super Admin": "/super-admin",
@@ -34,7 +34,8 @@ function AuthInput({ label, type = "text", value, onChange, ...props }) {
   );
 }
 
-export default function Home2() {
+export default function Home2({ children, workspace = false }) {
+  const lms = Boolean(children);
   const { state } = useLocation();
   const [role, setRole] = useState("Project Head");
   const [id, setId] = useState("");
@@ -55,7 +56,7 @@ export default function Home2() {
   const theme = ROLE_THEME.Trainer;
 
   return (
-    <main className={`login-page staff-access-login${state?.authSwitch ? " login-portal-switch" : ""}`} style={{
+    <main className={`login-page staff-access-login${lms ? " lms-access-login" : ""}${workspace ? " lms-workspace-open" : ""}${state?.authSwitch ? " login-portal-switch" : ""}`} style={lms ? undefined : {
       "--login-accent": theme.accent,
       "--login-accent-hover": theme.hover,
       "--login-focus": theme.soft,
@@ -73,19 +74,21 @@ export default function Home2() {
           <div className="login-emblem"><BrandIcon /></div>
           <p className="login-eyebrow">{PRODUCT_BRAND.initiative}</p>
           <h1>One platform. Every skill.<br />Endless possibilities.</h1>
-          <p className="login-story-description">One connected workspace for the teams shaping the next generation of skilled professionals.</p>
+          <p className="login-story-description">{lms ? "Access your training, track attendance and review learning outcomes in one place." : "One connected workspace for the teams shaping the next generation of skilled professionals."}</p>
         </div>
         <div className="login-story-footer"><span>Learn</span><i /><span>Upskill</span><i /><span>Empower</span></div>
       </aside>
 
       <section className="login-workspace" aria-labelledby="login-title">
-        <div className="login-workspace-top"><span className="login-portal-label">Skill development ERP</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> Staff portal</span></div>
+        <div className="login-workspace-top"><span className="login-portal-label">Skill development ERP</span><span className="login-private"><LockKeyhole size={13} aria-hidden="true" /> {lms ? "LMS portal" : "Staff portal"}</span></div>
         <div className="login-panel">
+          <PortalSwitcher />
           <div className="login-heading">
-            <span className="login-eyebrow">Your workspace awaits</span>
+            <span className="login-eyebrow">{lms ? "Your learning workspace" : "Your workspace awaits"}</span>
             <h2 id="login-title">Welcome back</h2>
-            <p>Sign in to manage your work and move things forward.</p>
+            <p>{lms ? "Sign in to access your training workspace." : "Sign in to manage your work and move things forward."}</p>
           </div>
+          {children ?? <>
           <form onSubmit={handleSubmit} className="login-form">
             <label className="login-field">
               <span>Sign in as</span>
@@ -104,8 +107,8 @@ export default function Home2() {
             {err && <p className="login-error" id="login-error" role="alert">{err}</p>}
             <button type="submit" className="login-submit">Sign in <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
-          <div className="login-client"><span>Accessing project reports?</span><Link to="/client-login" state={{ authSwitch: true }} onMouseEnter={preloadClientLogin} onFocus={preloadClientLogin}>Go to client portal <ArrowRight size={14} aria-hidden="true" /></Link></div>
           <details className="login-demo"><summary>Demo access</summary><p>Staff ID: <code>kovon</code><span> · </span>Password: <code>1234</code></p></details>
+          </>}
         </div>
         <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>{PRODUCT_BRAND.initiative}</span></footer>
       </section>
