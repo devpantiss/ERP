@@ -2,7 +2,7 @@ import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SlidePanel from "../../components/common/SlidePanel";
 import Pagination from "../../components/common/Pagination";
 import { useAuthStore } from "../../stores/authStore";
@@ -11,7 +11,7 @@ import { selectTrainerPunchLedger } from "../../stores/selectors/trainingSelecto
 import { mockDb } from "../../mock-db";
 import SessionPhoto from "../../features/project-details/SessionPhoto";
 import {
-  sessions as SESSIONS, trainingDay as todayKey, trainerBatches, readPunches, saveSession, validatePhotos,
+  sessions as SESSIONS, trainingDay as todayKey, trainerBatches, readOpenSessions, readPunches, saveSession, validatePhotos,
 } from "../../features/project-details/sessionPhotos";
 
 const ROWS_PER_PAGE = 10;
@@ -57,10 +57,16 @@ const reverseGeocode = async (lat, lng) => {
 export default function TrainerAttendance() {
   const user = useAuthStore(state => state.currentUser) || mockDb.users.byId["USR-0003"];
   const batches = trainerBatches(user);
-  const [batchId, setBatchId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const batchId = params.get("batch");
+  const setBatchId = id => {
+    const next = new URLSearchParams(params);
+    next.set("batch", id);
+    setParams(next, { replace: true });
+  };
   const batch = batches.find(item => item.id === batchId) || batches[0];
   if (!batch) return <p role="status">No batch assigned. Contact your center incharge.</p>;
-  return <BatchAttendance key={batch.id} trainerEmployeeId={user.employeeId} {...{ batch, batches, setBatchId }} />;
+  return <BatchAttendance key={user.employeeId + batch.id} trainerEmployeeId={user.employeeId} {...{ batch, batches, setBatchId }} />;
 }
 
 function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
@@ -109,7 +115,7 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
 
   /* ================= SESSION VALIDATION ================= */
 
-  const validateSession = (index, type) => {
+  const validatePunchIn = (index) => {
     const today = todayKey();
     const todayRecord = attendance[today] || { sessions: {} };
 
@@ -123,24 +129,37 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
 
     const current = todayRecord.sessions[SESSIONS[index].key];
 
-    if (type === "in" && current?.punchIn) {
+    if (current?.punchIn) {
       setError("Already punched in.");
       return false;
     }
 
-    if (type === "out" && !current?.punchIn) {
-      setError("Punch-In required first.");
-      return false;
-    }
-
-    if (current?.punchOut) {
-      setError("This session is complete.");
-      return false;
-    }
     redirect.current = false;
     setError("");
     return true;
   };
+
+  const openPunchOut = async session => {
+    redirect.current = false;
+    setLoading(true);
+    setError("");
+    const date = todayKey();
+    try {
+      const options = await readOpenSessions(batches, trainerEmployeeId, date, session.key, attendanceRecords);
+      if (!options.length) {
+        setError("No open punch-in for this session. Punch in for your training batch first.");
+        return;
+      }
+      setActivePunch({ ...session, date, type: "out", options,
+        batchId: options.length === 1 ? options[0].batch.id : "" });
+    } catch {
+      setError("Could not load batches. Check browser storage and try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selected = activePunch?.options?.find(option => option.batch.id === activePunch.batchId);
 
   /* ================= PUNCH HANDLER ================= */
 
@@ -150,6 +169,8 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
     try {
       const { key, type, date } = activePunch;
       const punchingOut = type === "out";
+      if (punchingOut && !selected) throw new Error("Choose the batch for these photos.");
+      const target = punchingOut ? selected.batch : batch;
       if (punchingOut) await validatePhotos(files);
       const image = webcamRef.current?.getScreenshot();
       if (!image) throw new Error("Allow camera access and wait for the selfie preview.");
@@ -166,22 +187,25 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
       const record = {
         subjectType: "EMPLOYEE", subjectId: trainerEmployeeId, employeeId: trainerEmployeeId,
         markedByEmployeeId: trainerEmployeeId, status: "PRESENT", date,
-        projectId: batch.projectId, centerId: batch.centerId, batchId: batch.id,
+        projectId: target.projectId, centerId: target.centerId, batchId: target.id,
         sessionKey: key, sessionTitle: activePunch.title,
-        punchIn: punchingOut ? attendance[date].sessions[key].punchIn : punch,
+        punchIn: punchingOut ? selected.punchIn : punch,
         punchOut: punchingOut ? punch : undefined,
       };
       await saveSession(record, files);
-      setSaved(previous => [...previous, record]);
+      if (target.id === batch.id) setSaved(previous => [...previous, record]);
       const existing = attendanceRecords.find(item => item.subjectType === "EMPLOYEE" &&
-        item.subjectId === trainerEmployeeId && item.batchId === batch.id &&
+        item.subjectId === trainerEmployeeId && item.batchId === target.id &&
         item.date === date && (item.sessionKey || "s1") === key);
       if (existing) await updateAttendance(existing.id, record);
       else await createAttendance(record);
       setActivePunch(null);
       setFiles([]);
       redirect.current = !punchingOut;
-      if (punchingOut) toast.success("Punch-out and session photos saved.");
+      if (punchingOut) {
+        setBatchId(target.id);
+        toast.success(`Punch-out and photos saved for ${target.code}.`);
+      }
       else toast.success("Punch-In Time Recorded", {
         autoClose: 2000,
         onClose: () => redirect.current && navigate(key === "s3" ? "/trainer/labs" : "/trainer/study-modules"),
@@ -228,7 +252,7 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
 
         <label className="block text-sm">Training batch
           <select className="mt-2 block w-full max-w-md rounded-lg border border-slate-500 bg-transparent p-3"
-            disabled={!!activePunch} value={batch.id} onChange={e => setBatchId(e.target.value)}>
+            disabled={loading || !!activePunch} value={batch.id} onChange={e => setBatchId(e.target.value)}>
             {batches.map(item => <option key={item.id} value={item.id}>{item.code} · {item.trade}</option>)}
           </select>
         </label>
@@ -265,9 +289,9 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
               <div className="flex gap-3">
 
                 <button
-                  disabled={!saved || !!attendance[todayKey()]?.sessions[s.key]?.punchIn}
+                  disabled={loading || !saved || !!attendance[todayKey()]?.sessions[s.key]?.punchIn}
                   onClick={() =>
-                    validateSession(i, "in") &&
+                    validatePunchIn(i) &&
                     setActivePunch({ ...s, date: todayKey(), type: "in" })
                   }
                   className="disabled:opacity-50 px-4 py-2 text-sm bg-emerald-500 text-black rounded-md font-medium hover:bg-emerald-400"
@@ -276,11 +300,8 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
                 </button>
 
                 <button
-                  disabled={!saved || !!attendance[todayKey()]?.sessions[s.key]?.punchOut}
-                  onClick={() =>
-                    validateSession(i, "out") &&
-                    setActivePunch({ ...s, date: todayKey(), type: "out" })
-                  }
+                  disabled={loading || !saved}
+                  onClick={() => openPunchOut(s)}
                   className="disabled:opacity-50 px-4 py-2 text-sm border border-slate-600 rounded-md hover:bg-slate-700"
                 >
                   Punch Out
@@ -305,11 +326,27 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
       <SlidePanel portal managedFocus open={!!activePunch} onClose={closePunch}
         title={activePunch?.type === "out" ? "Punch out" : "Punch in"} width="md">
         {activePunch && <div className="space-y-5">
-          <p className="text-sm">{batch.code} · {activePunch.label} · {activePunch.date}</p>
+          <p className="text-sm">{activePunch.type === "in" && batch.code + " · "}{activePunch.label} · {activePunch.date}</p>
           {activePunch.type === "out" && <div className="space-y-3">
+            <label className="block text-sm font-medium">Batch for these photos
+              <select required disabled={loading} value={activePunch.batchId}
+                className="mt-2 block w-full rounded-lg border border-slate-500 bg-transparent p-3"
+                onChange={event => {
+                  setActivePunch({ ...activePunch, batchId: event.target.value });
+                  setFiles([]);
+                  setError("");
+                }}>
+                <option disabled value="">Select a batch</option>
+                {activePunch.options.map(({ batch: item }) =>
+                  <option key={item.id} value={item.id}>{item.code} · {item.trade}</option>)}
+              </select>
+            </label>
+            <p className="text-xs text-slate-400">{selected
+              ? `${mockDb.centers.byId[selected.batch.centerId]?.name} · Punched in at ${selected.punchIn.time}`
+              : "Only batches with an open punch-in for this session are listed."}</p>
             <label className="block font-medium">{activePunch.category} photos
               <span className="mt-1 block text-xs font-normal text-slate-400">Required · 1–5 JPG, PNG or WebP images, up to 10 MB each.</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" multiple required disabled={loading}
+              <input key={activePunch.batchId} type="file" accept="image/jpeg,image/png,image/webp" multiple required disabled={loading || !selected}
                 className="mt-3 block w-full rounded-xl border border-dashed border-slate-500 p-3 text-sm file:mr-3 file:cursor-pointer file:font-medium"
                 onChange={e => {
                   const selected = Array.from(e.target.files);
@@ -328,7 +365,7 @@ function BatchAttendance({ trainerEmployeeId, batch, batches, setBatchId }) {
             <Webcam ref={webcamRef} audio={false} screenshotFormat="image/jpeg" className="w-full rounded-xl" />
           </div>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-          <button onClick={handlePunch} disabled={loading || (activePunch.type === "out" && !files.length)}
+          <button onClick={handlePunch} disabled={loading || (activePunch.type === "out" && (!selected || !files.length))}
             className="w-full rounded-lg bg-emerald-500 py-3 font-medium text-black disabled:opacity-50">
             {loading ? "Saving…" : activePunch.type === "out" ? "Capture selfie & punch out" : "Capture & Save"}
           </button>

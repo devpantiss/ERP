@@ -1,3 +1,4 @@
+import MonthlyGoals from "../../features/employee-performance/MonthlyGoals";
 import PageHeading from "../../components/common/PageHeading";
 import React from 'react'
 import Section1 from '../../components/Mobilizer/Dashboard/Section1'
@@ -8,6 +9,7 @@ const MobilizerDashboard = () => {
   return (
     <div className='workspace-dashboard bg-transparent'>
         <PageHeading title="Mobilization dashboard" eyebrow="Outreach & enrollment" description="Track community outreach, candidate enrollment, and your daily activity." />
+      <MonthlyGoals fallbackUserId="USR-0004" />
         <Section1 
           mobilized={1240}
           drives={86}

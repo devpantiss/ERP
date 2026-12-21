@@ -1,3 +1,4 @@
+import MonthlyGoals from "../../features/employee-performance/MonthlyGoals";
 import PageHeading from "../../components/common/PageHeading";
 import React, { useState } from "react";
 import Section1 from "../../components/PlacementPage/PlacementDashboard/Section1";
@@ -33,6 +34,7 @@ const PlacementDashboard = () => {
         </label>
       </PageHeading>
 
+      <MonthlyGoals fallbackUserId="USR-0005" />
       {/* Sections */}
       <Section1 project={selectedProject} />
       <Section2 project={selectedProject} />

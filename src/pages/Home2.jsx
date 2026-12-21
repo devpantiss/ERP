@@ -34,17 +34,35 @@ function AuthInput({ label, type = "text", value, onChange, ...props }) {
   );
 }
 
-export default function Home2({ children, workspace = false }) {
-  const lms = Boolean(children);
+export default function Home2({ training }) {
+  const lms = Boolean(training);
+  const roles = training?.roles ?? ROLE_ROUTE;
   const { state } = useLocation();
-  const [role, setRole] = useState("Project Head");
+  const [role, setRole] = useState(lms ? "Student" : "Project Head");
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [err, setErr] = useState("");
 
-  function handleSubmit(event) {
+  const [busy, setBusy] = useState(false);
+  const student = lms && role === "Student";
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (training) {
+      if (busy) return;
+      setBusy(true);
+      setErr("");
+      try {
+        if (!await training.signIn(id, pw, roles[role])) {
+          setErr("Check your role, email or student ID, and password.");
+        }
+      } catch {
+        setErr("Unable to sign in. Please try again.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (id === "kovon" && pw === "1234") {
       sessionStorage.setItem("staffWorkspace", ROLE_ROUTE[role].split("/")[1]);
       window.location.href = ROLE_ROUTE[role];
@@ -56,7 +74,7 @@ export default function Home2({ children, workspace = false }) {
   const theme = ROLE_THEME.Trainer;
 
   return (
-    <main className={`login-page staff-access-login${lms ? " lms-access-login" : ""}${workspace ? " lms-workspace-open" : ""}${state?.authSwitch ? " login-portal-switch" : ""}`} style={lms ? undefined : {
+    <main className={`login-page staff-access-login${lms ? " lms-access-login" : ""}${state?.authSwitch ? " login-portal-switch" : ""}`} style={lms ? undefined : {
       "--login-accent": theme.accent,
       "--login-accent-hover": theme.hover,
       "--login-focus": theme.soft,
@@ -88,27 +106,25 @@ export default function Home2({ children, workspace = false }) {
             <h2 id="login-title">Welcome back</h2>
             <p>{lms ? "Sign in to access your training workspace." : "Sign in to manage your work and move things forward."}</p>
           </div>
-          {children ?? <>
           <form onSubmit={handleSubmit} className="login-form">
             <label className="login-field">
               <span>Sign in as</span>
               <span className="login-select-wrap">
-                <select value={role} onChange={(event) => { setRole(event.target.value); setErr(""); }}>
-                  {Object.keys(ROLE_ROUTE).map((name) => <option key={name}>{name}</option>)}
+                <select disabled={busy} value={role} onChange={(event) => { setRole(event.target.value); if (lms) { setId(""); setPw(""); setShowPassword(false); } setErr(""); }}>
+                  {Object.keys(roles).map((name) => <option key={name}>{name}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true" />
               </span>
             </label>
-            <AuthInput label="Staff ID" value={id} onChange={setId} autoComplete="username" placeholder="Enter your staff ID" aria-invalid={!!err} aria-describedby={err ? "login-error" : undefined} />
+            <AuthInput label={student ? "Email or student ID" : lms ? "Email" : "Staff ID"} value={id} onChange={setId} autoComplete="username" placeholder={student ? "Enter your email or student ID" : lms ? "Enter your registered email" : "Enter your staff ID"} aria-invalid={!!err} aria-describedby={err ? "login-error" : undefined} />
             <div className="login-password">
               <AuthInput label="Password" type={showPassword ? "text" : "password"} value={pw} onChange={setPw} autoComplete="current-password" placeholder="Enter your password" aria-invalid={!!err} aria-describedby={err ? "login-error" : undefined} />
               <button type="button" className="login-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
             </div>
             {err && <p className="login-error" id="login-error" role="alert">{err}</p>}
-            <button type="submit" className="login-submit">Sign in <ArrowRight size={17} aria-hidden="true" /></button>
+            <button type="submit" disabled={busy} className="login-submit">{busy ? "Signing in…" : "Sign in"} <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
-          <details className="login-demo"><summary>Demo access</summary><p>Staff ID: <code>kovon</code><span> · </span>Password: <code>1234</code></p></details>
-          </>}
+          <details className="login-demo"><summary>Demo access</summary>{lms ? training.demo(role) : <p>Staff ID: <code>kovon</code><span> · </span>Password: <code>1234</code></p>}</details>
         </div>
         <footer className="login-footer"><span>© {new Date().getFullYear()} Pantiss Skill Universe</span><span>{PRODUCT_BRAND.initiative}</span></footer>
       </section>

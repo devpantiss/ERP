@@ -22,6 +22,7 @@ const RoleWorkspace = lazy(() => import("./pages/shared/RoleWorkspace"));
 // Public
 const Home2 = lazy(() => import("./pages/Home2"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const StudentAccess = lazy(() => import("./features/student-access/StudentAccess.jsx"));
 const LmsLogin = lazy(() => import("./pages/LmsLogin"));
 const ClientLogin = lazy(() => import("./pages/Client/ClientLogin"));
 const ClientProtectedRoute = lazy(() => import("./pages/Client/ClientProtectedRoute"));
@@ -309,6 +310,7 @@ function App() {
               <Route path="dashboard" element={<AdminDashboard level="center" />} />
               <Route path="team" element={<RoleWorkspace level="center" embedded />} />
               <Route path="project-details" element={<AdminProjectManagement readOnly centerScoped />} />
+              <Route path="student-credentials" element={<StudentAccess />} />
               <Route path="profile" element={<CenterInchargeProfile />} />
               <Route path="ppe-upload" element={<AdminStudentsKitDistribution title="PPE Upload" centerScoped />} />
               <Route path="invoices" element={<AdminInvoiceManagement role="center" />} />
@@ -448,6 +450,7 @@ function App() {
               <Route path="training-tracking" element={<SuperAdminTrainingTracking />} />
               <Route path="exposure-visits" element={<SuperAdminExposureVisits />} />
               <Route path="student-insurance-details" element={<AdminStudentInsuranceDetails />} />
+              <Route path="student-credentials" element={<StudentAccess />} />
               <Route path="batch-certification" element={<Navigate to="/super-admin/project-details?rosterTab=certification" replace />} />
               <Route path="fee-collection" element={<SuperAdminFeeMonitor />} />
               <Route path="module-content" element={<SuperAdminModuleContent />} />

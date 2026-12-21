@@ -1,6 +1,6 @@
 import DailyPhotos from "../../features/project-details/DailyPhotos";
 import EmployeeReportLink from "../../features/employee-performance/EmployeeReportLink";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import ProjectFinancialPanel from "../../features/project-finance/ProjectFinancialPanel";
 import ProjectClosurePanel from "../../features/project-finance/ProjectClosurePanel";
 import CenterDocumentation from "../../features/center-documents/CenterDocumentation.jsx";
@@ -43,6 +43,7 @@ import TableExportActions from "../../components/common/TableExportActions";
 import { useProjectStore } from "../../stores/projectStore";
 import { selectAdminProjectReports } from "../../stores/selectors/projectSelectors";
 import { CenterDirectory, ProjectDetailsHeading, ProjectDirectoryCards, ProjectDirectoryHeading, ProjectOverviewCards, ProjectRosterHeader, ProjectRosterNavigation, ProjectViewNavigation } from "../../features/project-details/ProjectDashboard";
+import BatchAttendance from "../../features/candidate-roster/BatchAttendance";
 import BatchCertificationRoster from "../../features/candidate-roster/BatchCertificationRoster";
 
 const STAFF_LANES = [
@@ -1114,7 +1115,7 @@ export default function AdminProjectManagement({ readOnly = false, theme = "viol
   }, [locationKey]);
 
   const requestedRosterTab = searchParams.get("rosterTab");
-  const rosterParams = requestedRosterTab === "certification" ? { rosterTab: requestedRosterTab } : {};
+  const rosterParams = ["certification", "attendance"].includes(requestedRosterTab) ? { rosterTab: requestedRosterTab } : {};
   const openProject = (projectId) => setSearchParams({ projectId, ...rosterParams });
   const openCenter = (centerId) => setSearchParams({ projectId: project.id, centerId, ...rosterParams });
   const openProjectView = (view) => setSearchParams({ projectId: project.id, view, ...rosterParams });
@@ -1788,7 +1789,10 @@ function CandidateRosterTabs({
   onCenterSelect,
   onBatchSelect,
 }) {
-  const [activeTab, setActiveTab] = useState(requestedRosterTab === "certification" ? "certification" : "enrollment");
+  const [activeTab, setActiveTab] = useState(["certification", "attendance"].includes(requestedRosterTab) ? requestedRosterTab : "enrollment");
+  const workspace = sessionStorage.getItem("staffWorkspace");
+  const credentialPath = ["super-admin", "center-incharge"].includes(workspace) && selectedBatch.recordId
+    ? `/${workspace}/student-credentials?batchId=${encodeURIComponent(selectedBatch.recordId)}` : null;
   const { candidateRecords, sampleCandidates } = selectedBatch;
   const rosterCandidates = useMemo(() => [...candidateRecords, ...sampleCandidates], [candidateRecords, sampleCandidates]);
   const enrollmentCandidates = useMemo(
@@ -1847,8 +1851,12 @@ function CandidateRosterTabs({
         onCenterSelect={onCenterSelect}
         onBatchSelect={onBatchSelect}
       />
-      <ProjectRosterNavigation active={activeTab} onSelect={setActiveTab} />
+      <ProjectRosterNavigation showAttendance active={activeTab} onSelect={setActiveTab} />
 
+      {activeTab === "enrollment" && credentialPath &&
+        <Link className="my-3 inline-flex items-center gap-2 text-sm font-medium text-[var(--role-accent)]" to={credentialPath}>
+          Manage LMS credentials <ExternalLink size={15} />
+        </Link>}
       {/* Tab content */}
       {activeTab === "enrollment" ? (
         <EnrollmentApprovalTable
@@ -1860,6 +1868,8 @@ function CandidateRosterTabs({
           readOnly={readOnly}
           onUpdateEnrollmentStatus={updateEnrollmentStatus}
         />
+      ) : activeTab === "attendance" ? (
+        <BatchAttendance batchId={selectedBatch.recordId} projectId={project.id} center={center} user={scopeUser} />
       ) : activeTab === "training" ? (
         <TrainingDetailTable
           candidates={rosterCandidates}

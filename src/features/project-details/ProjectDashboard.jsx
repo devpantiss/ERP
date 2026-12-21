@@ -1,12 +1,12 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Award, BookOpen, Briefcase, BriefcaseBusiness, ChevronRight, FileText, MapPin, PackageCheck, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, Briefcase, CalendarCheck, BriefcaseBusiness, ChevronRight, FileText, MapPin, PackageCheck, ShieldCheck, Users } from "lucide-react";
 import { selectProjectOverviewMetrics } from "../../stores/selectors/projectSelectors";
 import { candidateRosterTabs } from "../candidate-roster/rosterTabs";
 import "../../pages/Admin/projectDetailsDashboard.css";
 
 const numberFormat = new Intl.NumberFormat("en-IN");
-const rosterTabIcons = { enrollment: FileText, insurance: ShieldCheck, kit: PackageCheck, training: BookOpen, certification: Award, placements: Briefcase };
+const rosterTabIcons = { enrollment: FileText, insurance: ShieldCheck, kit: PackageCheck, attendance: CalendarCheck, training: BookOpen, certification: Award, placements: Briefcase };
 const rosterViews = candidateRosterTabs.map(({ key, label }) => [key, label, rosterTabIcons[key]]);
 
 function formatNumber(value) {
@@ -52,8 +52,9 @@ export function ProjectRosterHeader({ summary, centers, centerId, batches, batch
   );
 }
 
-export function ProjectRosterNavigation({ active, onSelect }) {
-  return <ProjectViewNavigation label="Candidate roster views" views={rosterViews} active={active} onSelect={onSelect} secondary />;
+export function ProjectRosterNavigation({ active, onSelect, showAttendance = false }) {
+  const views = showAttendance ? rosterViews : rosterViews.filter(([key]) => key !== "attendance");
+  return <ProjectViewNavigation label="Candidate roster views" views={views} active={active} onSelect={onSelect} secondary />;
 }
 
 export function ProjectDirectoryHeading({ description }) {

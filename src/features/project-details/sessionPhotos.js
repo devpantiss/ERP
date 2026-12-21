@@ -69,6 +69,22 @@ export function readPunches(employeeId, batchId) {
     tx.objectStore("punches").index("trainer").getAll([employeeId, batchId]));
 }
 
+export function openBatchSessions(records, batches, employeeId, date, sessionKey) {
+  return batches.flatMap(batch => {
+    const record = records.findLast(row => row?.subjectType === "EMPLOYEE" &&
+      row.subjectId === employeeId && row.date === date && row.sessionKey === sessionKey &&
+      row.batchId === batch.id && row.projectId === batch.projectId && row.centerId === batch.centerId);
+    return record?.punchIn && !record.punchOut ? [{ batch, punchIn: record.punchIn }] : [];
+  });
+}
+
+export async function readOpenSessions(batches, employeeId, date, sessionKey, records) {
+  const punches = await Promise.all(batches.map(batch =>
+    transaction(["punches"], "readonly", tx =>
+      tx.objectStore("punches").get([employeeId, batch.id, date, sessionKey]))));
+  return openBatchSessions([...records, ...punches], batches, employeeId, date, sessionKey);
+}
+
 export function readPhotos(batch, date) {
   return transaction(["photos"], "readonly", tx =>
     tx.objectStore("photos").index("day").getAll([batch.projectId, batch.centerId, batch.id, date]));
@@ -76,6 +92,10 @@ export function readPhotos(batch, date) {
 
 export function saveSession(record, files) {
   const { projectId, centerId, batchId, employeeId, date, sessionKey, punchOut } = record;
+  const batch = mockDb.batches.byId[batchId];
+  if (!batch || batch.projectId !== projectId || batch.centerId !== centerId || !record.punchIn) {
+    throw new Error("Choose a batch with a matching punch-in.");
+  }
   if (punchOut && !files.length) throw new Error("Add session photos before punching out.");
   return transaction(["punches", "photos"], "readwrite", tx => {
     if (punchOut) {

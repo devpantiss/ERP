@@ -1,3 +1,4 @@
+import { SalaryRequestQueue } from "../../features/salary/SalaryRequests";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Ban, CheckCircle2, Clock, FolderKanban, History, Search, ShieldCheck, Wallet } from "lucide-react";
 import { buildSalaryWorkEvidence, SalaryWorkEvidence } from "../shared/salaryWorkEvidence";
@@ -60,12 +61,15 @@ export default function SuperAdminSalaryApprovals() {
         title={selectedProject ? `${selectedProject} Salary Approvals` : "Salary Approvals"}
         subtitle={
           selectedProject
-            ? "Final review of salary records already approved by Admin."
-            : "Project-wise salary records appear here only after Admin approval."
+            ? "Review payroll records cleared by the Project Head."
+            : "Review requests forwarded by Project Heads and monitor payroll records."
         }
       />
       <Breadcrumb items={selectedProject ? ["Super Admin", "Salary Approvals", selectedProject] : ["Super Admin", "Salary Approvals"]} />
 
+      {!selectedProject && <SalaryRequestQueue stage="final" />}
+
+      {!selectedProject && <h2 className="text-lg font-semibold">Payroll records by project</h2>}
       <div className="grid gap-4 sm:grid-cols-3">
         <Metric icon={ShieldCheck} label="Admin Approved" value={totals.total} />
         <Metric icon={Clock} label="Pending Final Review" value={totals.pending} />

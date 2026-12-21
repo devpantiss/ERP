@@ -1,3 +1,4 @@
+import { restoreEnrollments } from "./enrollmentSession.js";
 // Extend the small domain fixtures once at application startup, before stores
 // take their initial snapshots. Nothing here writes to browser storage.
 import { mockDb as db } from "./index.js";
@@ -149,3 +150,5 @@ for (const employee of Object.values(db.employees.byId)) {
       status, submittedOn: `${month}-13`, dateRange: `${date} → ${date}`, claimNote: `Demo · ${purpose}`, bills });
   }
 }
+
+restoreEnrollments(db);

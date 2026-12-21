@@ -185,6 +185,7 @@ const vertical_SECTIONS = [
     icon: Icons.FolderKanban,
     items: [
       { label: "Project Details", path: "/super-admin/project-details", icon: Icons.FolderKanban },
+      { label: "Student Credentials", path: "/super-admin/student-credentials", icon: Icons.KeyRound },
     ],
   },
   {
@@ -363,7 +364,7 @@ export const ROLE_NAVIGATION = {
   ],
   center: [
     overview(pick(CENTER_MENU_ITEMS, ["Dashboard", "Alerts"])),
-    section("Center operations", pick(CENTER_MENU_ITEMS, ["Project Details", "Center Team", "PPE Upload", "Testimonials"])),
+    section("Center operations", pick(CENTER_MENU_ITEMS, ["Project Details", "Student Credentials", "Center Team", "PPE Upload", "Testimonials"])),
     section("Placements", pick(CENTER_MENU_ITEMS, ["Central Openings"])),
     section("Finance & requests", pick(CENTER_MENU_ITEMS, ["Procurement Requests", "Raise Invoices"])),
     section("My workspace", pick(CENTER_MENU_ITEMS, ["HR Entitlement", "Profile"])),

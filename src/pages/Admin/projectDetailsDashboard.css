@@ -383,3 +383,132 @@
 @media (prefers-reduced-motion: reduce) {
   .project-directory-card { transition: none; }
 }
+
+:root[data-role-theme] .project-detail-dashboard table.roster-attendance :is(th, td) {
+  background: var(--details-panel);
+  color: var(--details-text);
+  padding: .85rem 1rem;
+  font-size: .875rem;
+  border-bottom: 1px solid var(--details-line);
+}
+
+:root[data-role-theme] .project-detail-dashboard table.roster-attendance thead th {
+  background: var(--role-surface);
+  font-size: .8125rem;
+}
+
+.project-detail-dashboard .roster-attendance th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  max-width: min(42vw, 16rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 1px 0 var(--details-line);
+}
+
+.attendance-register {
+  container: attendance / inline-size;
+  --attendance-border: 1px solid var(--details-line);
+}
+.attendance-preview, .attendance-tools, .attendance-tools label, .attendance-student,
+.attendance-metrics dt, .attendance-score, .attendance-times, .attendance-pill {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.attendance-preview, .attendance-preview-note {
+  color: var(--details-accent);
+  font-weight: 500;
+  font-size: .85rem;
+}
+.attendance-preview { padding: .65rem .25rem; }
+.attendance-preview:hover { text-decoration: underline; }
+.attendance-preview-note { background: var(--role-soft); padding: .7rem 1rem; margin-top: .75rem; border-radius: .75rem; }
+.attendance-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--attendance-border);
+  border-radius: 1rem;
+  margin-block: 1rem;
+  background: var(--details-panel);
+}
+.attendance-metrics > div { padding: .9rem 1.15rem; }
+.attendance-metrics > div + div { border-left: var(--attendance-border); }
+.attendance-metrics dt, .attendance-tools, .attendance-student small {
+  color: var(--details-muted);
+  font-size: .8rem;
+  font-weight: 400;
+}
+.attendance-metrics dd { font-size: 1.5rem; font-weight: 600; line-height: 1.2; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+.attendance-metrics dt svg:first-child { color: var(--details-accent); }
+.attendance-tools { justify-content: space-between; flex-wrap: wrap; margin-bottom: .8rem; }
+.attendance-tools label { position: relative; max-width: 100%; }
+.attendance-tools label svg { position: absolute; left: .8rem; pointer-events: none; color: var(--details-muted); }
+.attendance-tools input[type="search"] { min-width: 0; width: 100%; padding-inline: 2.3rem .75rem; }
+.attendance-tools details { max-width: 32rem; }
+.attendance-tools summary { cursor: pointer; color: var(--details-accent); }
+.attendance-scroll { overflow: auto; border: var(--attendance-border); border-radius: .9rem; }
+.attendance-student { gap: .7rem; font-weight: 600; }
+.attendance-student > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--role-soft);
+  color: var(--details-accent);
+  font-size: .76rem;
+}
+.attendance-student small { display: block; font-size: .74rem; margin-top: .125rem; }
+.attendance-times svg { color: var(--details-muted); }
+.attendance-pill {
+  width: fit-content;
+  font-size: .76rem;
+  font-weight: 500;
+  border-radius: 2rem;
+  padding: .3rem .65rem;
+  color: var(--details-muted);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.attendance-pill svg { width: .93rem; height: .93rem; }
+.attendance-pill[data-tone="positive"] { color: var(--details-positive); }
+.attendance-pill[data-tone="partial"] { color: var(--workspace-warning); }
+.attendance-score { gap: .85rem; }
+.attendance-score strong { min-width: 3.3rem; font-weight: 600; }
+.attendance-score > span { height: .45rem; width: clamp(4rem, 12cqi, 10rem); background: var(--details-line); border-radius: 1rem; }
+.attendance-score > span > span { display: block; height: 100%; background: var(--details-accent); border-radius: inherit; }
+:root[data-role-theme] .project-detail-dashboard table.roster-attendance tbody tr:hover > * {
+  background: color-mix(in srgb, var(--details-accent) 5%, var(--details-panel));
+}
+@container attendance (max-width: 720px) {
+  .attendance-metrics { grid-template-columns: 1fr 1fr; }
+  .attendance-metrics > div { padding: .75rem; }
+  .attendance-metrics > div:nth-child(3) { border-left: none; }
+  .attendance-metrics > div:nth-child(n+3) { border-top: var(--attendance-border); }
+  .attendance-tools label { width: 100%; }
+  .attendance-scroll { border: none; border-radius: 0; }
+  :root[data-role-theme] .project-detail-dashboard .attendance-register .attendance-scroll > table.roster-attendance {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+  }
+  .roster-attendance thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .roster-attendance tbody { display: grid; gap: .8rem; }
+  .roster-attendance tbody tr { display: block; border: var(--attendance-border); border-radius: .9rem; overflow: hidden; }
+  :root[data-role-theme] .project-detail-dashboard table.roster-attendance tbody :is(td, th) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: static;
+    box-shadow: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: .6rem .85rem;
+    border: 0;
+  }
+  :root[data-role-theme] .project-detail-dashboard table.roster-attendance tbody th { background: var(--role-surface); }
+  .roster-attendance td::before { content: attr(data-label); color: var(--details-muted); font-size: .78rem; white-space: normal; }
+}

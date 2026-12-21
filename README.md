@@ -4,11 +4,9 @@ SkillAxis, a Pantiss Skill Universe initiative, is a role-based React and Vite a
 
 ## LMS sign-in
 
-The Employee, Client and LMS sign-in screens share a portal switcher. The LMS tab at `/lms-login` embeds the existing training application. LMS authentication, attendance, and browser storage stay on the LMS origin. The parent receives only a signed-in flag.
+Open `/lms-login` in SkillAxis. Student and LMS Admin use the same sign-in layout as Employee. The ERP build includes the training workspace under `/lms/`. Serve the SPA entry for deep links and use HTTPS for camera and location access.
 
-For local development, run `npm run dev -- --port 5173 --strictPort` in the LMS checkout and `npm run dev -- --port 5174 --strictPort` in SkillAxis. Open `http://localhost:5174/lms-login`. Use localhost consistently.
-
-For deployment, set `VITE_LMS_URL` in SkillAxis and `VITE_ERP_ORIGIN` in the LMS to the respective opposite HTTPS origins, without paths or trailing slashes. Rebuild both apps. Allow the ERP to frame the LMS and delegate camera and geolocation access for attendance. Prefer same-site hosting so browser storage partitioning does not separate embedded accounts from standalone accounts.
+LMS authentication is a browser-local demo. Records stored on a standalone LMS domain are separate. Do not use demo accounts for sensitive production data.
 
 ## Role-Based App Flow
 

@@ -1,0 +1,53 @@
+.student-access { display:grid; gap:20px; color:var(--role-text); font-size:14px; min-width:0; grid-template-columns:minmax(0,1fr) }
+.student-access :is(.access-pickers,.access-roster,.access-dialog) { border:1px solid var(--role-line); border-radius:var(--workspace-radius); background:var(--role-panel); color:var(--role-text) }
+.access-pickers { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); padding:20px }
+.student-access :is(.access-pickers,.access-dialog) label { display:grid; gap:8px; font-size:13px; color:var(--role-muted); min-width:0 }
+.student-access :is(select,input:not([type=checkbox])) { background:var(--role-surface); color:var(--role-text); border:1px solid var(--role-line); border-radius:var(--workspace-control-radius); padding:10px; min-width:0; width:100%; font-size:14px }
+.student-access input[type=checkbox] { width:16px; height:16px; accent-color:var(--role-primary); vertical-align:middle }
+.student-access :focus-visible { outline:2px solid var(--role-accent); outline-offset:2px }
+.access-heading,.access-tools,.access-dialog :is(div,header,footer) { display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between }
+.access-heading,.access-tools,.access-note { padding:18px 20px }
+.access-tools { padding-top:0 }
+.access-tools label { display:flex; align-items:center; position:relative; width:min(100%,310px) }
+.access-roster h2 { font-size:19px; font-weight:600 }
+.access-roster :is(small,p) { display:block; color:var(--role-muted); font-size:13px; line-height:1.65 }
+.access-roster :is(button,a) { display:inline-flex; align-items:center; gap:8px; justify-content:center; min-height:38px; font-size:13px; border:1px solid var(--role-line); border-radius:var(--workspace-control-radius); padding:8px 13px; color:var(--role-text); font-weight:500; cursor:pointer }
+.access-roster :is(button,a):hover { border-color:var(--role-accent) }
+.access-roster button.access-primary { background:var(--role-primary); color:var(--role-on-primary); border-color:transparent }
+.access-roster button:disabled { opacity:.58; cursor:default }
+.access-scroll { overflow:auto; border-radius:0 0 var(--workspace-radius) var(--workspace-radius) }
+.access-roster table { width:100%; text-align:left; white-space:nowrap; border-collapse:collapse }
+.access-roster :is(th,td) { padding:14px 18px; border-top:1px solid var(--role-line) }
+.access-roster th { color:var(--role-muted); font-weight:500; font-size:13px; background:var(--role-surface) }
+.access-roster tbody tr:hover { background:var(--workspace-hover) }
+.access-roster :is(th,td):last-child { text-align:right }
+.access-status { color:var(--workspace-warning); font-size:13px }
+.access-status[data-ready=true] { color:var(--workspace-success) }
+.access-dialog { margin:auto; width:min(465px,94vw); padding:22px; max-height:90dvh; overflow:auto }
+.access-dialog[open] { display:grid; gap:14px }
+.access-dialog::backdrop { background:color-mix(in srgb,var(--role-canvas) 78%, transparent) }
+.access-dialog div { justify-content:flex-start }
+.access-dialog footer { padding-top:16px; border-top:1px solid var(--role-line) }
+.access-dialog p:empty { display:none }
+@media(max-width:650px) {
+  .access-roster :is(button,a) { min-height:44px }
+  .access-roster :is(th,td) { padding:12px 10px }
+  .access-heading button,.access-tools label { width:100% }
+}
+
+:root[data-role-theme] .workspace-inner-page .student-access .workspace-heading { margin-bottom:0 }
+.access-mobile { display:none }
+.student-access .access-roster .access-scroll table :is(th,td) { min-width:0 }
+@media(max-width:650px) {
+  .access-mobile { display:inline }
+  .student-access .access-roster .access-scroll :is(table,tbody,thead) { display:block; min-width:0; width:100% }
+  .access-roster table tr { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:6px; padding:14px; border-top:1px solid var(--role-line) }
+  :root[data-role-theme] .workspace-inner-page .student-access .access-roster table :is(td,th) { border:0; padding:0; white-space:normal; overflow-wrap:anywhere; background:transparent }
+  .access-roster th:nth-child(n+3) { display:none }
+  .access-roster th:nth-child(2) { grid-column:2/-1 }
+  .access-roster td:nth-child(3),.access-roster td:nth-child(4) { grid-column:2; font-size:12px; color:var(--role-muted) }
+  .access-roster td:nth-child(4)::before { content:"Enrolled " }
+  .access-roster td:nth-child(5) { grid-column:3; grid-row:1; text-align:right }
+  .access-roster td:last-child { grid-column:3; grid-row:2/4 }
+  .access-roster input[type=checkbox] { width:20px; height:20px }
+}

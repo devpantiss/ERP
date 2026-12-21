@@ -1,3 +1,4 @@
+import MonthlyGoals from "../../features/employee-performance/MonthlyGoals";
 import PageHeading from "../../components/common/PageHeading";
 import EmployeeLeaderboard from "../../features/leaderboard/EmployeeLeaderboard";
 import OperationalAlerts from "../../components/monitoring/OperationalAlerts";
@@ -40,6 +41,7 @@ const AdminDashboard = ({ level = "project" }) => {
         eyebrow={isCenter ? "Center operations" : "Project operations"}
         description={isCenter ? "Monitor your center’s team, admissions, training and delivery progress." : "Monitor your assigned projects, center teams, admissions and delivery progress."}
       />
+      <MonthlyGoals fallbackUserId={isCenter ? "USR-0007" : "USR-0002"} />
       {isCenter && <OperationalAlerts level="center" compact />}
       <Section1
         heading={isCenter ? "Center Overview" : "Project Overview"}
