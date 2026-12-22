@@ -1,3 +1,4 @@
+import { readLeaveRequests, readStoredLeaves, reviseLeave, syncLeaveRecords, writeLeaveRequests } from "../pages/shared/leaveWorkflow.js"
 import { create } from "zustand"
 import { createCrudService } from "../services/mockApiClient.js"
 
@@ -15,6 +16,7 @@ export const useHrStore = create((set) => ({
   async fetchLeaves(query = {}) {
     set({ loading: true, error: null })
     try {
+      syncLeaveRecords(readStoredLeaves())
       const response = await leaveService.list({ ...query, include: ["employee"] })
       set({ leaves: response.data, loading: false })
       return response.data
@@ -26,8 +28,14 @@ export const useHrStore = create((set) => ({
 
   async createLeave(payload, options = {}) {
     const response = await leaveService.create(payload, options)
+    writeLeaveRequests(readLeaveRequests())
     set((state) => ({ leaves: [response.data, ...state.leaves] }))
     return response.data
+  },
+
+  updateLeave(id, employeeId, form) {
+    const updated = reviseLeave(id, employeeId, form)
+    set((state) => ({ leaves: state.leaves.map((leave) => leave.id === id ? updated : leave) }))
   },
 
   async fetchTours(query = {}) {
