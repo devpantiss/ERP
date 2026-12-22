@@ -1,5 +1,5 @@
 import PageHeading from "../../components/common/PageHeading";
-import { useCenterIncharge } from "./useCenterIncharge";
+import { useAuthStore } from "../../stores/authStore.js";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   FileText,
+  Pencil,
   Plus,
   Send,
   X,
@@ -20,25 +21,14 @@ import {
 } from "../../stores/selectors/hrSelectors.js";
 import { useHrStore } from "../../stores/hrStore.js";
 
-const ROLE_LABEL = {
-  "center-incharge": "Center Incharge",
-  mobilizer: "Mobilizer",
-  trainer: "Trainer",
-  "placement-officer": "Placement Officer",
-}
+const EMPTY_FORM = { type: "Casual Leave", from: "", to: "", reason: "" };
 
 const ROLE_EMPLOYEE = {
+  admin: "EMP-0007",
   "center-incharge": "EMP-0011",
   mobilizer: "EMP-0003",
   trainer: "EMP-0001",
   "placement-officer": "EMP-0002",
-}
-
-function getRoleFromPath(pathname) {
-  if (pathname.startsWith("/center-incharge")) return "center-incharge"
-  if (pathname.includes("trainer")) return "trainer"
-  if (pathname.includes("placement")) return "placement-officer"
-  return "mobilizer"
 }
 
 const ACCENT_MAP = {
@@ -81,20 +71,21 @@ const formatDate = (date) => {
 
 export default function LeaveManagement() {
   const location = useLocation();
-  const roleKey = getRoleFromPath(location.pathname);
-  const centerIncharge = useCenterIncharge();
-  const employeeId = roleKey === "center-incharge" ? centerIncharge.id : ROLE_EMPLOYEE[roleKey];
+  const roleKey = location.pathname.split("/")[1];
+  const employeeId = useAuthStore((state) => state.currentUser?.employeeId) || ROLE_EMPLOYEE[roleKey];
   const a = ACCENT_MAP[roleKey] || ACCENT_MAP.mobilizer;
-  const { leaves: leaveRecords, fetchLeaves, createLeave } = useHrStore();
+  const { leaves: leaveRecords, fetchLeaves, createLeave, updateLeave } = useHrStore();
 
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({
-    type: "Casual Leave",
-    from: "",
-    to: "",
-    reason: "",
-    contact: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const openForm = (leave) => {
+    setForm(leave ? { id: leave.id, type: leave.type, from: leave.from, to: leave.to, reason: leave.reason } : EMPTY_FORM);
+    setError("");
+    setShowForm(true);
+  };
 
   useEffect(() => {
     fetchLeaves({ filters: { employeeId: employeeId } });
@@ -126,32 +117,40 @@ export default function LeaveManagement() {
     [leaveBalances]
   );
 
-  const selectedLeaveBalance = leaveBalances.find((balance) => balance.type === form.type);
-  const exceedsBalance = requestedDays > 0 && selectedLeaveBalance && requestedDays > selectedLeaveBalance.left;
+  const formBalances = form.id
+    ? getLeaveBalances(leaveRecords.filter((leave) => leave.id !== form.id), employeeId)
+    : leaveBalances;
+  const selectedLeaveBalance = formBalances.find((balance) => balance.type === form.type);
+  const exceedsBalance = requestedDays > (selectedLeaveBalance?.left ?? 0);
+  const canSubmit = requestedDays > 0 && !exceedsBalance && form.reason.trim() && !saving;
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!requestedDays || exceedsBalance) return;
-
-    createLeave({
-      employeeId: employeeId,
-      type: form.type,
-      fromDate: form.from,
-      toDate: form.to,
-      reason: form.reason,
-      status: "SUBMITTED",
-      appliedOn: new Date().toISOString().split("T")[0],
-      contact: form.contact,
-      approverEmployeeId: "EMP-0007",
-    });
-    setForm({
-      type: "Casual Leave",
-      from: "",
-      to: "",
-      reason: "",
-      contact: "",
-    });
-    setShowForm(false);
+    if (!canSubmit) return;
+    setSaving(true);
+    setError("");
+    try {
+      if (form.id) {
+        updateLeave(form.id, employeeId, form);
+      } else {
+        await createLeave({
+          employeeId,
+          type: form.type,
+          fromDate: form.from,
+          toDate: form.to,
+          reason: form.reason.trim(),
+          status: "SUBMITTED",
+          appliedOn: new Date().toISOString().split("T")[0],
+          contact: "",
+          approverEmployeeId: "EMP-0007",
+        });
+      }
+      setShowForm(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -165,7 +164,7 @@ export default function LeaveManagement() {
       <div className="hr-leave-layout mx-auto max-w-7xl space-y-8">
         <PageHeading title="Leave Management" description="Apply for leave, track approvals, and monitor available balances." eyebrow="HR Entitlement">
           <button
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm()}
             className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition active:scale-95 ${a.btn}`}
           >
             <Plus size={16} />
@@ -199,7 +198,7 @@ export default function LeaveManagement() {
               <table className="w-full min-w-[760px] text-sm">
                 <thead className="border-b border-white/10 bg-white/[0.02] text-xs uppercase tracking-wider text-white/45">
                   <tr>
-                    {["Request", "Leave Type", "Dates", "Days", "Status", "Approver"].map((header) => (
+                    {["Request", "Leave Type", "Dates", "Days", "Status", "Approver", "Action"].map((header) => (
                       <th key={header} className="px-5 py-3 text-left font-semibold">
                         {header}
                       </th>
@@ -207,7 +206,7 @@ export default function LeaveManagement() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/10">
-                  {!roleLeaves.length && <tr><td colSpan={6}><div className="hr-request-empty"><CalendarDays size={28} aria-hidden="true" /><strong>No leave requests yet</strong><p>Your applications and approval status will appear here.</p></div></td></tr>}
+                  {!roleLeaves.length && <tr><td colSpan={7}><div className="hr-request-empty"><CalendarDays size={28} aria-hidden="true" /><strong>No leave requests yet</strong><p>Your applications and approval status will appear here.</p></div></td></tr>}
                   {roleLeaves.map((leave) => (
                     <tr key={leave.id} className="hover:bg-white/[0.03]">
                       <td className="px-5 py-4">
@@ -226,6 +225,19 @@ export default function LeaveManagement() {
                         <StatusBadge status={leave.status} />
                       </td>
                       <td className="px-5 py-4 text-white/55">{leave.approver}</td>
+                      <td className="px-5 py-4">
+                        {leave.status !== "Approved" && (
+                          <button
+                            type="button"
+                            aria-label={`Edit leave ${leave.id}`}
+                            onClick={() => openForm(leave)}
+                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition hover:underline focus-visible:outline-2 ${a.border} ${a.text}`}
+                          >
+                            <Pencil size={14} aria-hidden="true" />
+                            Edit
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -244,14 +256,18 @@ export default function LeaveManagement() {
             <div className="inner-drawer-heading shrink-0 flex items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-6 py-5">
               <div>
                 <p className={`mb-2 text-xs font-medium uppercase tracking-widest ${a.text}`}>
-                  New Leave Request
+                  {form.id || "New Leave Request"}
                 </p>
-                <h2 className="text-2xl font-bold text-white">Apply for Leave</h2>
-                <p className="mt-1 text-sm text-white/45">Request ID will be generated after submission.</p>
+                <h2 className="text-2xl font-bold text-white">{form.id ? "Edit Leave Request" : "Apply for Leave"}</h2>
+                <p className="mt-1 text-sm text-white/45">
+                  {form.id ? "Saving changes sends this request back to Admin for review." : "Request ID will be generated after submission."}
+                </p>
               </div>
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setShowForm(false)}
+                aria-label="Close leave form"
                 className="rounded-lg p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
               >
                 <X size={18} />
@@ -290,6 +306,7 @@ export default function LeaveManagement() {
                       <input
                         required
                         type="date"
+                        min={form.from}
                         value={form.to}
                         onChange={(event) => setForm({ ...form, to: event.target.value })}
                         className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none focus:border-white/30"
@@ -316,12 +333,13 @@ export default function LeaveManagement() {
                     <AlertCircle size={16} className={a.text} />
                     Requested duration
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-white">{requestedDays} days</p>
+                  <p className="mt-2 text-2xl font-bold text-white">{requestedDays} {requestedDays === 1 ? "day" : "days"}</p>
                   <p className="mt-1 text-xs text-white/45">
                     {form.type} left: {selectedLeaveBalance?.left || 0} days
                   </p>
                 </div>
 
+                {error && <p role="alert">{error}</p>}
                 {exceedsBalance && (
                   <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
                     Requested days exceed the available {form.type.toLowerCase()} balance.
@@ -333,6 +351,7 @@ export default function LeaveManagement() {
             <div className="shrink-0 flex flex-col-reverse gap-3 border-t border-white/10 bg-white/[0.02] px-6 py-4 sm:flex-row sm:justify-end">
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setShowForm(false)}
                 className="rounded-lg border border-white/10 px-5 py-3 text-sm font-semibold text-white/70 transition hover:bg-white/10"
               >
@@ -340,11 +359,11 @@ export default function LeaveManagement() {
               </button>
               <button
                 type="submit"
-                disabled={!requestedDays || exceedsBalance}
+                disabled={!canSubmit}
                 className={`flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${a.btn}`}
               >
                 <Send size={16} />
-                Submit for Dual Approval
+                {form.id ? "Save and Resubmit" : "Submit for Dual Approval"}
               </button>
             </div>
           </form>

@@ -8,7 +8,7 @@ import Step3 from "./Dashboard/EnrollmentSteps/Step3";
 import Step4 from "./Dashboard/EnrollmentSteps/Step4";
 
 const STEPS = [
-  { title: "Select Job Role & Project", label: "Program selection", description: "Choose the school, training center and job role for this enrollment." },
+  { title: "Select Job Role & Project", label: "Program selection", description: "Choose the project, training center, job role and batch for this enrollment." },
   { title: "Choose Your Location", label: "Address & location", description: "Locate the candidate’s address and confirm the location details." },
   { title: "Basic Information", label: "Candidate details", description: "Complete personal information, qualifications and experience." },
   { title: "Live Photo & Location", label: "Photo & verification", description: "Capture the candidate’s live photo and location to complete enrollment." },

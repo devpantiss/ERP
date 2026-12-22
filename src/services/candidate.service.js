@@ -1,3 +1,4 @@
+import { rememberEnrollment } from "../mock-db/enrollmentSession.js"
 import { mockDb } from "../mock-db/index.js"
 import { createCrudService, joinRecord } from "./mockApiClient.js"
 import { denormalize } from "../mock-db/shared/normalize.js"
@@ -26,7 +27,8 @@ export const candidateService = {
     const { enrollment, ...candidatePayload } = payload
     const candidateResponse = await candidateCrud.create(candidatePayload, options)
     if (enrollment) {
-      await enrollmentCrud.create({ ...enrollment, candidateId: candidateResponse.data.id }, options)
+      const created = await enrollmentCrud.create({ ...enrollment, candidateId: candidateResponse.data.id, accessKey: crypto.randomUUID() }, options)
+      rememberEnrollment(candidateResponse.data, created.data)
     }
 
     const lifecycle = await this.listLifecycle({

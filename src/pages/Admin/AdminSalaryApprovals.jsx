@@ -1,3 +1,4 @@
+import { SalaryRequestQueue } from "../../features/salary/SalaryRequests";
 import { useEffect, useMemo, useState } from "react";
 import {
   ApprovalToggle,
@@ -142,12 +143,15 @@ export default function AdminSalaryApprovals() {
         subtitle={
           selectedProject
             ? "Review attendance, targets, achievements, and release decisions for this project."
-            : "Select a project to open its salary approval table."
+            : "Review employee requests, then select a project to inspect payroll records."
         }
         selectedProject={selectedProject}
         onBack={() => setSelectedProject(null)}
       />
 
+      {!selectedProject && <SalaryRequestQueue stage="project" />}
+
+      {!selectedProject && <h2 className="text-lg font-semibold">Payroll records by project</h2>}
       {selectedProject ? (
         <DataTable columns={columns} rows={projectRows} minWidth="1700px" />
       ) : (

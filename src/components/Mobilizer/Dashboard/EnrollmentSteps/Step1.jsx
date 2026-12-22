@@ -41,9 +41,9 @@ export default function StepSelectService({
   const { records: projects, fetchAll } = useProjectStore();
   const onChangeRef = useRef(onChange);
   const onValidChangeRef = useRef(onValidChange);
-  const [school, setSchool] = useState(value.school || "");
-  const [center, setCenter] = useState(value.center || "");
-  const [role, setRole] = useState(value.role || "");
+  const [projectId, setProjectId] = useState(value.projectId || "");
+  const [centerId, setCenterId] = useState(value.centerId || "");
+  const [batchId, setBatchId] = useState(value.batchId || "");
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -55,52 +55,43 @@ export default function StepSelectService({
   }, [fetchAll]);
 
   const catalog = useMemo(() => selectEnrollmentCatalog(projects), [projects]);
-  const selectedSchool = catalog.find((s) => s.school === school);
-  const selectedCenter = selectedSchool?.centers.find((c) => c.name === center);
-  const selectedBatch = selectedCenter?.batches.find((batch) => batch.role === role);
+  const selectedSchool = catalog.find((s) => s.id === projectId);
+  const selectedCenter = selectedSchool?.centers.find((c) => c.id === centerId);
+  const selectedBatch = selectedCenter?.batches.find((batch) => batch.id === batchId);
 
   useEffect(() => {
     const payload = {
-      school,
-      center,
-      role,
+      school: selectedSchool?.school || "",
       project: selectedSchool?.name || "",
       projectId: selectedSchool?.id || "",
+      center: selectedCenter?.name || "",
       centerId: selectedCenter?.id || "",
+      role: selectedBatch?.role || "",
       batch: selectedBatch?.code || "",
       batchId: selectedBatch?.id || "",
     };
     onChangeRef.current?.(payload);
-    onValidChangeRef.current?.(Boolean(role));
-  }, [
-    school,
-    center,
-    role,
-    selectedSchool?.id,
-    selectedSchool?.name,
-    selectedCenter?.id,
-    selectedBatch?.code,
-    selectedBatch?.id,
-  ]);
+    onValidChangeRef.current?.(Boolean(payload.batchId && payload.role));
+  }, [selectedSchool, selectedCenter, selectedBatch]);
 
   return (
     <div className="enrollment-program-options flex flex-col gap-12 text-white/90">
 
       {/* ================= SCHOOL ================= */}
-      <Section title="Select School">
+      <Section title="Select School & Project">
         <Grid>
           {catalog.map((s) => {
             const Icon = SCHOOL_ICONS[s.school] || Building2;
             return (
               <EnterpriseCard
                 key={s.id}
-                title={s.school}
+                title={s.name} detail={s.school}
                 icon={Icon}
-                active={school === s.school}
+                active={projectId === s.id}
                 onClick={() => {
-                  setSchool(s.school);
-                  setCenter("");
-                  setRole("");
+                  setProjectId(s.id);
+                  setCenterId("");
+                  setBatchId("");
                 }}
               />
             );
@@ -109,18 +100,18 @@ export default function StepSelectService({
       </Section>
 
       {/* ================= CENTER ================= */}
-      {school && (
+      {selectedSchool && (
         <Section title="Select Training Center">
           <Grid>
             {selectedSchool?.centers.map((c) => (
               <EnterpriseCard
-                key={c.name}
+                key={c.id}
                 title={c.name}
                 icon={Building2}
-                active={center === c.name}
+                active={centerId === c.id}
                 onClick={() => {
-                  setCenter(c.name);
-                  setRole("");
+                  setCenterId(c.id);
+                  setBatchId("");
                 }}
               />
             ))}
@@ -129,16 +120,16 @@ export default function StepSelectService({
       )}
 
       {/* ================= ROLE ================= */}
-      {center && (
-        <Section title="Select Job Role">
+      {selectedCenter && (
+        <Section title="Select Job Role & Batch">
           <Grid>
             {selectedCenter?.batches.map((batch) => (
               <EnterpriseCard
                 key={batch.id}
-                title={batch.role}
+                title={batch.role} detail={batch.code}
                 icon={getRoleIcon(batch.role)}
-                active={role === batch.role}
-                onClick={() => setRole(batch.role)}
+                active={batchId === batch.id}
+                onClick={() => setBatchId(batch.id)}
               />
             ))}
           </Grid>
@@ -165,7 +156,7 @@ function Grid({ children }) {
   return <div className="enrollment-option-grid grid sm:grid-cols-3 gap-6">{children}</div>;
 }
 
-function EnterpriseCard({ title, icon: Icon, active, onClick }) {
+function EnterpriseCard({ title, detail, icon: Icon, active, onClick }) {
   return (
     <button
       type="button"
@@ -199,6 +190,7 @@ function EnterpriseCard({ title, icon: Icon, active, onClick }) {
 
         <p className="font-semibold text-slate-100 leading-snug">
           {title}
+          {detail && <small className="mt-1 block font-normal">{detail}</small>}
         </p>
       </div>
     </button>

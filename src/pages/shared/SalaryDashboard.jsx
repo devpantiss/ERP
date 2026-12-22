@@ -1,5 +1,7 @@
 import PageHeading from "../../components/common/PageHeading";
-import { useCenterIncharge } from "./useCenterIncharge";
+import { EmployeeSalaryRequests } from "../../features/salary/SalaryRequests";
+import { mockDb } from "../../mock-db";
+import { useAuthStore } from "../../stores/authStore";
 import { useEffect, useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -49,15 +51,9 @@ const MONTHS = [
   "July","August","September","October","November","December",
 ];
 
-const ROLE_EMPLOYEE = { "center-incharge": "EMP-0011", mobilizer: "EMP-0003", trainer: "EMP-0001", "placement-officer": "EMP-0002" };
-
-/* ═══════════════════════════════════════════════════════════════
-   HELPERS
-═══════════════════════════════════════════════════════════════ */
-
-const currentMonthKey = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const ROLE_USER = {
+  "center-incharge": "USR-0007", mobilizer: "USR-0004", trainer: "USR-0003",
+  "placement-officer": "USR-0005", admin: "USR-0002",
 };
 
 const getMonthLabel = (key) => {
@@ -160,13 +156,13 @@ const generateSalarySlip = (monthKey, data, calc, roleConfig) => {
 export default function SalaryDashboard() {
   const location = useLocation();
   const roleKey = location.pathname.split("/")[1]; // mobilizer | trainer | placement-officer
-  const centerIncharge = useCenterIncharge();
-  const employeeId = roleKey === "center-incharge" ? centerIncharge.id : ROLE_EMPLOYEE[roleKey];
+  const user = useAuthStore(state => state.currentUser) || mockDb.users.byId[ROLE_USER[roleKey]];
+  const employeeId = user.employeeId;
   const roleConfig = ROLE_CONFIG[roleKey] || ROLE_CONFIG.mobilizer;
   const a = ACCENT[roleConfig.accent];
   const { salaries, fetchSalaries } = useSalaryStore();
 
-  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
+  const [monthChoice, setSelectedMonth] = useState("");
   const [activeTab, setActiveTab] = useState("salary"); // salary | incentives
   const [expandedRow, setExpandedRow] = useState(null);
 
@@ -178,7 +174,8 @@ export default function SalaryDashboard() {
     () => selectSalaryHistoryForEmployee(salaries, employeeId),
     [salaries, employeeId]
   );
-  const monthOptions = useMemo(() => Object.keys(salaryData), [salaryData]);
+  const monthOptions = useMemo(() => Object.keys(salaryData).sort().reverse(), [salaryData]);
+  const selectedMonth = salaryData[monthChoice] ? monthChoice : monthOptions[0];
   const data = useMemo(
     () => salaryData[selectedMonth] || salaryData[monthOptions[0]] || { baseSalary: 0, targetKPI: 1, achievedKPI: 0, deductions: 0, bonus: 0, status: "N/A" },
     [monthOptions, salaryData, selectedMonth]
@@ -228,10 +225,12 @@ export default function SalaryDashboard() {
         {/* ═══════════ SALARY TAB ═══════════ */}
         {activeTab === "salary" && (
           <>
-            {/* Month selector + Download */}
+            {roleKey !== "admin" && <EmployeeSalaryRequests key={employeeId} user={user} />}
+            <h2 className="text-lg font-semibold">Payroll records</h2>
             <div className="flex flex-wrap items-center gap-4">
               <div className="relative w-56">
                 <select
+                  aria-label="Payroll month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
                   className="appearance-none w-full bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-xl
