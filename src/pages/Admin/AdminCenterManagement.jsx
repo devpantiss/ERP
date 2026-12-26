@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -30,16 +32,11 @@ export default function AdminCenterManagement() {
     <div className="space-y-6">
 
       {/* ================= HEADER ================= */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">
-            Center Management
-          </h1>
-          <p className="text-sm text-white/60 mt-1">
-            All training centers and their current status
-          </p>
-        </div>
-      </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Center Management"
+        description="All training centers and their current status"
+      />
 
       {/* ================= SUMMARY ================= */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -49,16 +46,7 @@ export default function AdminCenterManagement() {
           { label: "Total Capacity", value: totalCapacity, icon: BookOpen },
           { label: "Current Strength", value: totalStrength, icon: Users },
         ].map((stat) => (
-          <div
-            key={stat.label}
-            className="bg-[#111827] border border-slate-700 rounded-xl p-4"
-          >
-            <div className="flex items-center gap-2 text-violet-400 mb-2">
-              <stat.icon size={16} />
-              <span className="text-xs text-white/60">{stat.label}</span>
-            </div>
-            <p className="text-xl font-semibold text-slate-100">{stat.value}</p>
-          </div>
+          <SummaryCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} />
         ))}
       </div>
 

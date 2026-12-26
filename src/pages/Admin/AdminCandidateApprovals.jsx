@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -89,11 +91,11 @@ export default function AdminCandidateApprovals() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Candidate Enrollment Approvals</h1>
-          <p className="mt-1 text-sm text-white/60">Review Mobilizer enrollment fields and uploaded documents before approval.</p>
-        </div>
+      <PageHeading
+        eyebrow="Approvals"
+        title="Candidate Enrollment Approvals"
+        description="Review Mobilizer enrollment fields and uploaded documents before approval."
+      >
         <ExportPDFButton
           title="Candidate Enrollment Approvals"
           columns={["Name", "Phone", "School", "Center", "Job Role", "Qualification", "Status"]}
@@ -101,7 +103,7 @@ export default function AdminCandidateApprovals() {
           fileName="candidate_enrollment_approvals"
           accent="violet"
         />
-      </div>
+      </PageHeading>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
@@ -110,10 +112,7 @@ export default function AdminCandidateApprovals() {
           { label: "Approved", value: stats.approved, cls: "text-emerald-400" },
           { label: "Rejected", value: stats.rejected, cls: "text-red-400" },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-700 bg-[#111827] p-4">
-            <p className="text-xs text-white/60">{s.label}</p>
-            <p className={`mt-1 text-xl font-semibold ${s.cls}`}>{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 

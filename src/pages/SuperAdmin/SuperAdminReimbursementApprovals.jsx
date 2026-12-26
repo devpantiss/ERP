@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -186,10 +187,10 @@ export default function SuperAdminReimbursementApprovals() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard icon={HandCoins} label="Claim Value" value={formatCurrency(totals.amount)} tone="red" />
-        <MetricCard icon={Clock} label="Admin Approved" value={adminClearedClaims.length} tone="sky" />
-        <MetricCard icon={ShieldCheck} label="Pending Review" value={totals.pendingReview} tone="amber" />
-        <MetricCard icon={CheckCircle2} label="Approved" value={totals.approved} tone="emerald" />
+        <SummaryCard icon={HandCoins} label="Claim Value" value={formatCurrency(totals.amount)} tone="red" />
+        <SummaryCard icon={Clock} label="Admin Approved" value={adminClearedClaims.length} tone="sky" />
+        <SummaryCard icon={ShieldCheck} label="Pending Review" value={totals.pendingReview} tone="amber" />
+        <SummaryCard icon={CheckCircle2} label="Approved" value={totals.approved} tone="emerald" />
       </div>
 
       {!selectedProject ? (
@@ -215,7 +216,7 @@ export default function SuperAdminReimbursementApprovals() {
                   </span>
                 )}
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300">
+                  <div className="crest-icon flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300">
                     <FolderKanban size={20} />
                   </div>
                   <div className="min-w-0">
@@ -385,28 +386,6 @@ export default function SuperAdminReimbursementApprovals() {
           </div>
         )}
       </SlidePanel>
-    </div>
-  );
-}
-
-function MetricCard({ icon: Icon, label, value, tone }) {
-  const tones = {
-    red: "border-red-400/20 bg-red-500/10 text-red-300",
-    sky: "border-sky-400/20 bg-sky-500/10 text-sky-300",
-    slate: "border-slate-500/20 bg-slate-500/10 text-slate-300",
-    amber: "border-amber-400/20 bg-amber-500/10 text-amber-300",
-    emerald: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300",
-  };
-
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${tones[tone] || tones.red}`}>
-          <Icon size={18} />
-        </div>
-      </div>
-      <p className="mt-4 text-2xl font-black text-white">{value}</p>
     </div>
   );
 }

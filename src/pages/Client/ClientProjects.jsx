@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { mockDb } from "../../mock-db";
 import { batchEnrollments, issuedCertificate } from "../../utils/certificationDocuments";
 import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
@@ -2095,15 +2096,8 @@ function ClientGalleryMetaRow({ label, value }) {
   );
 }
 
-function MetricCard({ icon: Icon, label, value, caption }) {
-  return (
-    <div className="rounded-3xl border border-violet-200/10 bg-white/[0.04] p-5">
-      <Icon size={20} className="mb-4 text-violet-300" />
-      <p className="text-2xl font-semibold text-white">{formatNumber(value)}</p>
-      <p className="mt-1 text-sm text-white/55">{label}</p>
-      <p className="mt-1 text-xs text-white/35">{caption}</p>
-    </div>
-  );
+function MetricCard({ icon, label, value, caption }) {
+  return <SummaryCard icon={icon} label={label} value={formatNumber(value)} sub={caption} />;
 }
 
 function Mini({ label, value, compact = false }) {

@@ -48,11 +48,12 @@ function TableExportActions({
   if (!canExport) return null;
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className={`workspace-exports flex flex-wrap items-center gap-2 ${className}`}>
       {showSelectedToggle && (
-        <div className="inline-flex h-10 overflow-hidden rounded-lg border border-slate-700 bg-[#0b1220] text-sm">
+        <div role="group" aria-label="Export rows" className="inline-flex h-10 overflow-hidden rounded-lg border border-slate-700 bg-[#0b1220] text-sm">
           <button
             type="button"
+            aria-pressed={exportScope === "all"}
             onClick={() => onScopeChange?.("all")}
             className={`px-3 transition ${exportScope === "all" ? "bg-slate-700 text-white" : "text-white/60 hover:text-white"}`}
           >
@@ -60,6 +61,7 @@ function TableExportActions({
           </button>
           <button
             type="button"
+            aria-pressed={exportScope === "selected"}
             onClick={() => onScopeChange?.("selected")}
             className={`px-3 transition ${exportScope === "selected" ? "bg-slate-700 text-white" : "text-white/60 hover:text-white"}`}
           >

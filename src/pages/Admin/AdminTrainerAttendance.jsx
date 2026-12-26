@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import TableExportActions from "../../components/common/TableExportActions";
 import { useEffect, useState, useMemo } from "react";
@@ -93,11 +94,11 @@ export default function AdminTrainerAttendance() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Trainer Attendance</h1>
-          <p className="text-sm text-white/60 mt-1">Monitor attendance across all trainers</p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Trainer Attendance"
+        description="Monitor attendance across all trainers"
+      >
         <TableExportActions
           moduleName="Trainer Attendance"
           fileName="trainer_attendance"
@@ -113,7 +114,7 @@ export default function AdminTrainerAttendance() {
             logo: "/activity.png",
           }}
         />
-      </div>
+      </PageHeading>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-[#111827] border border-slate-700 rounded-xl p-4">

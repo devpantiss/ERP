@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import { Settings, Bell, Shield, Globe, Save, Check } from "lucide-react";
 import { toast } from "react-toastify";
@@ -51,22 +52,22 @@ export default function AdminSettings() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Settings</h1>
-          <p className="text-sm text-white/60 mt-1">Platform configuration and preferences</p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Settings"
+        description="Platform configuration and preferences"
+      >
         <button onClick={handleSave}
           className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-violet-500 text-white font-medium hover:bg-violet-400 transition">
           {saved ? <Check size={16} /> : <Save size={16} />}
           {saved ? "Saved!" : "Save Changes"}
         </button>
-      </div>
+      </PageHeading>
 
       {/* General Settings */}
       <div className="bg-[#111827] border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Globe size={18} className="text-violet-400" />
+          <span className="crest-icon" aria-hidden="true"><Globe size={18} className="text-violet-400" /></span>
           <h3 className="text-sm font-medium text-violet-400">General Settings</h3>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
@@ -100,7 +101,7 @@ export default function AdminSettings() {
       {/* Notification Settings */}
       <div className="bg-[#111827] border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Bell size={18} className="text-violet-400" />
+          <span className="crest-icon" aria-hidden="true"><Bell size={18} className="text-violet-400" /></span>
           <h3 className="text-sm font-medium text-violet-400">Notification Preferences</h3>
         </div>
         <div className="space-y-4">
@@ -125,7 +126,7 @@ export default function AdminSettings() {
       {/* Security */}
       <div className="bg-[#111827] border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Shield size={18} className="text-violet-400" />
+          <span className="crest-icon" aria-hidden="true"><Shield size={18} className="text-violet-400" /></span>
           <h3 className="text-sm font-medium text-violet-400">Security Settings</h3>
         </div>
         <div className="space-y-4">
@@ -146,7 +147,7 @@ export default function AdminSettings() {
       {/* System Info */}
       <div className="bg-[#111827] border border-slate-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Settings size={18} className="text-violet-400" />
+          <span className="crest-icon" aria-hidden="true"><Settings size={18} className="text-violet-400" /></span>
           <h3 className="text-sm font-medium text-violet-400">System Information</h3>
         </div>
         <div className="grid md:grid-cols-2 gap-3 text-sm">

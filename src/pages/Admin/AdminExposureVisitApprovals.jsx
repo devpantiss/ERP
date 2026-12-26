@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import { selectExposureVisitRows } from "../../stores/selectors/trainingSelectors";
 import { mockDb } from "../../mock-db";
@@ -302,10 +304,11 @@ export default function AdminExposureVisitApprovals() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">Exposure Visit Approvals</h1>
-        <p className="text-sm text-white/60 mt-1">Approve trainer exposure visits, review documents and verify completion</p>
-      </div>
+      <PageHeading
+        eyebrow="Approvals"
+        title="Exposure Visit Approvals"
+        description="Approve trainer exposure visits, review documents and verify completion"
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
@@ -314,10 +317,7 @@ export default function AdminExposureVisitApprovals() {
           { label: "Approved", value: summary.approved, cls: "text-blue-400" },
           { label: "Completed", value: summary.completed, cls: "text-emerald-400" },
         ].map((s) => (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-white/60">{s.label}</p>
-            <p className={`text-xl font-semibold mt-1 ${s.cls}`}>{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 
@@ -328,7 +328,7 @@ export default function AdminExposureVisitApprovals() {
           className="px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-sm text-white/90">
           {trainers.map((t) => <option key={t} value={t}>{t === "All" ? "All Trainers" : t}</option>)}
         </select>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {["All", "Planned", "Approved", "Completed", "Submitted"].map((s) => (
             <button key={s} onClick={() => setStatusFilter(s)}
               className={`px-3 py-1.5 text-sm rounded-lg transition ${statusFilter === s ? "bg-violet-500 text-white" : "bg-[#111827] text-white/60 border border-slate-700"}`}>

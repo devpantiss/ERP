@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" fill="currentColor">
+  <defs>
+    <path id="spark" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z"/>
+    <pattern id="points" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1"/>
+    </pattern>
+  </defs>
+  <path opacity=".16" fill="url(#points)" d="M32 180 344 0H640V180Z"/>
+  <g transform="translate(429 62)">
+    <g fill="none" stroke="currentColor">
+      <circle r="55" opacity=".32" stroke-dasharray="2 6"/>
+      <circle r="46" opacity=".18"/>
+      <path opacity=".45" d="M-33 0a33 33 0 0 1 66 0M-28 0a28 28 0 0 1 56 0"/>
+    </g>
+    <path d="m0-22 10 12L0 5l-10-15Z" opacity=".85"/>
+    <path d="m0-22 10 12L0 5Z" opacity=".75"/>
+  </g>
+  <path opacity=".13" d="m34 180 134-67 58 22 94-61 97 49 102-42 53 19 68-58v138Z"/>
+  <path opacity=".28" d="m96 180 132-43 34-26 41 14 54-20 72-37 47 42 38 6 62-43 64 21v86Z"/>
+  <path opacity=".46" d="m222 180 77-29 58-46-29 53 101-90-32 72 29-10 50-20 38 6-30 24 92-67-34 64 98-43v86Z"/>
+  <path opacity=".42" d="m429 68 12 49 35-7-32-4Zm-72 37-95 6 41 14Zm219-32 23 44 41-23Z"/>
+  <g fill="none" stroke="currentColor">
+    <path d="m96 180 132-43 34-26 41 14 54-20 72-37 47 42 38 6 62-43 64 21"/>
+    <path d="m222 180 77-29 58-46-29 53 101-90-32 72 29-10 50-20 38 6-30 24 92-67-34 64 98-43" opacity=".48"/>
+  </g>
+  <use href="#spark" x="295" y="47"/><use href="#spark" x="531" y="34"/>
+  <use href="#spark" x="344" y="72"/><use href="#spark" x="600" y="55"/>
+  <circle cx="267" cy="78" r="2"/><circle cx="355" cy="35" r="2"/><circle cx="500" cy="69" r="2"/>
+</svg>

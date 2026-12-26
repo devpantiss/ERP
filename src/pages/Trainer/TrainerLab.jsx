@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -65,19 +66,12 @@ export default function TrainerLabsModules() {
   };
 
   return (
-    <div className="flex h-screen bg-[#020617] text-white/90">
+    <div className="training-library">
+      <PageHeading title="Trainer Labs" eyebrow="Training resources" icon={Layers} />
 
       {/* ================= SIDEBAR ================= */}
 
-      <aside className="w-72 border-r border-white/[0.08] bg-[#020617]/80 backdrop-blur-xl p-6">
-
-        <div className="flex items-center gap-3 mb-8">
-          <Layers className="text-emerald-400" />
-          <h1 className="font-semibold text-lg">
-            Trainer Labs
-          </h1>
-        </div>
-
+      <aside aria-label="Training navigation">
         <div className="space-y-4 text-sm">
 
           <SidebarItem
@@ -126,7 +120,7 @@ export default function TrainerLabsModules() {
 
       {/* ================= MAIN ================= */}
 
-      <main className="flex-1 overflow-y-auto p-8">
+      <div className="library-content">
 
         {!dept && (
           <SelectionGrid
@@ -178,7 +172,7 @@ export default function TrainerLabsModules() {
           />
         )}
 
-      </main>
+      </div>
 
     </div>
   );

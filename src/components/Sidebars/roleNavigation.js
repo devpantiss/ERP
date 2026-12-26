@@ -1,6 +1,6 @@
 import * as Icons from "lucide-react";
 import { PROJECT_LEAD_MENU } from "../../pages/ProjectLead/projectLeadConfig.js";
-import { CENTER_MENU_ITEMS } from "./centerInchargeMenu.js";
+import { CENTER_MENU_ITEMS, DOCUMENT_TABS } from "./centerInchargeMenu.js";
 
 const trainer_TOP_MENU = [
   { label: "Central Openings", path: "/trainer/central-openings", icon: Icons.Briefcase },
@@ -364,7 +364,8 @@ export const ROLE_NAVIGATION = {
   ],
   center: [
     overview(pick(CENTER_MENU_ITEMS, ["Dashboard", "Alerts"])),
-    section("Center operations", pick(CENTER_MENU_ITEMS, ["Project Details", "Student Credentials", "Center Team", "PPE Upload", "Testimonials"])),
+    section("Center operations", pick(CENTER_MENU_ITEMS, ["Project Details", "Student Credentials", "Center Team", "Testimonials"])),
+    section("Documentation", DOCUMENT_TABS),
     section("Placements", pick(CENTER_MENU_ITEMS, ["Central Openings"])),
     section("Finance & requests", pick(CENTER_MENU_ITEMS, ["Procurement Requests", "Raise Invoices"])),
     section("My workspace", pick(CENTER_MENU_ITEMS, ["HR Entitlement", "Profile"])),

@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import { useEffect, useState, useMemo } from "react";
@@ -333,10 +335,11 @@ export default function AdminPlacementTracker() {
 
   return (
     <div className="w-full min-w-0 max-w-full space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">Placement Tracker</h1>
-        <p className="text-sm text-white/60 mt-1">Review uploaded documents and verify student placement details</p>
-      </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Placement Tracker"
+        description="Review uploaded documents and verify student placement details"
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
@@ -345,10 +348,7 @@ export default function AdminPlacementTracker() {
           { label: "Avg. Salary", value: `₹${avgSalary}`, cls: "text-cyan-400" },
           { label: "Pending Review", value: docsPending, cls: "text-yellow-400" },
         ].map((s) => (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-white/60">{s.label}</p>
-            <p className={`text-xl font-semibold mt-1 ${s.cls}`}>{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 

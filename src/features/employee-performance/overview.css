@@ -1,0 +1,79 @@
+.performance-overview { container-type: inline-size; color: var(--role-text); }
+.performance-heading, .performance-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.performance-heading { margin-bottom: 18px; gap: 14px; }
+.performance-heading h2 { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.performance-heading p { color: var(--role-muted); font-size: 12px; margin-top: 4px; }
+.performance-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.performance-controls select { width: 190px; min-height: 44px; font-size: 13px; }
+.performance-period {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--role-panel);
+  border: 1px solid var(--role-line);
+}
+.performance-period button {
+  background: transparent;
+  border: 0;
+  color: var(--role-muted);
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.performance-period button:hover { color: var(--role-text); }
+.performance-period button[aria-pressed=true] { background: var(--role-soft); color: var(--role-accent); }
+.performance-period button:focus-visible { outline: 2px solid var(--role-accent); }
+.performance-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.performance-center { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.performance-trainer { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:root[data-role-theme] .workspace-dashboard .performance-grid .workspace-metric {
+  display: flex;
+  flex-direction: column;
+  padding: 17px;
+}
+:root[data-role-theme] .performance-grid .workspace-metric-header { min-height: 42px; margin-bottom: 14px; }
+:root[data-role-theme] .performance-grid .workspace-metric-header p { max-width: none; font-size: 13px; line-height: 1.4; color: var(--role-text); }
+:root[data-role-theme] .workspace-dashboard .performance-grid .workspace-metric-value { font-size: clamp(23px, 2.7cqi, 32px); }
+:root[data-role-theme] .performance-grid .workspace-metric-detail { font-size: 12px; }
+.performance-ratio { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; }
+.performance-ratio > span { white-space: nowrap; }
+.performance-target { font-size: .65em; letter-spacing: -.02em; color: var(--role-muted); }
+.performance-comparison strong { font-weight: 600; color: var(--role-text); }
+.performance-grid progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--role-line);
+  margin: 8px 0 2px;
+}
+.performance-grid progress::-webkit-progress-bar { background: var(--role-line); }
+.performance-grid progress::-webkit-progress-value { background: var(--metric-fill); border-radius: inherit; }
+.performance-grid progress::-moz-progress-bar { background: var(--metric-fill); }
+.performance-grid .workspace-metric-action { margin-top: 8px; }
+@container (max-width: 980px) {
+  .performance-trainer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 780px) {
+  .performance-grid:not(.performance-center) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 600px) {
+  .performance-center { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .performance-controls, .performance-controls select, .performance-period { width: 100%; }
+  .performance-period button { flex: 1; padding-inline: 4px; }
+}
+@container (max-width: 384px) {
+  .performance-overview .performance-grid { grid-template-columns: 1fr; }
+}

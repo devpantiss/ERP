@@ -1,4 +1,5 @@
-import { createElement, useEffect, useMemo, useState } from "react";
+import SummaryCard from "../../components/common/SummaryCard";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -220,10 +221,10 @@ export default function SuperAdminFinanceManagement() {
       <Breadcrumb items={selectedProject ? ["Super Admin", "Salaries", selectedProject] : ["Super Admin", "Salaries"]} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard icon={Wallet} label="Total Salary Value" value={formatCurrency(totals.totalSalary)} tone="red" />
-        <MetricCard icon={UserCheck} label="Admin Approved" value={totals.adminApproved} tone="sky" />
-        <MetricCard icon={Clock} label="Pending Review" value={totals.pendingReview} tone="amber" />
-        <MetricCard icon={ShieldCheck} label="Paid Salaries" value={totals.superApproved} tone="emerald" />
+        <SummaryCard icon={Wallet} label="Total Salary Value" value={formatCurrency(totals.totalSalary)} tone="red" />
+        <SummaryCard icon={UserCheck} label="Admin Approved" value={totals.adminApproved} tone="sky" />
+        <SummaryCard icon={Clock} label="Pending Review" value={totals.pendingReview} tone="amber" />
+        <SummaryCard icon={ShieldCheck} label="Paid Salaries" value={totals.superApproved} tone="emerald" />
       </div>
 
       {!selectedProject ? (
@@ -394,7 +395,7 @@ function ProjectSalaryCard({ project, onSelect }) {
       <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-red-500/10 blur-3xl transition group-hover:bg-red-500/20" />
       <div className="relative flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300">
+          <div className="crest-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300">
             <FolderKanban size={20} />
           </div>
           <div className="min-w-0">
@@ -512,27 +513,6 @@ function SalaryRow({ row, onApprove, onReturn, onReopen }) {
         )}
       </td>
     </tr>
-  );
-}
-
-function MetricCard({ icon: Icon, label, value, tone }) {
-  const toneClass = {
-    red: "border-red-400/20 bg-red-500/10 text-red-300",
-    sky: "border-sky-400/20 bg-sky-500/10 text-sky-300",
-    amber: "border-amber-400/20 bg-amber-500/10 text-amber-300",
-    emerald: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300",
-  }[tone];
-
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${toneClass}`}>
-          {createElement(Icon, { size: 18 })}
-        </div>
-      </div>
-      <p className="mt-4 text-2xl font-black tracking-tight text-white">{value}</p>
-    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import SlidePanel from "../../components/common/SlidePanel";
 import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -10,7 +11,6 @@ import {
   Plus,
   Route,
   Send,
-  X,
 } from "lucide-react";
 import { useHrStore } from "../../stores/hrStore.js";
 import { selectTourRows } from "../../stores/selectors/hrSelectors.js";
@@ -144,7 +144,7 @@ export default function TourApplication() {
             >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex gap-4">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${accent.border} ${accent.bg}`}>
+                  <div className={`crest-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${accent.border} ${accent.bg}`}>
                     <MapPinned size={20} className={accent.text} />
                   </div>
                   <div>
@@ -182,39 +182,9 @@ export default function TourApplication() {
         </div>
       </div>
 
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${showForm ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-        onClick={resetForm}
-      />
-
-      {/* Right-side Zoho-style slide-in panel */}
-      <div
-        className={`inner-custom-drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-white/10 bg-[#080b13] shadow-2xl shadow-black/60 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showForm ? "translate-x-0" : "translate-x-full"}`}
-      >
-        {/* Panel Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className={`flex h-9 w-9 items-center justify-center rounded-lg border ${accent.border} ${accent.bg}`}>
-              <Route size={16} className={accent.text} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">New Tour Request</h2>
-              <p className="text-xs text-white/40">Fill in the details below</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={resetForm}
-            className="rounded-lg p-2 text-white/40 transition hover:bg-white/10 hover:text-white"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Panel Body — scrollable */}
-        <form onSubmit={submitTour} className="flex flex-1 flex-col overflow-y-auto">
-          <div className="flex-1 space-y-5 px-6 py-6">
+      <SlidePanel open={showForm} onClose={resetForm} title="New Tour Request" portal managedFocus>
+        <form onSubmit={submitTour} className="flex min-h-full flex-col">
+          <div className="flex-1 space-y-5 pb-6">
             <Input label="Tour Title" value={form.title} onChange={(value) => updateForm("title", value)} required />
             <Input label="Destination" value={form.destination} onChange={(value) => updateForm("destination", value)} required />
             <div className="grid grid-cols-2 gap-4">
@@ -222,7 +192,7 @@ export default function TourApplication() {
               <Input label="End Date" type="date" value={form.endDate} onChange={(value) => updateForm("endDate", value)} />
             </div>
             <Input label="Estimated Cost (₹)" type="number" value={form.estimate} onChange={(value) => updateForm("estimate", value)} required />
-            <label>
+            <label className="block min-w-0">
               <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/40">Purpose</span>
               <textarea
                 value={form.purpose}
@@ -236,7 +206,7 @@ export default function TourApplication() {
           </div>
 
           {/* Panel Footer — sticky at bottom */}
-          <div className="border-t border-white/10 bg-[#080b13] px-6 py-4">
+          <div className="sticky bottom-0 border-t border-white/10 bg-[var(--role-panel)] py-4">
             <div className="flex gap-3">
               <button
                 type="button"
@@ -255,7 +225,7 @@ export default function TourApplication() {
             </div>
           </div>
         </form>
-      </div>
+      </SlidePanel>
     </section>
   );
 }
@@ -274,7 +244,7 @@ function MiniCard({ accent, icon: Icon, label, value }) {
 
 function Input({ label, onChange, required, type = "text", value }) {
   return (
-    <label>
+    <label className="block min-w-0">
       <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/40">{label}</span>
       <input
         type={type}

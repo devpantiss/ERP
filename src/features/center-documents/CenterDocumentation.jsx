@@ -71,7 +71,7 @@ export default function CenterDocumentation({ project, center, user, onChange })
     <section className="center-documentation" aria-labelledby={headingId}>
       <header className="center-docs-heading">
         <div>
-          <h2 id={headingId}>Documentations</h2>
+          <h2 id={headingId}>Compliance</h2>
           <p>{startText}</p>
         </div>
         {data && <div className="center-docs-progress">

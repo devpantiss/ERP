@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { decideTour, tourApprovalRows } from "../shared/tourApprovalWorkflow";
 import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import { useMemo, useState } from "react";
@@ -42,20 +44,16 @@ export default function AdminTourApprovals() {
   return (
     <section className="min-h-screen bg-transparent p-4 text-white/90 md:p-8">
       <div className="mx-auto max-w-7xl space-y-7">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-300">
-            Admin Approval Flow
-          </p>
-          <h1 className="text-3xl font-bold text-white">Tour Approvals</h1>
-          <p className="mt-1 text-sm text-white/50">
-            Review field visit, travel, and tour requests before execution.
-          </p>
-        </div>
+        <PageHeading
+          eyebrow="Admin Approval Flow"
+          title="Tour Approvals"
+          description="Review field visit, travel, and tour requests before execution."
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Stat icon={Clock} label="Pending" value={summary.pending} />
-          <Stat icon={CheckCircle2} label="Approved" value={summary.approved} />
-          <Stat icon={XCircle} label="Rejected" value={summary.rejected} />
+          <SummaryCard icon={Clock} label="Pending" value={summary.pending} />
+          <SummaryCard icon={CheckCircle2} label="Approved" value={summary.approved} />
+          <SummaryCard icon={XCircle} label="Rejected" value={summary.rejected} />
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] shadow-xl shadow-black/20">
@@ -180,17 +178,5 @@ export default function AdminTourApprovals() {
         )}
       </SlidePanel>
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-violet-400/15 bg-violet-500/5 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
-        <Icon size={20} className="text-violet-300" />
-      </div>
-      <p className="text-2xl font-bold text-white">{value}</p>
-      <p className="text-sm text-white/45">{label}</p>
-    </div>
   );
 }

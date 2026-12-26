@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import DashboardActivity from "../../common/DashboardActivity";
+import { useState, useRef, useEffect } from "react";
 import SlidePanel from "../../common/SlidePanel";
 
 /* ===================== AUTO-GENERATED 6 MONTH DATA ===================== */
@@ -99,30 +100,6 @@ export default function Section2() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  /* ================= MONTHLY TOTALS ================= */
-
-  const monthStats = useMemo(() => {
-    const days = monthlyData[monthKey] || {};
-    return Object.values(days).reduce(
-      (acc, d) => {
-        acc.hours += d.hours;
-        acc.activities += d.activities;
-        acc.projects += d.projects;
-        acc.visits += d.visits;
-        return acc;
-      },
-      { hours: 0, activities: 0, projects: 0, visits: 0 }
-    );
-  }, [monthKey]);
-
-  const dayStats =
-    monthlyData[monthKey]?.[String(selectedDay).padStart(2, "0")] || {
-      hours: 0,
-      activities: 0,
-      projects: 0,
-      visits: 0,
-    };
-
   return (
     <>
       <section className="grid grid-cols-1 mt-8 p-8 rounded-2xl
@@ -208,6 +185,7 @@ export default function Section2() {
               return (
                 <button
                   key={day}
+                  aria-pressed={active}
                   onClick={() => setSelectedDay(day)}
                   className={`rounded-full py-2 text-sm font-medium transition
                     ${
@@ -225,23 +203,8 @@ export default function Section2() {
           </div>
         </div>
 
-        {/* ================= STATS ================= */}
-        <div className="space-y-6">
-
-          <div className="grid grid-cols-2 gap-6 bg-[#0f172a] border border-slate-700 rounded-2xl p-6">
-            <Stat label="Monthly Training Hours" value={`${monthStats.hours.toFixed(1)} hrs`} />
-            <Stat label="Monthly Activities" value={monthStats.activities} />
-            <Stat label="Projects Completed" value={monthStats.projects} />
-            <Stat label="Exposure Visits" value={monthStats.visits} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-6 bg-[#0f172a] border border-slate-700 rounded-2xl p-6">
-            <Stat label={`Hours on ${selectedDay ?? "--"}`} value={`${dayStats.hours} hrs`} />
-            <Stat label="Activities" value={dayStats.activities} />
-            <Stat label="Projects" value={dayStats.projects} />
-            <Stat label="Visits" value={dayStats.visits} />
-          </div>
-        </div>
+        <DashboardActivity role="trainer" date={currentDate}
+          days={monthlyData[monthKey]} selectedDay={selectedDay <= daysInMonth ? selectedDay : null} />
 
         {/* ================= TRAINER ID CARD ================= */}
         <div className="bg-[#0f172a] border border-slate-700 rounded-2xl p-6 text-center">
@@ -305,16 +268,5 @@ export default function Section2() {
             />
       </SlidePanel>
     </>
-  );
-}
-
-/* ================= SMALL UI ================= */
-
-function Stat({ label, value }) {
-  return (
-    <div>
-      <p className="text-sm text-white/60">{label}</p>
-      <p className="text-2xl font-bold text-slate-100 mt-1">{value}</p>
-    </div>
   );
 }

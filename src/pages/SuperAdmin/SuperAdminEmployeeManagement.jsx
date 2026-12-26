@@ -330,7 +330,7 @@ export default function SuperAdminEmployeeManagement() {
           <aside className="relative ml-auto flex h-full w-full max-w-xl animate-in slide-in-from-right duration-200 flex-col border-l border-slate-700/70 bg-[#0f172a] shadow-2xl shadow-black/50" onClick={(e) => e.stopPropagation()}>
             <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+                <div className="crest-icon flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
                   <Target size={20} />
                 </div>
                 <div>

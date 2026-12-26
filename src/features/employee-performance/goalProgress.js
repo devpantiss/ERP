@@ -19,19 +19,27 @@ export function goalProgress({ actual, label, target, achievement }, current) {
   };
 }
 
-export function monthlyGoals(db, employee, month, options) {
+export function performanceMonth(report, sample) {
+  return {
+    sample, present: report.present, recordedDays: report.recordedDays,
+    assigned: report.targets.filter(item => item.target > 0 && Number.isFinite(item.target)),
+  };
+}
+
+export function monthlyGoals(db, employee, month, options, sample = demoPerformanceProfile(db, employee, employee.projectIds || [], options)) {
   const projectIds = employee.projectIds || [];
-  const sample = demoPerformanceProfile(db, employee, projectIds, options);
   const report = buildEmployeeMonthReport(sample?.db || db, sample?.employee || employee, month,
     projectIds, sample?.options || options);
-  const assigned = report.targets.filter(item => item.target > 0 && Number.isFinite(item.target));
+  const performance = performanceMonth(report, Boolean(sample));
+  const { assigned } = performance;
   const current = month === options.today.slice(0, 7);
   const goals = assigned.map(item => ({
     ...goalProgress(item, current),
     project: db.projects.byId[item.projectId || projectIds[0]]?.name,
   }));
   return {
-    sample: Boolean(sample), goals,
+    ...performance, goals,
+    assigned: assigned.map((item, i) => ({ ...item, project: goals[i].project })),
     score: goals.some(goal => goal.achievement === null) ? null : report.targetRate,
     met: goals.filter(goal => goal.reached).length,
   };

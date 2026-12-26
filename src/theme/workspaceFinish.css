@@ -1,0 +1,402 @@
+/* Shared ERP and client portal surfaces. Keep wide records in their own scroll region. */
+:root[data-role-theme] .workspace-masthead {
+  background: linear-gradient(to bottom, var(--role-canvas) 76%, color-mix(in srgb, var(--role-canvas) 92%, transparent));
+}
+:root[data-role-theme] .perf-sidebar.grouped-role-sidebar {
+  background: linear-gradient(165deg, var(--ui-wash), var(--role-canvas) 34%) !important;
+}
+:root[data-role-theme] .perf-sidebar nav .grouped-nav-link.is-active {
+  background: var(--ui-button-fill);
+  color: var(--role-on-primary);
+  box-shadow: var(--ui-button-shadow);
+}
+:root[data-role-theme] .workspace-role-badge { background: var(--ui-wash); border-color: var(--ui-stroke); }
+:root[data-role-theme] .workspace-page-body .workspace-heading-eyebrow {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--role-accent);
+  text-transform: none;
+  letter-spacing: .02em;
+  margin-bottom: 5px;
+}
+:root[data-role-theme] .workspace-page-body .workspace-heading-description { color: var(--role-muted); line-height: 1.55; }
+:root[data-role-theme] .workspace-page-body .workspace-heading-symbol { border: 0; border-radius: 0; }
+:root[data-role-theme] .workspace-inner-page :is(.inner-records-panel, .monitoring-table, .inner-panel:not(.project-register-page > *),
+  .sessions-directory, .alerts-inbox, .lead-record, .project-dossier, .client-project-card, .lead-empty, .client-empty-state),
+:root[data-role-theme] .workspace-inner-page :is(section,article,div):is(.rounded-2xl,.rounded-3xl).border:not(.inner-directory-page,.workspace-slide-panel,.inner-summary-card,.fixed,.absolute):has(> :is(h2,h3,form,.overflow-x-auto)),
+:root[data-role-theme] .client-dashboard > section.border {
+  border: 1px solid var(--role-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel-fill) !important;
+  box-shadow: var(--ui-shadow);
+}
+:root[data-role-theme] .workspace-inner-page :is(.lead-toolbar,.inner-toolbar,.project-register-filters,.sessions-filters,.project-roster-controls) {
+  background: var(--ui-panel-fill) !important;
+  border: 1px solid var(--role-line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  padding: 16px;
+  gap: 12px;
+}
+:root[data-role-theme] .workspace-inner-page :is(.lead-summary,.alerts-summary,.procurement-summary,.hr-metric-rail,.project-register-metrics,.grid:has(> .inner-summary-card)) {
+  gap: 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+:root[data-role-theme] .workspace-inner-page :is(.lead-summary,.alerts-summary,.procurement-summary) > :is(div,span),
+:root[data-role-theme] .workspace-inner-page .project-register-metrics > div,
+:root[data-role-theme] .workspace-inner-page .inner-summary-card,
+:root[data-role-theme] .workspace-inner-page .directory-stat {
+  min-width: 0;
+  background: radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--metric-tone) 12%, transparent), transparent 68%), var(--role-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--metric-tone) 16%, var(--role-line));
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  overflow-wrap: anywhere;
+}
+:root[data-role-theme] .workspace-inner-page .directory-stat {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px;
+}
+.directory-stat p { font-size: 13px; font-weight: 500; color: var(--role-muted); }
+.directory-stat strong { display: block; font: 600 clamp(23px,2vw,30px)/1.25 var(--font-display); letter-spacing: -.035em; margin-top: 6px; color: var(--role-text); }
+.directory-stat svg { width: 19px; height: 19px; }
+:root[data-role-theme] .inner-summary-card > div:first-child:has(> svg) { border: 0; border-radius: 0; }
+:root[data-role-theme] .inner-summary-card > div:first-child svg { color: var(--metric-light); }
+:root[data-role-theme] .workspace-inner-page .inner-summary-card > p:first-of-type { font-size: 13px; color: var(--role-muted); letter-spacing: normal; text-transform: none; }
+:root[data-role-theme] .workspace-inner-page div.overflow-x-auto:has(> table),
+:root[data-role-theme] .workspace-inner-page div.overflow-auto:has(> table) {
+  max-width: 100%;
+  background-color: var(--role-panel);
+  scrollbar-color: var(--ui-stroke) var(--role-surface);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+:root[data-role-theme] .workspace-inner-page div.border:has(> table, > div.overflow-x-auto > table),
+:root[data-role-theme] .workspace-inner-page :not(.border,.inner-records-panel) > .overflow-x-auto:has(> table) {
+  border: 1px solid var(--role-line);
+  border-radius: var(--ui-radius);
+  background: var(--role-panel) !important;
+  box-shadow: var(--ui-shadow);
+}
+:root[data-role-theme] :is(.workspace-inner-page,.workspace-slide-panel,.inner-custom-drawer,.team-table) table {
+  font-variant-numeric: tabular-nums;
+  color: var(--role-text);
+}
+:root[data-role-theme] :is(.workspace-inner-page,.workspace-slide-panel,.inner-custom-drawer,.team-table) table thead th {
+  background: var(--ui-wash);
+  color: var(--role-text);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: .01em;
+  line-height: 1.45;
+  text-transform: none;
+  padding-block: 15px;
+  border-bottom: 1px solid var(--ui-stroke);
+}
+:root[data-role-theme] :is(.workspace-inner-page,.workspace-slide-panel,.inner-custom-drawer,.team-table) table tbody tr:nth-child(even) { background-color: var(--ui-row-alt); }
+:root[data-role-theme] :is(.workspace-inner-page,.workspace-slide-panel,.inner-custom-drawer,.team-table) table tbody tr:is(:hover,:focus-within) { background-color: var(--ui-row-hover); }
+:root[data-role-theme] .workspace-inner-page table tbody tr:has(input[type=checkbox]:checked) { background-color: var(--role-soft); }
+:root[data-role-theme] .workspace-inner-page table tbody td:first-child { box-shadow: none; }
+:root[data-role-theme] .workspace-inner-page table tbody tr:is(:hover,:focus-within) td:first-child { box-shadow: inset 3px 0 var(--role-accent); }
+:root[data-role-theme] .workspace-inner-page table td img.rounded-full { box-shadow: 0 0 0 3px var(--role-soft); }
+:root[data-role-theme] .workspace-inner-page table td :is(button,a):not(.rounded-full) { border-radius: 9px; }
+:root[data-role-theme] .workspace-inner-page table td span.rounded-full:not(:empty) { font-size: 11px; font-weight: 550; line-height: 1.5; letter-spacing: 0; }
+:root[data-role-theme] .workspace-pagination {
+  gap: 10px;
+  background: var(--role-surface) !important;
+  border-color: var(--role-line);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-pagination > div { flex-wrap: wrap; }
+:root[data-role-theme] .workspace-pagination button {
+  min-width: 32px; min-height: 32px; border-radius: 9px; display: grid; place-items: center;
+  color: var(--role-muted);
+}
+:root[data-role-theme] .workspace-pagination button[aria-current=page],
+:root[data-role-theme] .workspace-exports button[aria-pressed=true] {
+  background: var(--ui-button-fill); color: var(--role-on-primary);
+}
+:root[data-role-theme] .workspace-exports > button { border-radius: 11px; font-size: 13px; font-weight: 500; }
+:root[data-role-theme] .workspace-exports > [role=group] { box-shadow: none; border-radius: 11px; border-color: var(--ui-stroke); }
+
+/* Form controls and slide panels share a focus treatment, including body portals. */
+:root[data-role-theme] .workspace-scrim { background: color-mix(in srgb, var(--ui-ink) 51%, transparent); backdrop-filter: blur(5px); }
+:root[data-role-theme] :is(.workspace-slide-panel,.inner-project-drawer,.inner-custom-drawer,[role=dialog].border) {
+  border-color: var(--ui-stroke);
+  box-shadow: -16px 0 64px color-mix(in srgb,var(--ui-ink) 32%,transparent);
+}
+:root[data-role-theme] :is(.workspace-slide-panel-heading,.inner-drawer-heading,.enrollment-progress-heading) {
+  background: var(--ui-heading-fill) !important;
+  border-bottom: 1px solid var(--role-line);
+}
+:root[data-role-theme] .workspace-slide-panel-heading > h3 { font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
+:root[data-role-theme] .workspace-slide-panel button[aria-label="Close panel"] { background: var(--role-panel); border: 1px solid var(--ui-stroke); border-radius: 11px; color: var(--role-text); }
+:root[data-role-theme] :is(.workspace-slide-panel-content,.inner-custom-drawer,.inner-project-drawer,.workspace-inner-page) :is(fieldset,.lead-form-section,.enrollment-option,.procurement-form-section) {
+  border-radius: 16px;
+  border-color: var(--role-line);
+}
+:root[data-role-theme] :is(form,.workspace-slide-panel-content,.inner-custom-drawer,.inner-project-drawer) label:not(.flex,.inline-flex,.enrollment-option) {
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+:root[data-role-theme] :is(input,select,textarea):not(:disabled):not([readonly]):not([aria-invalid=true]):hover { border-color: var(--role-muted); }
+:root[data-role-theme] :is(input,textarea,select)[aria-invalid=true] { border-color: var(--workspace-danger); }
+:root[data-role-theme] input[type=file]::file-selector-button { border-radius: 10px; padding: 10px 14px; font-weight: 550; }
+:root[data-role-theme] :is(button,a,summary,[tabindex="0"]):focus-visible {
+  outline: 2px solid var(--role-accent); outline-offset: 3px;
+}
+:root[data-role-theme] :is(.workspace-primary,button.btn-primary,button.lead-primary,.client-button.primary,
+  .enrollment-actions button:last-child, .workspace-heading-actions > button:not(.border),form button[type=submit]:not(.border,[class*="red-"],[class*="rose-"])):not(:disabled) {
+  background: var(--ui-button-fill) !important;
+  color: var(--role-on-primary) !important;
+  box-shadow: var(--ui-button-shadow);
+  border-radius: var(--ui-control);
+  min-height: 42px;
+  font-weight: 550;
+}
+:root[data-role-theme] .stepper-meter { height: 4px; flex-shrink: 0; background: var(--role-line); }
+.stepper-meter > div { height: 100%; background: linear-gradient(90deg,var(--role-primary),var(--role-accent)); border-radius: 0 4px 4px 0; }
+:root[data-role-theme] .guided-stepper .enrollment-step-rail { background: var(--ui-panel-fill); }
+:root[data-role-theme] .guided-stepper .enrollment-step.is-current .enrollment-step-number {
+  background: var(--ui-button-fill); color: var(--role-on-primary); box-shadow: 0 0 0 4px var(--role-soft);
+}
+:root[data-role-theme] .guided-stepper .enrollment-step.is-complete .enrollment-step-number { background: var(--role-soft); }
+:root[data-role-theme] .guided-stepper .enrollment-option:focus-within { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+:root[data-role-theme] .guided-stepper .enrollment-actions { background: var(--role-panel); box-shadow: 0 -6px 22px color-mix(in srgb,var(--ui-ink) 6%,transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .stepper-meter > div { transition: width .25s ease; }
+  :is(.directory-stat,.project-dossier,.lead-record,.client-project-card,.inner-summary-card) { transition: border-color .18s, transform .18s, box-shadow .18s; }
+  @media (hover:hover) {
+    :root[data-role-theme] .workspace-inner-page :is(.directory-stat,.project-dossier,.lead-record,.client-project-card,.inner-summary-card):hover {
+      transform: translateY(-2px);
+      border-color: var(--role-accent);
+    }
+  }
+}
+@media (max-width: 767px) {
+  :root[data-role-theme] .workspace-inner-page .directory-stat { padding: 14px; gap: 8px; }
+  :root[data-role-theme] .workspace-inner-page .grid:has(> .directory-stat) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  :root[data-role-theme] .workspace-inner-page .grid > .directory-stat:last-child:nth-child(odd) { grid-column: 1/-1; }
+  :root[data-role-theme] .directory-stat .workspace-metric-icon { width: 32px; height: 36px; }
+  :root[data-role-theme] .workspace-inner-page :is(.lead-toolbar,.inner-toolbar,.project-register-filters,.sessions-filters) { padding: 12px; }
+  :root[data-role-theme] .workspace-page-body .workspace-heading h1 { font-size: clamp(21px, 6vw, 26px); }
+  :root[data-role-theme] .workspace-pagination { padding: 12px; }
+  :root[data-role-theme] .workspace-pagination > div { gap: 3px; }
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-role-theme] .workspace-exports > button.text-sky-300 { color: color-mix(in srgb, var(--metric-sky) 40%, var(--ui-ink)); }
+}
+
+/* Workspaces with their own headers keep their filters, avatars and reporting context. */
+:root[data-role-theme] .workspace-inner-page :is(.profile-hero, .alerts-workspace:not(.alerts-embedded) .alerts-title, .performance-directory .leaderboard-header) {
+  background: var(--ui-heading-fill) !important;
+  border: 1px solid var(--ui-stroke);
+  box-shadow: var(--ui-shadow);
+  padding: clamp(18px,2vw,28px);
+  border-radius: var(--ui-radius);
+  gap: 18px;
+}
+:root[data-role-theme] .workspace-inner-page :is(.profile-hero,.alerts-title,.leaderboard-header,.lead-header):has(> .workspace-heading-symbol) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+:root[data-role-theme] .workspace-inner-page .workspace-heading-symbol + div { flex: 1 1 220px; min-width: 0; }
+:root[data-role-theme] .workspace-inner-page .workspace-heading-copy { flex-basis: 240px; }
+:root[data-role-theme] .workspace-inner-page :is(.profile-hero, .alerts-title, .leaderboard-header) :is(h1,h2) {
+  font: 600 clamp(22px,2.3vw,32px)/1.16 var(--font-display);
+  color: var(--role-text);
+  letter-spacing: -.035em;
+}
+:root[data-role-theme] .profile-hero :is(img,.rounded-full.overflow-hidden) {
+  border: 2px solid var(--role-accent);
+  box-shadow: 0 0 0 5px var(--role-soft), var(--ui-shadow);
+}
+:root[data-role-theme] .profile-hero button { background: var(--ui-button-fill); color: var(--role-on-primary); box-shadow: var(--ui-button-shadow); border-radius: var(--ui-control); }
+:root[data-role-theme] .workspace-inner-page :is(.workspace-heading-actions,.workspace-heading-actions > .flex,.directory-intro > .flex) {
+  flex-wrap: wrap; max-width: 100%; min-width: 0;
+}
+:root[data-role-theme] .workspace-inner-page .directory-intro { display: grid; gap: 20px; }
+:root[data-role-theme] .workspace-inner-page .directory-intro .workspace-heading { margin-bottom: 0; }
+:root[data-role-theme] .workspace-inner-page .directory-intro > .grid { min-width: 0; }
+:root[data-role-theme] .workspace-inner-page .project-directory-heading.workspace-heading { display: flex; text-align: left; }
+:root[data-role-theme] .workspace-inner-page .workspace-heading { flex-wrap: wrap; }
+:root[data-role-theme] .workspace-inner-page .workspace-heading-actions:has(> .relative) { z-index: 1; }
+
+/* Directories, project and center selection, financial ledgers and HR. */
+:root[data-role-theme] .workspace-inner-page :is(
+  .record-tile,.admin-project-card,.project-directory-card,.role-workspace__card,.role-workspace__metrics > div,
+  .center-doc-card,.project-overview-card,.lead-team-lane,.session-card,.hr-balance-rail .grid > div,
+  .alerts-workspace article,.meeting-card,.setup-wizard > .border,.library-content,.training-library > aside,
+  .grid > :is(button,article,div,section).border:is(.rounded-xl,.rounded-2xl,.rounded-3xl):not(.directory-stat,.inner-summary-card,.fixed,.absolute),
+  .space-y-6 > .rounded-xl.border, .space-y-6 > .rounded-2xl.border, .space-y-8 > .rounded-2xl.border
+):not(.profile-hero,[aria-selected=true],[aria-pressed=true],.workspace-heading) {
+  background: var(--ui-panel-fill) !important;
+  border-color: var(--ui-stroke);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  min-width: 0;
+}
+:root[data-role-theme] .workspace-inner-page :is(.record-tile,.project-directory-card,.admin-project-card,.grid > button.rounded-2xl.border) {
+  background: var(--ui-ridge) center top / 68% 1px no-repeat, var(--ui-panel-fill) !important;
+}
+:root[data-role-theme] .workspace-inner-page :is(.record-tile,.admin-project-card,.project-directory-card) :is(.font-black,.uppercase) {
+  text-transform: none; font-weight: 600; letter-spacing: normal; line-height: 1.45;
+}
+:root[data-role-theme] .workspace-inner-page :is(.record-tile,.admin-project-card) .grid > div {
+  background: var(--ui-field-fill);
+  border-radius: var(--ui-control);
+  border-color: var(--role-line);
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+:root[data-role-theme] .record-tile .grid > div > p:first-child { color: var(--role-muted); font-size: 11px; }
+:root[data-role-theme] .workspace-inner-page .record-tile > .opacity-0 { opacity: 1; color: var(--role-accent); }
+:root[data-role-theme] .workspace-inner-page .crest-icon { width: 40px; height: 44px; border: 0; border-radius: 0; }
+:root[data-role-theme] .workspace-inner-page .crest-icon svg { color: var(--metric-light); }
+:root[data-role-theme] .workspace-inner-page :is(.record-tile,.project-directory-card,.admin-project-card,.grid > button.border):is(:hover,:focus-visible) {
+  border-color: var(--role-accent);
+  box-shadow: var(--ui-shadow), 0 0 0 3px var(--ui-focus);
+}
+:is(.directory-stat[data-tone=auto],.inner-summary-card,.project-overview-card):nth-child(4n+1) { --metric-tone: var(--metric-sky); }
+:is(.directory-stat[data-tone=auto],.inner-summary-card,.project-overview-card):nth-child(4n+2) { --metric-tone: var(--metric-violet); }
+:is(.directory-stat[data-tone=auto],.inner-summary-card,.project-overview-card):nth-child(4n+3) { --metric-tone: var(--metric-emerald); }
+:is(.directory-stat[data-tone=auto],.inner-summary-card,.project-overview-card):nth-child(4n) { --metric-tone: var(--metric-amber); }
+:root[data-role-theme] .workspace-inner-page .grid:has(> .directory-stat) { gap: 14px; }
+:root[data-role-theme] .workspace-inner-page .directory-stat { container-type: inline-size; }
+.directory-stat > div { min-width: 0; }
+.directory-stat small { display: block; color: var(--role-muted); margin-top: 6px; line-height: 1.45; font-size: 12px; }
+:root[data-role-theme] .workspace-inner-page .directory-stat strong { font-size: clamp(19px, 12cqi, 30px); }
+:root[data-role-theme] .workspace-inner-page .directory-stat .workspace-metric-icon svg { color: var(--metric-light); }
+:root[data-role-theme] .workspace-inner-page :is(.setup-wizard,.rounded-2xl,.rounded-xl,.hr-balance-rail,.inner-panel,.lead-record,.library-content) > :is(h2,h3):not(:has(svg)) {
+  border-inline-start: 3px solid var(--role-accent); padding-inline-start: 11px; letter-spacing: -.015em; text-transform: none;
+}
+:root[data-role-theme] .workspace-inner-page :is(.grid,.space-y-6,.space-y-8) > :is(.rounded-2xl,.rounded-xl) :is(h2,h3).uppercase {
+  text-transform: none; font-size: 16px; letter-spacing: -.01em;
+}
+
+/* Data grids have a raised header, a narrow rail for the active row and local scrolling. */
+:root[data-role-theme] .workspace-inner-page div.overflow-hidden:has(> table) { overflow-x: auto; }
+:root[data-role-theme] .workspace-inner-page :is(table,.monitoring-table table) thead th,
+:root[data-role-theme] .workspace-slide-panel table thead th {
+  background: linear-gradient(180deg,var(--ui-wash),var(--role-surface));
+  box-shadow: inset 0 2px color-mix(in srgb,var(--role-accent) 36%,transparent);
+  padding-block: 15px;
+  color: var(--role-text);
+  font-weight: 600;
+}
+:root[data-role-theme] .workspace-inner-page table tbody td { font-variant-numeric: tabular-nums; }
+:root[data-role-theme] .workspace-inner-page table td :is(button,a):has(> svg):not(:disabled):hover { background-color: var(--role-soft); }
+:root[data-role-theme] .workspace-inner-page table tbody tr:focus-within { outline: 1px solid var(--role-accent); outline-offset: -1px; }
+:root[data-role-theme] .workspace-inner-page :is(.meeting-toolbar,.project-roster-header,.alerts-toolbar,.setup-progress,.sessions-overview > div) {
+  border-radius: var(--ui-radius); background: var(--ui-panel-fill); box-shadow: var(--ui-shadow); border: 1px solid var(--ui-stroke); padding: 16px;
+}
+:root[data-role-theme] .workspace-inner-page .setup-progress { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 20px; }
+.setup-progress > div:last-child { flex: 0 0 auto; }
+:root[data-role-theme] .setup-progress [aria-current=step] .rounded-full { background: var(--ui-button-fill); color: var(--role-on-primary); border: 1px solid var(--role-accent); box-shadow: 0 0 0 4px var(--ui-focus); }
+:root[data-role-theme] .setup-wizard label { color: var(--role-text); font-weight: 500; }
+:root[data-role-theme] .training-library { display: grid; grid-template-columns: minmax(200px,24%) minmax(0,1fr); gap: 20px; }
+:root[data-role-theme] .training-library .workspace-heading { grid-column: 1/-1; margin: 0; }
+:root[data-role-theme] .training-library > :is(aside,.library-content) { padding: clamp(16px,2vw,28px); border: 1px solid var(--role-line); align-self: start; min-width: 0; }
+:root[data-role-theme] .training-library .library-content { min-height: 320px; }
+@media (max-width: 900px) {
+  :root[data-role-theme] .workspace-inner-page .training-library { grid-template-columns: minmax(0,1fr); }
+  :root[data-role-theme] .workspace-inner-page .setup-progress { padding: 15px; }
+  :root[data-role-theme] .workspace-inner-page .setup-progress > div { min-width: 0; }
+  :root[data-role-theme] .workspace-inner-page .setup-progress span { display: none; }
+  :root[data-role-theme] .workspace-inner-page .profile-hero,
+  :root[data-role-theme] .workspace-inner-page .profile-hero > .flex { flex-wrap: wrap; gap: 14px; }
+  :root[data-role-theme] .workspace-inner-page .profile-hero button { margin-left: 0; }
+  :root[data-role-theme] .workspace-inner-page :is(.workspace-heading-copy,.workspace-heading-symbol + div) { flex-basis: calc(100% - 64px); }
+  :root[data-role-theme] .workspace-inner-page .workspace-heading-actions { width: 100%; }
+  :root[data-role-theme] .workspace-inner-page .grid:has(> .directory-stat) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  :root[data-role-theme] .workspace-inner-page .directory-stat { flex-wrap: wrap-reverse; align-content: center; gap: 8px; }
+  :root[data-role-theme] .workspace-inner-page .directory-stat > div { flex: 1 1 90px; }
+  :root[data-role-theme] .workspace-inner-page .grid > .directory-stat:last-child:nth-child(odd) { grid-column: 1/-1; }
+  :root[data-role-theme] .workspace-inner-page .live-sessions { width: 100%; min-width: 0; }
+  :root[data-role-theme] .workspace-inner-page .live-sessions > * { min-width: 0; max-width: 100%; }
+  :root[data-role-theme] .workspace-inner-page .workspace-heading-actions > div { max-width: 100%; }
+}
+:root[data-role-theme] .workspace-inner-page .profile-hero .profile-photo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; }
+:root[data-role-theme] .workspace-inner-page .profile-hero .profile-initials { width: 62px; height: 69px; font: 600 22px var(--font-display); }
+:root[data-role-theme] .workspace-inner-page .profile-hero .employee-avatar { width: 52px; height: 58px; }
+:root[data-role-theme] .workspace-inner-page .grid > button:has(> .directory-stat) { text-align: left; border-radius: var(--ui-radius); }
+:root[data-role-theme] .workspace-inner-page button > .directory-stat { height: 100%; }
+:root[data-role-theme] .workspace-inner-page button[aria-pressed=true] > .directory-stat { border-color: var(--role-accent); box-shadow: 0 0 0 3px var(--ui-focus); }
+:root[data-role-theme] .workspace-inner-page :is(.access-roster,.access-pickers,.access-dialog,.meeting-calendar,.employee-identity,.employee-record-heading,.project-roster-controls,.client-visit-schedule-form) {
+  background: var(--ui-panel-fill); border: 1px solid var(--ui-stroke); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); padding: clamp(14px,1.5vw,22px);
+}
+:root[data-role-theme] .workspace-inner-page .access-primary { background: var(--ui-button-fill); color: var(--role-on-primary); box-shadow: var(--ui-button-shadow); }
+:root[data-role-theme] .workspace-slide-panel-heading { gap: 12px; }
+:root[data-role-theme] .workspace-slide-panel-heading h3 { line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+:root[data-role-theme] .workspace-slide-panel-heading .crest-icon { width: 36px; height: 40px; }
+:root[data-role-theme] .workspace-slide-panel-content { background: radial-gradient(ellipse 80% 210px at 100% 0%, var(--ui-wash), transparent), var(--role-panel); }
+:root[data-role-theme] .workspace-slide-panel-content :is(.rounded-2xl.border,fieldset,.procurement-item,.lead-form-section):not(.enrollment-option) {
+  border-color: var(--ui-stroke); border-radius: var(--ui-radius); box-shadow: var(--ui-sheen);
+}
+:root[data-role-theme] .guided-stepper .enrollment-step:is(.is-complete,.is-current) .enrollment-step-number {
+  border-radius: 12px; box-shadow: var(--ui-button-shadow);
+}
+:root[data-role-theme] :is(.setup-progress,.guided-stepper) [aria-current=step] :is(.enrollment-step-number,.rounded-full) {
+  box-shadow: var(--ui-button-shadow), 0 0 0 4px var(--ui-focus);
+}
+:root[data-role-theme] .workspace-inner-page :is(.h-2,.h-1\.5).rounded-full.overflow-hidden > div.h-full {
+  background-image: linear-gradient(180deg,color-mix(in srgb,var(--ui-glint) 25%,transparent),transparent 70%);
+  border-radius: inherit;
+}
+:root[data-role-theme] .workspace-inner-page table td :is(.rounded-full,.rounded-lg).border:has(> svg:only-child) { box-shadow: var(--ui-sheen); }
+:root[data-role-theme] .workspace-inner-page :is(.inner-table-scroll,.monitoring-table,.access-scroll,.overflow-x-auto):has(> table) {
+  scrollbar-width: thin; scrollbar-color: var(--ui-stroke) transparent; overscroll-behavior-inline: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-role-theme] .workspace-inner-page :is(.record-tile,.admin-project-card,.project-directory-card,.directory-stat) :is(.crest-icon,.workspace-metric-icon) {
+    transition: transform .2s ease, filter .2s ease;
+  }
+  @media (hover:hover) {
+    :root[data-role-theme] .workspace-inner-page :is(.record-tile,.admin-project-card,.project-directory-card,.directory-stat):hover :is(.crest-icon,.workspace-metric-icon) {
+      transform: translateY(-2px) scale(1.06);
+      filter: brightness(1.15);
+    }
+  }
+}
+
+/* Dense data stays legible even when a table is wider than its containing panel. */
+:root[data-role-theme] .workspace-inner-page .monitoring-table { position: relative; max-width: 100%; overflow-x: auto; }
+:root[data-role-theme] .workspace-inner-page .sessions-overview { gap: 12px; border: 0; }
+:root[data-role-theme] .workspace-inner-page .sessions-table { border-radius: 0; box-shadow: none; }
+:root[data-role-theme] .workspace-inner-page .sessions-header { flex-direction: row; }
+:root[data-role-theme] .workspace-inner-page .sessions-search { background: var(--ui-field-fill); }
+:root[data-role-theme] .workspace-inner-page .sessions-search input:not([type=checkbox]):not([type=radio]) { border: 0; box-shadow: none; background: transparent; }
+:root[data-role-theme] .workspace-inner-page .sessions-search:focus-within { outline: 2px solid var(--role-accent); }
+:root[data-role-theme] .workspace-inner-page .exposure-directory .inner-toolbar { display: grid; }
+:root[data-role-theme] .workspace-inner-page table td :is(.lead-status,.access-status,span.rounded-full):not(:empty,:has(> *)) {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb,currentColor 17%,transparent);
+  padding: 4px 10px; line-height: 1.4; font-size: 11px; font-weight: 600;
+}
+:root[data-role-theme] .workspace-inner-page table td :is(.lead-status,.access-status,span.rounded-full):not(:empty,:has(> *))::before {
+  content: ""; width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; flex-shrink: 0;
+  background: currentColor; box-shadow: 0 0 6px color-mix(in srgb,currentColor 36%,transparent);
+}
+:root[data-role-theme] .workspace-inner-page table td:first-child:not(:has(> *)) { color: var(--role-text); font-weight: 550; }
+.attendance-meter { display: block; width: 66px; height: 5px; margin-top: 6px; border: 0; appearance: none; background: var(--role-line); border-radius: 8px; overflow: hidden; }
+.attendance-meter::-webkit-progress-bar { background: var(--role-line); }
+.attendance-meter::-webkit-progress-value { background: linear-gradient(90deg,var(--role-primary),var(--metric-emerald)); border-radius: 8px; }
+.attendance-meter::-moz-progress-bar { background: var(--role-accent); }
+@media (max-width: 700px) {
+  :root[data-role-theme] .workspace-inner-page .sessions-overview { gap: 6px; }
+  :root[data-role-theme] .workspace-inner-page .sessions-overview > div { padding: 12px 8px; }
+  :root[data-role-theme] .workspace-inner-page .sessions-header .workspace-heading-symbol + div { flex-basis: calc(100% - 66px); }
+  :root[data-role-theme] .workspace-inner-page .live-sessions { padding: 0; background: transparent; }
+  :root[data-role-theme] .workspace-inner-page .inner-drawer-heading { padding: 16px; gap: 10px; }
+  :root[data-role-theme] .workspace-inner-page .inner-drawer-heading .crest-icon { width: 32px; height: 36px; }
+}
+:root[data-role-theme] .visit-progress .crest-icon[data-tone=inactive] { --metric-tone: var(--role-muted); }
+:root[data-role-theme] .visit-progress [aria-current=step] { color: var(--role-accent); font-weight: 600; }
+:root[data-role-theme] .visit-progress [aria-current=step] .crest-icon { transform: scale(1.08); }

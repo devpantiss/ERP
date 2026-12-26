@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import { Building2 as Building2Symbol, MapPin as MapPinSymbol, Map as MapSymbol, Globe2 as Globe2Symbol } from "lucide-react";
 import PageHeading from "../../components/common/PageHeading";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -179,10 +181,10 @@ export default function CompanyDatabase() {
 
       {/* SUMMARY */}
       <div className="inner-summary-grid grid grid-cols-4 gap-6 mb-6">
-        <SummaryCard label="Total Companies" value={summary.total} />
-        <SummaryCard label="Odisha" value={summary.odisha} />
-        <SummaryCard label="India" value={summary.india} />
-        <SummaryCard label="International" value={summary.international} />
+        <SummaryCard label="Total Companies" icon={<Building2Symbol size={19} />} tone="sky" value={summary.total} />
+        <SummaryCard label="Odisha" icon={<MapPinSymbol size={19} />} tone="violet" value={summary.odisha} />
+        <SummaryCard label="India" icon={<MapSymbol size={19} />} tone="emerald" value={summary.india} />
+        <SummaryCard label="International" icon={<Globe2Symbol size={19} />} tone="amber" value={summary.international} />
       </div>
 
       {/* FILTERS */}
@@ -510,17 +512,6 @@ function Textarea({ label, value, onChange }) {
         onChange={(e) => onChange(e.target.value)}
         className="bg-[#111827] border border-slate-600 px-3 py-2 rounded text-white/90"
       />
-    </div>
-  );
-}
-
-function SummaryCard({ label, value }) {
-  return (
-    <div className="bg-[#0f172a] border border-slate-700 rounded-xl p-5">
-      <p className="text-sm text-white/60">{label}</p>
-      <p className="text-2xl font-bold text-slate-100 mt-1">
-        {value}
-      </p>
     </div>
   );
 }

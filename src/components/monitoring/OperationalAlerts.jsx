@@ -1,3 +1,4 @@
+import DashboardAlerts from "./DashboardAlerts";
 import { operationApprovalRows } from "../../pages/shared/operationsApprovalWorkflow";
 import { readLeaveRequests } from "../../pages/shared/leaveWorkflow";
 import { demoAlerts } from "./demoAlerts";
@@ -85,19 +86,16 @@ export default function OperationalAlerts({ level = "center", compact = false, d
   const resolve = (alert, note) => changeAlertResolution(user.id, alert, note);
   const alertsPath = level === "center" ? "/center-incharge/alerts" : level === "project" ? "/project-head/alerts" : "/super-admin/alerts";
   const href = selectedProjectId ? `${alertsPath}?projectId=${encodeURIComponent(selectedProjectId)}` : alertsPath;
-  if (dashboard) {
-    const missed = (alert) => ["Deadline missed", "Overdue"].includes(alert.severity);
-    const priorityAlerts = [...alerts].sort((left, right) => Number(missed(right)) - Number(missed(left))).slice(0, 5);
-    return <section className="lead-workspace monitoring-overall" aria-labelledby="overall-alerts-heading">
-      <header className="monitoring-overall-header"><div><h2 id="overall-alerts-heading">Overall Alerts <span className="lead-status">{alerts.length}</span></h2><p>{level === "project" ? `Warnings and exceptions for ${projects[0]?.name || "your assigned project"}.` : "Warnings and exceptions across all projects in your vertical."}</p></div><Link to={href}>View all alerts <ArrowUpRight size={16} /></Link></header>
-      <div className="dashboard-panel-scroll" role="region" aria-label="Dashboard alerts" tabIndex={0}>
-      <div className="lead-summary"><span><strong className="monitoring-danger-text">{alerts.filter(missed).length}</strong>Missed deadlines</span><span><strong className="monitoring-warning-text">{alerts.filter((alert) => alert.severity === "Warning").length}</strong>Warnings</span><span><strong>{alerts.filter((alert) => alert.category === "Performance").length}</strong>Employee performance flags</span></div>
-      {storageUnavailable && <p className="lead-error" role="alert">Some local visit and audit records could not be read. Available alerts are shown below.</p>}
-      {priorityAlerts.length ? <ul className="monitoring-overall-list">{priorityAlerts.map((alert) => <li key={alert.id}><div><p className="lead-eyebrow">{alert.category} · {centers.find((center) => center.id === alert.centerId)?.name || "Project-wide"}</p><h3>{alert.title}</h3><p>{alert.detail}</p></div><span className={`lead-status ${missed(alert) ? "monitoring-overdue" : "monitoring-warning"}`}>{alert.severity}</span></li>)}</ul> : <div className="monitoring-overall-empty"><Bell size={22} /><div><h3>No exceptions flagged</h3><p>No delayed work or below-threshold employee performance is currently recorded.</p></div></div>}
-      {alerts.length > priorityAlerts.length && <p className="lead-notice">Showing the 5 highest-priority alerts of {alerts.length}. View all alerts for the full list.</p>}
-      </div>
-    </section>;
-  }
+  if (dashboard) return (
+    <DashboardAlerts
+      key={selectedProjectId || level}
+      alerts={alerts}
+      centers={centers}
+      href={href}
+      scope={level === "project" ? projects[0]?.name || "Assigned project" : "All projects in your vertical"}
+      storageUnavailable={storageUnavailable}
+    />
+  );
   if (compact) return <section className="lead-workspace monitoring-preview" aria-label="Alerts"><div><Bell size={20} /><div><h2>Alerts <span className="lead-status">{alerts.length}</span></h2><p>{alerts.filter((alert) => alert.severity === "Warning").length} warnings · {alerts.filter((alert) => ["Deadline missed", "Overdue"].includes(alert.severity)).length} missed deadlines · {alerts.filter((alert) => alert.category === "Performance").length} employee performance flags</p></div></div><Link to={href}>View alerts <ArrowUpRight size={16} /></Link></section>;
   const samples = demoAlerts(openProjectIds, centers);
   return <AlertsWorkspace samples={samples} key={selectedProjectId || "all"} userId={user.id} alerts={alerts} resolvedAlerts={allAlerts.filter((alert) => alert.resolution)} onResolve={resolve} embedded={embedded} projects={projects} centers={centers} level={level} storageUnavailable={storageUnavailable} selectedProjectId={selectedProjectId} />;

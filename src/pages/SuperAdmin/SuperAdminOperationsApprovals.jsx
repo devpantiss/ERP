@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { operationApprovalRows, updateOperationApproval } from "../shared/operationsApprovalWorkflow";
 import { useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, BriefcaseBusiness, CheckCircle2, ClipboardList, FileCheck, FolderKanban, Megaphone, Search, XCircle } from "lucide-react";
@@ -61,9 +62,9 @@ export default function SuperAdminOperationsApprovals() {
       <Breadcrumb items={selectedProject ? ["Super Admin", "Operations Approvals", selectedProject] : ["Super Admin", "Operations Approvals"]} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Metric icon={ClipboardList} label="Admin Approved" value={totals.total} />
-        <Metric icon={CheckCircle2} label="Final Approved" value={totals.approved} />
-        <Metric icon={XCircle} label="Returned" value={totals.rejected} />
+        <SummaryCard icon={ClipboardList} label="Admin Approved" value={totals.total} />
+        <SummaryCard icon={CheckCircle2} label="Final Approved" value={totals.approved} />
+        <SummaryCard icon={XCircle} label="Returned" value={totals.rejected} />
       </div>
 
       {!selectedProject ? (
@@ -71,7 +72,7 @@ export default function SuperAdminOperationsApprovals() {
           {projects.map((project) => (
             <button key={project.name} type="button" onClick={() => setSelectedProject(project.name)} className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 text-left transition hover:border-red-400/35 hover:bg-[#151e2f]">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
+                <div className="crest-icon flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
                 <div className="min-w-0">
                   <p className="truncate text-base font-black text-white">{project.name}</p>
                   <p className="mt-1 text-xs text-slate-500">Admin-approved operations</p>
@@ -205,10 +206,6 @@ function summarizeTotals(rows) {
     approved: rows.filter((row) => row.superStatus === "Approved").length,
     rejected: rows.filter((row) => row.superStatus === "Returned").length,
   };
-}
-
-function Metric({ icon: Icon, label, value }) {
-  return <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5"><div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><Icon size={20} /></div><p className="text-2xl font-black text-white">{value}</p><p className="text-sm text-slate-500">{label}</p></div>;
 }
 
 function MiniStat({ label, value, accent = "slate" }) {

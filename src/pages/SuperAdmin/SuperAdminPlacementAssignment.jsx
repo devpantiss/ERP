@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Briefcase, ChevronLeft, ChevronRight, Check, User, FolderKanban, Building2, FileCheck, CheckCircle2 } from "lucide-react";
@@ -50,13 +51,12 @@ export default function SuperAdminPlacementAssignment() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-100 flex items-center gap-3 tracking-tighter">
-            <Briefcase size={28} className="text-red-500" /> Placement Officer Assignment
-          </h1>
-          <p className="text-sm text-white/60 mt-1 uppercase tracking-widest font-bold">Assign projects & centers to placement officers</p>
-        </div>
+      <PageHeading
+        eyebrow="Team assignments"
+        title="Placement Officer Assignment"
+        icon={Briefcase}
+        description="Assign projects & centers to placement officers"
+      >
         <div className="flex gap-3">
           <button disabled={step === 0} onClick={() => setStep(step - 1)}
             className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition ${step === 0 ? "bg-transparent text-slate-500 cursor-not-allowed" : "border border-red-500/50 text-red-400 hover:bg-red-500/10 cursor-pointer"}`}>
@@ -73,7 +73,7 @@ export default function SuperAdminPlacementAssignment() {
             </button>
           )}
         </div>
-      </div>
+      </PageHeading>
 
       <div className="flex items-center justify-between px-4">
         {STEPS.map((s, i) => (

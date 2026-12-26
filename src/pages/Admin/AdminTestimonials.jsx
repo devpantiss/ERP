@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -209,18 +210,8 @@ export default function AdminTestimonials() {
 
   return (
     <section className="space-y-6 text-white">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex items-center gap-3">
-          <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${theme.accentBorder} ${theme.accentSoftBg} ${theme.accentText}`}>
-            <Award size={20} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold text-slate-100">Testimonials</h1>
-            <p className="mt-1 text-sm text-white/55">
-              Add textual and video testimonies using the same fields shown on the client success story page.
-            </p>
-          </div>
-        </div>
+      <div className="directory-intro">
+        <PageHeading icon={Award} eyebrow="Success stories" title="Testimonials" description="Add textual and video testimonies using the same fields shown on the client success story page." />
         <div className="grid grid-cols-3 gap-2 sm:min-w-[420px]">
           <SummaryCard label="Text" value={textTestimonials.length} />
           <SummaryCard label="Video" value={videoTestimonials.length} tone={theme.accentText} />

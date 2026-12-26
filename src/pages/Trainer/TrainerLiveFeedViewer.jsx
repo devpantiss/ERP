@@ -302,8 +302,8 @@ export default function TrainerLiveFeedViewer({ sessionId: providedSessionId } =
         style={{background: 'rgba(3,7,18,0.7)', borderBottom: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(20px)'}}
       >
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{background: 'linear-gradient(135deg, #22d3ee, #6366f1)'}}>
-            <Radio size={14} className="text-white" />
+          <div className="crest-icon" data-tone="sky">
+            <Radio size={20} aria-hidden="true" />
           </div>
           <div>
             <span >StreamDesk</span>

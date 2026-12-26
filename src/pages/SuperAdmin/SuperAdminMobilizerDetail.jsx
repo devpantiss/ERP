@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import Pagination from "../../components/common/Pagination";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -32,12 +33,12 @@ export default function SuperAdminMobilizerDetail() {
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
       {/* Header */}
-      <div className="flex items-center gap-4">
+      <div className="profile-hero flex items-center gap-4">
         <button onClick={() => navigate("/super-admin/enrollment-monitor")} className="p-2.5 rounded-xl bg-transparent hover:bg-slate-700 transition border border-slate-700">
           <ArrowLeft size={18} className="text-white/80" />
         </button>
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-lg font-black text-red-400">
+          <div className="crest-icon text-sm font-semibold">
             {mob.name.split(" ").map(n => n[0]).join("")}
           </div>
           <div>
@@ -57,13 +58,7 @@ export default function SuperAdminMobilizerDetail() {
           { label: "Attendance Rate", value: kpi.attendance, icon: TrendingUp, color: "text-cyan-400" },
           { label: "Enrollment Rate", value: kpi.enrollmentRate, icon: CheckCircle2, color: "text-amber-400" },
         ].map((k) => (
-          <div key={k.label} className="bg-[#111827]/80 border border-slate-700/50 rounded-2xl p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-2 mb-2">
-              <k.icon size={14} className={k.color} />
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.15em]">{k.label}</span>
-            </div>
-            <p className="text-2xl font-black text-slate-100">{k.value}</p>
-          </div>
+          <SummaryCard key={k.label} label={k.label} value={k.value} icon={k.icon} />
         ))}
       </div>
 

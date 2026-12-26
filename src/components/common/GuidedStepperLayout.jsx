@@ -18,6 +18,7 @@ export default function GuidedStepperLayout({ steps, currentStep, eyebrow, title
           <div><p>{eyebrow}</p><strong>{title}</strong></div>
           <span className="enrollment-step-count" aria-live="polite">Step {currentStep + 1} of {steps.length}</span>
         </div>
+        <div className="stepper-meter" aria-hidden="true"><div style={{ width: ((currentStep + 1) / steps.length * 100) + "%" }} /></div>
         <div className="enrollment-layout">
           <nav className="enrollment-step-rail" aria-label={`${title} progress`}>
             <ol style={{ "--stepper-count": steps.length }}>

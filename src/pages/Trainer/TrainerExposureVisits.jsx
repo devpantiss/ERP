@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useState, useMemo, useRef } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import Pagination from "../../components/common/Pagination";
@@ -83,15 +85,13 @@ export default function ExposureVisitReportTable() {
   return (
     <>
       <section
-        className="mt-8 rounded-2xl p-8
-        bg-[#111827] border border-slate-700"
+        className="exposure-directory"
       >
         {/* ================= HEADER ================= */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold text-slate-100">
-            Exposure Visit Reports
-          </h2>
-
+        <PageHeading
+          eyebrow="Training activities"
+          title="Exposure Visit Reports"
+        >
           <button
             onClick={() => setShowExposureForm(true)}
             className="px-4 py-2 rounded-md
@@ -100,10 +100,10 @@ export default function ExposureVisitReportTable() {
           >
             + Enter Details
           </button>
-        </div>
+        </PageHeading>
 
         {/* ================= SUMMARY STRIP ================= */}
-        <div className="grid grid-cols-5 gap-6 mb-6">
+        <div className="grid grid-cols-2 gap-4 mb-6 lg:grid-cols-5">
           <SummaryCard label="Total" value={summary.total} />
           <SummaryCard label="Planned" value={summary.planned} />
           <SummaryCard label="Approved" value={summary.approved} />
@@ -112,7 +112,7 @@ export default function ExposureVisitReportTable() {
         </div>
 
         {/* ================= FILTERS ================= */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="inner-toolbar grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <select
             value={filterIndustry}
             onChange={(e) => setFilterIndustry(e.target.value)}
@@ -212,6 +212,9 @@ export default function ExposureVisitReportTable() {
 
                   <td className="px-4 py-3 text-white/80">
                     {report.attended}/{report.candidates}
+                    {report.candidates > 0 && report.attended != null && (
+                      <progress className="attendance-meter" aria-label="Visit attendance" value={report.attended} max={report.candidates} />
+                    )}
                   </td>
 
                   <td className="px-4 py-3">
@@ -257,7 +260,7 @@ export default function ExposureVisitReportTable() {
 
                         <button
                           onClick={() =>
-                            fileRefs.current[report.id]?.click()
+                            handleUploadClick(report.id)
                           }
                           className="px-3 py-1.5 text-xs rounded-md
                           bg-transparent border border-slate-600
@@ -331,17 +334,6 @@ export default function ExposureVisitReportTable() {
 }
 
 /* ===================== SMALL COMPONENTS ===================== */
-
-function SummaryCard({ label, value }) {
-  return (
-    <div className="bg-[#0f172a] border border-slate-700 rounded-xl p-5">
-      <p className="text-sm text-white/60">{label}</p>
-      <p className="text-2xl font-bold text-slate-100 mt-1">
-        {value}
-      </p>
-    </div>
-  );
-}
 
 function StatusBadge({ status }) {
   if (status === "Planned")

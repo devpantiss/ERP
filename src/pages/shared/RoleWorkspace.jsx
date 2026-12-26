@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Building2, ChevronRight, Users, Layers } from "lucide-react";
@@ -23,7 +24,7 @@ export default function RoleWorkspace({ level = "project", embedded = false }) {
   const visibleCenters = selectedCenter ? centers.filter((c) => c.id === selectedCenter) : centers;
   return <section className={`role-workspace${embedded ? " role-workspace--embedded" : ""}`} aria-label={`${title} workspace`}>
     <header className="role-workspace__header"><Link to="/"><ArrowLeft size={16} /> Switch role</Link><span>{title} workspace</span></header>
-    <div className="role-workspace__intro"><p className="role-workspace__eyebrow">Organization / {title}</p><h1>{`${title} Dashboard`}</h1><p>{level === "center" ? "Coordinate your center’s mobilization, training and placement team." : "Oversee project delivery through dedicated Center Incharges."}</p></div>
+    <PageHeading eyebrow={title} title="Centers and teams" description={level === "center" ? "Coordinate your center’s mobilization, training and placement team." : "Oversee project delivery through dedicated Center Incharges."} />
     {level === "project" && <Link className="role-workspace__operations" to="/project-head/dashboard">Open project operations <ChevronRight size={16} /></Link>}
     <ol className="role-workspace__chain" aria-label="Reporting hierarchy">{["Super Admin · Vertical Head", "Project Head", "Center Incharge", "Mobilizer · Trainer · Placement Officer"].map((label) => <li key={label}>{label}<ChevronRight size={14} /></li>)}</ol>
     <div className="role-workspace__metrics">{[[Building2, "Projects", projects.length], [Layers, "Centers", centers.length], [Users, "Center team", records("employees").filter((e) => e.roleIds.some((r) => ["ROL-0003", "ROL-0004", "ROL-0005"].includes(r)) && e.centerIds.some((id) => centers.some((c) => c.id === id))).length]].map(([Icon, label, value]) => <div key={label}><Icon size={20} /><span>{label}</span><strong>{value}</strong></div>)}</div>

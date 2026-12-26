@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import ClientPageHeader, { ClientEmptyState } from "./ClientPageHeader";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -165,7 +166,7 @@ function DashboardRoiSection({ projects }) {
       <div className="grid lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="p-5 md:p-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-500/10 text-emerald-300">
+            <div className="crest-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-500/10 text-emerald-300">
               <IndianRupee size={20} />
             </div>
             <div>
@@ -561,10 +562,10 @@ function TargetMetricCard({ metric }) {
   const color = DELIVERY_COLORS[metric.id] || "var(--client-chart-primary)";
 
   return (
-    <article className="rounded-3xl border border-white/10 bg-black/20 p-4">
+    <article className="client-target p-4" data-tone={metric.id} style={{ "--metric-tone": color }}>
       <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-500/15">
-          <Icon size={20} className="text-violet-200" />
+        <div className="workspace-metric-icon" aria-hidden="true">
+          <Icon size={20} />
         </div>
         <MiniDonut percentage={metric.percentage} color={color} />
       </div>
@@ -628,17 +629,8 @@ export function Header(props) {
   return <ClientPageHeader {...props} />;
 }
 
-export function Stat({ icon: Icon, label, value, caption }) {
-  return (
-    <div className="rounded-3xl border border-violet-200/10 bg-white/[0.04] p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-500/15">
-        <Icon size={20} className="text-violet-200" />
-      </div>
-      <p className="text-2xl font-semibold text-white">{value}</p>
-      <p className="text-sm text-white/45">{label}</p>
-      {caption ? <p className="mt-2 text-xs font-medium text-violet-200/70">{caption}</p> : null}
-    </div>
-  );
+export function Stat({ icon, label, value, caption }) {
+  return <SummaryCard icon={icon} label={label} value={value} sub={caption} />;
 }
 
 function ProjectRow({ project }) {

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Check, FileText, MapPin, Users, FileCheck } from "lucide-react";
@@ -94,8 +95,10 @@ export default function AdminAddProjectStepper() {
   return (
     <section className="min-h-screen bg-transparent text-white/90">
       {/* Header */}
-      <header className="bg-[#020617] border-b border-violet-400/20 px-6 py-3 flex justify-between items-center">
-        <h2 className="font-semibold text-violet-400">Add New Project</h2>
+      <PageHeading
+        eyebrow="Project management"
+        title="Add New Project"
+      >
         <div className="flex gap-3">
           <button disabled={step === 0} onClick={() => setStep(step - 1)}
             className={`px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1 ${step === 0 ? "bg-slate-700 text-white/60 cursor-not-allowed" : "border border-violet-400 text-violet-400 hover:bg-violet-400/10 cursor-pointer"}`}>
@@ -113,13 +116,13 @@ export default function AdminAddProjectStepper() {
             </button>
           )}
         </div>
-      </header>
+      </PageHeading>
 
-      <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className="setup-wizard mx-auto max-w-4xl">
         {/* Stepper Indicator */}
-        <div className="flex items-center justify-between mb-10">
+        <div className="setup-progress" aria-label="Setup progress">
           {STEPS.map((s, i) => (
-            <div key={i} className="flex items-center flex-1">
+            <div key={i} aria-current={i === step ? "step" : undefined} className="flex items-center flex-1">
               <div className={`flex items-center gap-2 ${i <= step ? "text-violet-400" : "text-slate-600"}`}>
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium border-2 transition ${i < step ? "bg-violet-500 border-violet-500 text-white" : i === step ? "border-violet-400 text-violet-400" : "border-slate-700 text-slate-600"}`}>
                   {i < step ? <Check size={16} /> : <s.icon size={16} />}

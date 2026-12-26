@@ -1,3 +1,4 @@
+import TeamPerformance from "../../features/employee-performance/TeamPerformance.jsx";
 import PageHeading from "../../components/common/PageHeading";
 import EmployeeLeaderboard from "../../features/leaderboard/EmployeeLeaderboard";
 import OperationalAlerts from "../../components/monitoring/OperationalAlerts";
@@ -271,6 +272,9 @@ export default function SuperAdminDashboard() {
         </div>
       </section>
 
+      <TeamPerformance employees={employees} projects={projects} projectId={selectedProject?.id}
+        onSelectProject={setSelectedProjectId} />
+
       <section aria-labelledby="vertical-outcomes-heading" className="space-y-4">
         <h2 id="vertical-outcomes-heading" className="text-lg font-semibold tracking-tight text-slate-100">Training & Placement Outcomes</h2>
         <div className="dashboard-outcomes-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
@@ -284,7 +288,7 @@ export default function SuperAdminDashboard() {
 
       <div className="dashboard-monitoring-row">
         <OperationalAlerts level="vertical" dashboard />
-        <EmployeeLeaderboard level="vertical" />
+        <EmployeeLeaderboard level="vertical" projectId={selectedProject?.id} />
       </div>
 
       {!selectedProject ? (
@@ -469,21 +473,11 @@ function PlacementFunnelChart({ project }) {
 }
 
 function SimpleMetricCard({ icon: Icon, label, value, sub, tone }) {
-  const tones = {
-    red: "border-red-400/20 bg-red-500/10 text-red-300",
-    sky: "border-sky-400/20 bg-sky-500/10 text-sky-300",
-    emerald: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300",
-    violet: "border-violet-400/20 bg-violet-500/10 text-violet-300",
-    amber: "border-amber-400/20 bg-a mber-500/10 text-amber-300",
-  };
-
   return (
-    <div className="workspace-summary-metric rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
+    <div className="workspace-summary-metric" data-tone={tone}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${tones[tone] || tones.red}`}>
-          {createElement(Icon, { size: 18 })}
-        </div>
+        <span className="workspace-metric-icon" aria-hidden="true"><Icon size={19} /></span>
       </div>
       <p className="mt-4 text-3xl font-black text-white">{value.toLocaleString("en-IN")}</p>
       <p className="mt-1 truncate text-xs font-semibold text-slate-500">{sub}</p>
@@ -492,25 +486,15 @@ function SimpleMetricCard({ icon: Icon, label, value, sub, tone }) {
 }
 
 function TargetMetricCard({ icon: Icon, label, value, target, sub, tone }) {
-  const tones = {
-    red: { card: "border-red-400/20 bg-red-500/10 text-red-300", fill: "#ef4444" },
-    sky: { card: "border-sky-400/20 bg-sky-500/10 text-sky-300", fill: "#38bdf8" },
-    emerald: { card: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300", fill: "#10b981" },
-    violet: { card: "border-violet-400/20 bg-violet-500/10 text-violet-300", fill: "#8b5cf6" },
-    amber: { card: "border-amber-400/20 bg-amber-500/10 text-amber-300", fill: "#f59e0b" },
-  };
-  const palette = tones[tone] || tones.red;
   const safeTarget = Math.max(target || value || 0, 0);
   const percent = safeTarget ? Math.min(Math.round((value / safeTarget) * 100), 100) : 0;
   const pie = targetPie(value, safeTarget);
 
   return (
-    <div className="workspace-summary-metric rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
+    <div className="workspace-summary-metric" data-tone={tone}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${palette.card}`}>
-          {createElement(Icon, { size: 18 })}
-        </div>
+        <span className="workspace-metric-icon" aria-hidden="true"><Icon size={19} /></span>
       </div>
 
       <div className="mt-4 flex items-center gap-4 2xl:flex-col 2xl:items-start min-[1800px]:flex-row min-[1800px]:items-center">
@@ -518,8 +502,8 @@ function TargetMetricCard({ icon: Icon, label, value, target, sub, tone }) {
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={pie} innerRadius={26} outerRadius={36} dataKey="value" stroke="none">
-                <Cell fill={palette.fill} />
-                <Cell fill="#1f2937" />
+                <Cell fill="var(--metric-tone)" />
+                <Cell fill="var(--role-line)" />
               </Pie>
               <text
                 x="50%"

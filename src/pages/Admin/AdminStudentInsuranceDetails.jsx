@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -150,13 +152,11 @@ export default function AdminStudentInsuranceDetails() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Student Insurance Details</h1>
-          <p className="mt-1 text-sm text-white/60">
-            Monitor insurance policy coverage, validity, nominees, and pending student records.
-          </p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Student Insurance Details"
+        description="Monitor insurance policy coverage, validity, nominees, and pending student records."
+      >
         {selectedProject && (
           <TableExportActions
             columns={exportColumns}
@@ -170,7 +170,7 @@ export default function AdminStudentInsuranceDetails() {
             }}
           />
         )}
-      </div>
+      </PageHeading>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
@@ -181,13 +181,7 @@ export default function AdminStudentInsuranceDetails() {
         ].map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="rounded-xl border border-slate-700 bg-[#111827] p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-white/60">{stat.label}</p>
-                <Icon size={17} className={stat.cls} />
-              </div>
-              <p className={`mt-2 text-2xl font-semibold ${stat.cls}`}>{stat.value}</p>
-            </div>
+            <SummaryCard key={stat.label} label={stat.label} value={stat.value} icon={Icon} />
           );
         })}
       </div>

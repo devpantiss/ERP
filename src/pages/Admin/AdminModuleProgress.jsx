@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useState, useMemo } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import { BarChart3, Search, Filter, Eye, X, CheckCircle2, Clock, PlayCircle, BookOpen, Layers } from "lucide-react";
@@ -69,13 +71,12 @@ export default function AdminModuleProgress() {
   return (
     <div className="space-y-6">
       {/* ================= HEADER ================= */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100 flex items-center gap-2">
-            <BookOpen size={24} className="text-violet-400" /> Module Progress Tracker
-          </h1>
-          <p className="text-sm text-white/60 mt-1">Detailed tracking of module completion by batch, center, and job role</p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Module Progress Tracker"
+        icon={BookOpen}
+        description="Detailed tracking of module completion by batch, center, and job role"
+      >
         <div className="flex items-center gap-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
@@ -91,7 +92,7 @@ export default function AdminModuleProgress() {
             <Filter size={18} />
           </button>
         </div>
-      </div>
+      </PageHeading>
 
       {/* ================= SUMMARY STATS ================= */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -100,17 +101,7 @@ export default function AdminModuleProgress() {
           { label: "Overall Progress", value: `${stats.avg}%`, icon: BarChart3, color: "text-emerald-400" },
           { label: "In-Progress Modules", value: stats.ongoing, icon: PlayCircle, color: "text-cyan-400" },
         ].map((stat) => (
-          <div key={stat.label} className="bg-[#111827] border border-slate-700 rounded-xl p-5">
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-transparent/50 ${stat.color}`}>
-                <stat.icon size={20} />
-              </div>
-              <div>
-                <p className="text-xs text-white/60 uppercase font-semibold">{stat.label}</p>
-                <p className="text-2xl font-bold text-slate-100">{stat.value}</p>
-              </div>
-            </div>
-          </div>
+          <SummaryCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} />
         ))}
       </div>
 

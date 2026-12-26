@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -87,17 +89,13 @@ export default function MobilizerRevenue() {
   ═══════════════════════════════════════════════════════════ */
   return (
     <section className="min-h-screen bg-[#060810] text-white/90 p-6 md:p-10 relative overflow-hidden">
-      {/* Background Ambient Glow Orbs */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-yellow-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-orange-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto space-y-8 relative z-10">
         {/* ─── Header ──────────────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in-up">
-          <div>
-            <p className="text-xs tracking-widest text-yellow-400/80 uppercase mb-2 font-medium">Mobilizer Revenue</p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white drop-shadow-md">Monthly Commission</h1>
-          </div>
+        <PageHeading
+          eyebrow="Mobilizer Revenue"
+          title="Monthly Commission"
+        >
           <div className="relative w-56 animate-scale-up" style={{ animationDelay: "100ms" }}>
             <select
               value={selectedMonth}
@@ -113,14 +111,14 @@ export default function MobilizerRevenue() {
             </select>
             <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
           </div>
-        </div>
+        </PageHeading>
 
         {/* ─── Overview Cards ──────────────────────────────── */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <Card delay="150ms" icon={Users}       label="Enrolled"           value={earnings.enrolled}                                         accent="sky" />
-          <Card delay="250ms" icon={IndianRupee} label="Enrollment Earning" value={`₹${earnings.enrollAmt.toLocaleString("en-IN")}`}          sub={`${earnings.enrolled} × ₹${PER_ENROLLED}`} accent="emerald" />
-          <Card delay="350ms" icon={Megaphone}   label="Drives Conducted"   value={earnings.drivesCount}                                      sub={`${earnings.drivesCount} × ₹${PER_DRIVE.toLocaleString("en-IN")}`} accent="orange" />
-          <Card delay="450ms" icon={TrendingUp}  label="Net Payable"        value={`₹${earnings.net.toLocaleString("en-IN")}`}                accent="yellow" highlight />
+          <SummaryCard icon={Users}       label="Enrolled"           value={earnings.enrolled}                                         tone="sky" />
+          <SummaryCard icon={IndianRupee} label="Enrollment Earning" value={`₹${earnings.enrollAmt.toLocaleString("en-IN")}`}          sub={`${earnings.enrolled} × ₹${PER_ENROLLED}`} tone="emerald" />
+          <SummaryCard icon={Megaphone}   label="Drives Conducted"   value={earnings.drivesCount}                                      sub={`${earnings.drivesCount} × ₹${PER_DRIVE.toLocaleString("en-IN")}`} tone="amber" />
+          <SummaryCard icon={TrendingUp}  label="Net Payable"        value={`₹${earnings.net.toLocaleString("en-IN")}`}                tone="amber" />
         </div>
 
         {/* ─── Detailed Breakdown ──────────────────────────── */}
@@ -335,27 +333,3 @@ export default function MobilizerRevenue() {
 /* ═══════════════════════════════════════════════════════════════
    SUB-COMPONENTS
 ═══════════════════════════════════════════════════════════════ */
-
-function Card({ icon: Icon, label, value, sub, accent = "yellow", highlight, delay }) {
-  const accentConfigs = {
-    yellow:  { bg: "bg-yellow-500/10",  border: "border-yellow-500/20",  text: "text-yellow-400",  ring: "ring-yellow-400/30 shadow-yellow-500/10" },
-    orange:  { bg: "bg-orange-500/10",  border: "border-orange-500/20",  text: "text-orange-400",  ring: "ring-orange-500/30 shadow-orange-500/10" },
-    sky:     { bg: "bg-sky-500/10",     border: "border-sky-500/20",     text: "text-sky-400",     ring: "ring-sky-500/30 shadow-sky-500/10" },
-    emerald: { bg: "bg-emerald-500/10", border: "border-emerald-500/20", text: "text-emerald-400", ring: "ring-emerald-500/30 shadow-emerald-500/10" },
-  };
-  const c = accentConfigs[accent] || accentConfigs.yellow;
-  const ring = highlight ? `ring-1 ${c.ring} shadow-xl bg-white/[0.04] scale-[1.02]` : "shadow-lg shadow-black/20 hover:bg-white/[0.04]";
-  
-  return (
-    <div className={`bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 transition-all duration-300 animate-scale-up ${ring}`} style={{ animationDelay: delay }}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center border ${c.border}`}>
-          <Icon size={18} className={c.text} />
-        </div>
-        <span className="text-xs text-white/60 uppercase tracking-widest font-medium">{label}</span>
-      </div>
-      <p className={`text-2xl sm:text-3xl font-bold ${highlight ? c.text : "text-white"} drop-shadow-sm`}>{value}</p>
-      {sub && <p className="text-xs text-slate-500 mt-2 font-medium">{sub}</p>}
-    </div>
-  );
-}

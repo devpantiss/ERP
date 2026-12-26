@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -70,9 +71,9 @@ export default function SuperAdminApprovalsHub() {
       <Breadcrumb items={["Super Admin", "Approvals"]} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <MetricCard icon={ClipboardCheck} label="Approval Streams" value={approvalSections.length} />
-        <MetricCard icon={ShieldCheck} label="Pending Final Review" value={totalPending} />
-        <MetricCard icon={FileCheck} label="Admin Gate" value="Cleared only" />
+        <SummaryCard icon={ClipboardCheck} label="Approval Streams" value={approvalSections.length} />
+        <SummaryCard icon={ShieldCheck} label="Pending Final Review" value={totalPending} />
+        <SummaryCard icon={FileCheck} label="Admin Gate" value="Cleared only" />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -111,20 +112,6 @@ export default function SuperAdminApprovalsHub() {
           </Link>
         ))}
       </div>
-    </div>
-  );
-}
-
-function MetricCard({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300">
-          <Icon size={18} />
-        </div>
-      </div>
-      <p className="mt-4 text-2xl font-black text-white">{value}</p>
     </div>
   );
 }

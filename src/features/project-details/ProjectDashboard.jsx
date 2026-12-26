@@ -1,3 +1,4 @@
+import { HeadingSymbol } from "../../components/common/PageHeading";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Award, BookOpen, Briefcase, CalendarCheck, BriefcaseBusiness, ChevronRight, FileText, MapPin, PackageCheck, ShieldCheck, Users } from "lucide-react";
@@ -59,16 +60,20 @@ export function ProjectRosterNavigation({ active, onSelect, showAttendance = fal
 
 export function ProjectDirectoryHeading({ description }) {
   return (
-    <header className="project-directory-heading">
-      <h1 tabIndex={-1} className="text-2xl font-semibold tracking-tight text-[var(--details-text)] focus:outline-none sm:text-3xl">Project Details</h1>
-      <p className="mt-2 text-sm text-[var(--details-muted)]">{description}</p>
+    <header className="project-directory-heading workspace-heading">
+      <HeadingSymbol />
+      <div className="workspace-heading-copy">
+        <p className="workspace-heading-eyebrow">Project portfolio</p>
+        <h1 tabIndex={-1}>Project Details</h1>
+        <p className="workspace-heading-description">{description}</p>
+      </div>
     </header>
   );
 }
 
 export function ProjectDetailsHeading({ title, subtitle, status, backLabel, onBack }) {
   return (
-    <header className="project-dashboard-heading">
+    <header className="project-dashboard-heading profile-hero">
       <button type="button" onClick={onBack} className="project-dashboard-back">
         <ArrowLeft size={16} aria-hidden="true" />{backLabel}
       </button>
@@ -138,7 +143,7 @@ function DirectoryCard({ name, subtitle, icon: Icon, badge, positive, action, on
       aria-describedby={`${descriptionId}-badge ${descriptionId}-subtitle ${descriptionId}-stats`}
     >
       <span className="project-directory-card-top">
-        <span className="project-directory-card-icon"><Icon size={20} aria-hidden="true" /></span>
+        <span className="project-directory-card-icon crest-icon"><Icon size={20} aria-hidden="true" /></span>
         <span id={`${descriptionId}-badge`} className="project-directory-card-status" data-positive={positive || undefined}>{badge}</span>
       </span>
       <span className="project-directory-card-name">{name}</span>

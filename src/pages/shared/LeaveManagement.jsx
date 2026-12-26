@@ -1,3 +1,4 @@
+import { formatLeaveDate } from "../shared/formatLeaveDate";
 import PageHeading from "../../components/common/PageHeading";
 import { useAuthStore } from "../../stores/authStore.js";
 import { useEffect, useMemo, useState } from "react";
@@ -56,17 +57,6 @@ const ACCENT_MAP = {
     soft: "bg-cyan-400/5",
     bar: "bg-cyan-400",
   },
-};
-
-const formatDate = (date) => {
-  if (!date || date === "-") return "—";
-  const parsed = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(parsed);
 };
 
 export default function LeaveManagement() {
@@ -211,12 +201,12 @@ export default function LeaveManagement() {
                     <tr key={leave.id} className="hover:bg-white/[0.03]">
                       <td className="px-5 py-4">
                         <p className="font-semibold text-white">{leave.id}</p>
-                        <p className="text-xs text-white/45">Applied {formatDate(leave.appliedOn)}</p>
+                        <p className="text-xs text-white/45">Applied {formatLeaveDate(leave.appliedOn)}</p>
                       </td>
                       <td className="px-5 py-4 text-white/75">{leave.type}</td>
                       <td className="px-5 py-4">
                         <p className="text-white/80">
-                          {formatDate(leave.from)} - {formatDate(leave.to)}
+                          {formatLeaveDate(leave.from)} - {formatLeaveDate(leave.to)}
                         </p>
                         <p className="max-w-[260px] truncate text-xs text-white/45">{leave.reason}</p>
                       </td>
@@ -254,7 +244,8 @@ export default function LeaveManagement() {
             className="inner-custom-drawer flex h-full w-full max-w-3xl animate-[leavePanelIn_0.22s_ease-out] flex-col border-l border-white/10 bg-[#060b16] shadow-2xl shadow-black/50"
           >
             <div className="inner-drawer-heading shrink-0 flex items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-6 py-5">
-              <div>
+              <span className="crest-icon" aria-hidden="true"><CalendarDays size={20} /></span>
+              <div className="flex-1">
                 <p className={`mb-2 text-xs font-medium uppercase tracking-widest ${a.text}`}>
                   {form.id || "New Leave Request"}
                 </p>

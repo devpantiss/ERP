@@ -92,7 +92,7 @@ export function buildEmployeeMonthReport(db, employee, month, projectIds, option
     const centerIds = (employee.centerIds || []).filter((id) => !centerId || id === centerId);
     const centerAttendance = [...new Map(rows(db, "attendance").filter((record) => record.subjectType === "CANDIDATE" && projectIds.includes(record.projectId) && (!metricProjectId || record.projectId === metricProjectId) && centerIds.includes(record.centerId) && inMonth(record.date, month) && ["PRESENT", "LATE", "ABSENT"].includes(record.status)).map((record) => [`${record.subjectId}:${record.date}`, record])).values()];
     const completedBatches = rows(db, "batches").filter((batch) => projectIds.includes(batch.projectId) && (!metricProjectId || batch.projectId === metricProjectId) && centerIds.includes(batch.centerId) && ["COMPLETED", "CLOSED"].includes(batch.status?.toUpperCase()) && inMonth(batch.completedOn || batch.endDate, month)).length;
-    return {
+    const values = {
       "Center Attendance (%)": centerAttendance.length ? centerAttendance.filter((record) => record.status !== "ABSENT").length / centerAttendance.length * 100 : null,
       "Completed Batches": completedBatches,
       "Enrolled": completed("enrollment"), "Community Drives": completed("community"),
@@ -105,13 +105,16 @@ export function buildEmployeeMonthReport(db, employee, month, projectIds, option
       [PROJECT_LEAD_METRICS[2]]: options.operationsUnavailable ? null : completed("audit"),
       [PROJECT_LEAD_METRICS[3]]: completed("invoice"),
     };
+    return { attendanceCount: centerAttendance.length, values };
   };
-  const metrics = metricsFor(events);
+  const overall = metricsFor(events);
+  const metrics = overall.values;
   const monthTargets = (options.targets || []).filter((record) => record.empId === employee.id && record.month === month && (record.projectId ? projectIds.includes(record.projectId) : employee.projectIds?.length === 1));
   const targets = monthTargets.flatMap((target) => [1, 2].map((number) => {
-    const scopeMetrics = target.projectId || target.centerId ? metricsFor(events.filter((event) => (!target.projectId || event.projectId === target.projectId) && (!target.centerId || event.centerId === target.centerId)), target.centerId, target.projectId) : metrics;
+    const scopeMetrics = target.projectId || target.centerId ? metricsFor(events.filter((event) => (!target.projectId || event.projectId === target.projectId) && (!target.centerId || event.centerId === target.centerId)), target.centerId, target.projectId) : overall;
     const label = target[`t${number}Label`] || `Target ${number}`;
-    const item = { label, projectId: target.projectId, target: Number(target[`t${number}`]), actual: scopeMetrics[label] ?? null };
+    const item = { label, projectId: target.projectId, target: Number(target[`t${number}`]), actual: scopeMetrics.values[label] ?? null };
+    if (label === "Center Attendance (%)") item.attendanceCount = scopeMetrics.attendanceCount;
     return { ...item, achievement: item.target > 0 && item.actual !== null ? item.actual / item.target * 100 : null };
   }));
   const measurableTargets = targets.filter((item) => item.achievement !== null);

@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import DashboardActivity from "../../common/DashboardActivity";
+import { useState, useRef, useEffect } from "react";
 
 /* ===================== DUMMY DATA ===================== */
 
@@ -79,27 +80,6 @@ export default function Section2() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  /* ===================== STATS ===================== */
-
-  const monthStats = useMemo(() => {
-    const days = monthlyData[monthKey] || {};
-    return Object.values(days).reduce(
-      (acc, d) => {
-        acc.mobilized += d.mobilized;
-        acc.enrolled += d.enrolled;
-        return acc;
-      },
-      { mobilized: 0, enrolled: 0 }
-    );
-  }, [monthKey]);
-
-  const dayStats =
-    monthlyData[monthKey]?.[String(selectedDay).padStart(2, "0")] || {
-      mobilized: 0,
-      enrolled: 0,
-      workingHours: 0,
-    };
 
   return (
     <section className="grid grid-cols-1 mt-6 p-6 rounded-2xl
@@ -192,6 +172,7 @@ export default function Section2() {
             return (
               <button
                 key={day}
+                aria-pressed={active}
                 onClick={() => setSelectedDay(day)}
                 className={`rounded-full py-2 text-sm font-medium transition
                   ${
@@ -209,55 +190,8 @@ export default function Section2() {
         </div>
       </div>
 
-      {/* ================= STATS ================= */}
-      <div className="space-y-6">
-
-        <div className="grid grid-cols-2 gap-6 bg-[#111827] border border-yellow-400 rounded-2xl p-6">
-          <div>
-            <p className="text-sm text-white/60">Mobilized (Month)</p>
-            <p className="text-3xl font-bold text-slate-100">
-              {monthStats.mobilized}
-            </p>
-          </div>
-          <div>
-            <p className="text-sm text-white/60">Enrolled (Month)</p>
-            <p className="text-3xl font-bold text-slate-100">
-              {monthStats.enrolled}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-          <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-5">
-            <p className="text-sm text-yellow-300">
-              Mobilized on {selectedDay ?? "--"}
-            </p>
-            <p className="text-2xl font-bold text-slate-100">
-              {dayStats.mobilized}
-            </p>
-          </div>
-
-          <div className="bg-indigo-400/10 border border-indigo-400/30 rounded-xl p-5">
-            <p className="text-sm text-indigo-300">
-              Enrolled on {selectedDay ?? "--"}
-            </p>
-            <p className="text-2xl font-bold text-slate-100">
-              {dayStats.enrolled}
-            </p>
-          </div>
-
-          <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl p-5">
-            <p className="text-sm text-amber-300">
-              Working Hours on {selectedDay ?? "--"}
-            </p>
-            <p className="text-2xl font-bold text-slate-100">
-              {dayStats.workingHours} hrs
-            </p>
-          </div>
-
-        </div>
-      </div>
+      <DashboardActivity role="mobilizer" date={currentDate}
+        days={monthlyData[monthKey]} selectedDay={selectedDay <= daysInMonth ? selectedDay : null} />
 
       {/* ================= ID CARD ================= */}
       <div className="bg-[#111827] border border-yellow-400 rounded-2xl p-6 text-center">

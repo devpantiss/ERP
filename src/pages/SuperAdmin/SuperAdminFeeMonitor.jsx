@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -517,22 +518,9 @@ export default function SuperAdminFeeMonitor() {
   return (
     <section className="space-y-6 text-white">
       {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="directory-intro">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/25 bg-red-500/10 text-red-400">
-              <BarChart3 size={20} />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold text-slate-100">
-                Fee Collection Monitor
-              </h1>
-              <p className="mt-1 text-sm text-white/55">
-                Track and monitor fee collection progress across all projects
-                and batches.
-              </p>
-            </div>
-          </div>
+          <PageHeading icon={BarChart3} eyebrow="Finance" title="Fee Collection Monitor" description="Track and monitor fee collection progress across all projects and batches." />
         </div>
 
         {/* Month selector */}

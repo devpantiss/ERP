@@ -1,13 +1,9 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import { formatLeaveDate } from "../shared/formatLeaveDate";
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Users, XCircle } from "lucide-react";
 import { readLeaveRequests, ROLE_LABEL, writeLeaveRequests } from "../shared/leaveWorkflow";
-
-const formatDate = (date) =>
-  new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${date}T00:00:00`));
 
 export default function SuperAdminLeaveMonitor() {
   const [requests, setRequests] = useState(() => readLeaveRequests());
@@ -65,21 +61,17 @@ export default function SuperAdminLeaveMonitor() {
 
   return (
     <section className="space-y-7 text-white">
-      <div>
-        <p className="mb-2 text-xs font-black uppercase tracking-[0.22em] text-red-500">
-          Super Admin Oversight
-        </p>
-        <h1 className="text-3xl font-black tracking-tight">Leave Monitor</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Final approval layer after Admin review across mobilizer, trainer, and placement teams.
-        </p>
-      </div>
+      <PageHeading
+        eyebrow="Super Admin Oversight"
+        title="Leave Monitor"
+        description="Final approval layer after Admin review across mobilizer, trainer, and placement teams."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={Users} label="Admin Cleared" value={summary.total} />
-        <Stat icon={CalendarDays} label="Pending Final" value={summary.finalPending} />
-        <Stat icon={CheckCircle2} label="Approved" value={summary.approved} />
-        <Stat icon={XCircle} label="Rejected" value={summary.rejected} />
+        <SummaryCard icon={Users} label="Admin Cleared" value={summary.total} />
+        <SummaryCard icon={CalendarDays} label="Pending Final" value={summary.finalPending} />
+        <SummaryCard icon={CheckCircle2} label="Approved" value={summary.approved} />
+        <SummaryCard icon={XCircle} label="Rejected" value={summary.rejected} />
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1220]/80 shadow-xl shadow-black/20">
@@ -111,7 +103,7 @@ export default function SuperAdminLeaveMonitor() {
                   <td className="px-6 py-5">
                     <div className="min-w-[190px]">
                       <p className="font-mono text-xs font-black uppercase tracking-[0.1em] text-red-300">{request.id}</p>
-                      <p className="mt-2 text-xs font-semibold text-slate-500">Applied {formatDate(request.appliedOn)}</p>
+                      <p className="mt-2 text-xs font-semibold text-slate-500">Applied {formatLeaveDate(request.appliedOn)}</p>
                     </div>
                   </td>
                   <td className="px-6 py-5">
@@ -126,7 +118,7 @@ export default function SuperAdminLeaveMonitor() {
                     <div className="min-w-[260px] rounded-xl border border-white/[0.06] bg-white/[0.025] px-4 py-3">
                       <p className="text-sm font-bold text-white">{request.type}</p>
                       <p className="mt-2 text-xs font-medium text-slate-400">
-                        {formatDate(request.from)} to {formatDate(request.to)}
+                        {formatLeaveDate(request.from)} to {formatLeaveDate(request.to)}
                       </p>
                     </div>
                   </td>
@@ -209,18 +201,6 @@ export default function SuperAdminLeaveMonitor() {
         </div>
       )}
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-red-500/15 bg-red-500/5 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10">
-        <Icon size={20} className="text-red-500" />
-      </div>
-      <p className="text-xs uppercase tracking-[0.16em] text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-black text-white">{value}</p>
-    </div>
   );
 }
 

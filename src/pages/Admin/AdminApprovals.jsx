@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { operationApprovalRows, updateOperationApproval } from "../shared/operationsApprovalWorkflow";
 import { useState, useMemo } from "react";
 import AuditTrail from "../../components/common/AuditTrail";
@@ -108,17 +109,11 @@ export default function AdminApprovals() {
   return (
     <div className="space-y-6 lg:space-y-8">
       {/* HEADER */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">
-            Approvals <span className="text-violet-400">Hub</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Centralized command center for reviewing and granting operational
-            approvals across Trainers, Mobilizers, and Placement Officers.
-          </p>
-        </div>
-      </div>
+      <PageHeading
+        eyebrow="Approvals"
+        title="Approvals Hub"
+        description="Centralized command center for reviewing and granting operational approvals across Trainers, Mobilizers, and Placement Officers."
+      />
 
       {!selectedProject ? (
         /* ─── PROJECT CARDS ─── */
@@ -167,7 +162,7 @@ export default function AdminApprovals() {
                   )}
 
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
+                    <div className="crest-icon flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
                       <FolderKanban size={20} className="text-violet-400" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -217,7 +212,7 @@ export default function AdminApprovals() {
             </button>
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10">
+                <div className="crest-icon flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10">
                   <FolderKanban size={22} className="text-violet-400" />
                 </div>
                 <div>

@@ -1,0 +1,117 @@
+/* Both entry points supply their own palette. Shape, lighting and elevation are shared. */
+:root {
+  --ui-panel: var(--role-panel, var(--surface));
+  --ui-base: var(--role-canvas, var(--bg));
+  --ui-text: var(--role-text, var(--text));
+  --ui-edge: var(--role-line, var(--border));
+  --ui-primary: var(--role-primary, var(--primary));
+  --ui-accent: var(--role-accent, var(--accent));
+  --ui-radius: 18px;
+  --ui-control: 12px;
+  --ui-ink: #081022;
+  --ui-glint: #f7fbff;
+  --ui-stroke: color-mix(in srgb, var(--ui-edge) 83%, var(--ui-text));
+  --ui-focus: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+  --ui-sheen: inset 0 1px color-mix(in srgb, var(--ui-glint) 7%, transparent);
+  --ui-shadow: var(--ui-sheen), 0 7px 22px color-mix(in srgb, var(--ui-ink) 6%, transparent);
+  --ui-ridge: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui-accent) 60%, transparent), transparent);
+  --ui-facets: linear-gradient(138deg, transparent 58%, color-mix(in srgb, var(--ui-accent) 3%, transparent) 58%, transparent 85%), linear-gradient(44deg, transparent 74%, color-mix(in srgb, var(--ui-accent) 4%, transparent) 74%, transparent);
+  --ui-wash: color-mix(in srgb, var(--ui-primary) 9%, var(--ui-panel));
+  --ui-panel-fill: var(--ui-facets), radial-gradient(ellipse 430px 200px at 100% 0, var(--ui-wash), transparent), var(--ui-panel);
+  --ui-heading-fill: var(--ui-facets), linear-gradient(117deg, color-mix(in srgb, var(--ui-primary) 16%, var(--ui-panel)), var(--ui-panel) 57%, var(--ui-wash));
+  --ui-button-fill: linear-gradient(135deg, var(--ui-primary), color-mix(in srgb, var(--ui-primary) 72%, var(--ui-ink)));
+  --ui-button-shadow: inset 0 1px color-mix(in srgb, var(--ui-glint) 24%, transparent), 0 4px 12px color-mix(in srgb, var(--ui-primary) 19%, transparent);
+  --ui-field-fill: color-mix(in srgb, var(--ui-panel) 55%, var(--ui-base));
+  --ui-row-hover: color-mix(in srgb, var(--ui-accent) 8%, transparent);
+  --ui-row-alt: color-mix(in srgb, var(--ui-text) 2.6%, transparent);
+  --metric-tone: var(--ui-accent);
+  --metric-sky: #57b6ff;
+  --metric-violet: #b194ff;
+  --metric-emerald: #41d6b1;
+  --metric-amber: #ffc35d;
+  --metric-red: #ff8585;
+  --metric-ink: var(--ui-ink);
+  --metric-glint: var(--ui-glint);
+}
+[data-tone="sky"] { --metric-tone: var(--metric-sky); }
+[data-tone="violet"] { --metric-tone: var(--metric-violet); }
+[data-tone="emerald"] { --metric-tone: var(--metric-emerald); }
+[data-tone="amber"] { --metric-tone: var(--metric-amber); }
+[data-tone="red"] { --metric-tone: var(--metric-red); }
+:is([data-tone], .workspace-heading-symbol, .enrollment-progress-icon, .inner-summary-card, .stat-card, .empty-icon, .crest-icon) {
+  --metric-shade: color-mix(in srgb, var(--metric-tone) 56%, var(--metric-ink));
+  --metric-light: color-mix(in srgb, var(--metric-tone) 48%, var(--metric-glint));
+  --metric-fill: linear-gradient(95deg, var(--metric-shade), var(--metric-tone));
+}
+:root[data-role-theme] :is(.workspace-metric, .workspace-summary-metric, .client-target)[data-tone] {
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--metric-tone) 12%, transparent), transparent 65%), var(--ui-panel);
+  border: 1px solid color-mix(in srgb, var(--metric-tone) 14%, var(--ui-edge));
+  border-radius: var(--ui-radius);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--metric-glint) 5%, transparent), var(--ui-shadow);
+  min-width: 0;
+}
+:root[data-role-theme] .workspace-dashboard [data-tone] .workspace-metric-icon,
+:root .crest-icon,
+:root .workspace-inner-page .crest-icon,
+:root :is([data-tone] .workspace-metric-icon, .workspace-page-body .workspace-heading-symbol, .guided-stepper .enrollment-progress-icon, .stat-card .stat-symbol, .empty-state .empty-icon, .inner-summary-card > div:first-child:has(> svg)) {
+  --gem-outline: polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  flex-shrink: 0;
+  position: relative;
+  isolation: isolate;
+  color: var(--metric-light);
+  background: conic-gradient(from 30deg, var(--metric-tone), var(--metric-shade) 33%, var(--metric-light) 34%, var(--metric-shade) 65%, var(--metric-light) 84%, var(--metric-tone));
+  clip-path: var(--gem-outline);
+}
+:is(.crest-icon, [data-tone] .workspace-metric-icon, .workspace-heading-symbol, .enrollment-progress-icon, .stat-symbol, .empty-state .empty-icon, .inner-summary-card > div:first-child:has(> svg))::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  clip-path: var(--gem-outline);
+  background: linear-gradient(155deg, var(--metric-shade), var(--metric-ink) 78%);
+}
+[data-tone] .workspace-metric-icon svg { stroke-width: 2.1; }
+
+/* Give each workspace a summit in its own accent. The mask leaves text and controls untouched. */
+:root :is(.workspace-heading, .profile-hero, .page-head, .training-dashboard .welcome-line,
+  .setup-progress, .workspace-slide-panel-heading, .inner-drawer-heading, .alerts-title, .performance-directory .leaderboard-header,
+  .lead-header:has(> .workspace-heading-symbol), .inner-heading-row) {
+  isolation: isolate;
+  position: relative;
+}
+:root :is(.workspace-heading, .profile-hero, .page-head, .training-dashboard .welcome-line,
+  .workspace-slide-panel-heading, .inner-drawer-heading, .alerts-title, .performance-directory .leaderboard-header,
+  .lead-header:has(> .workspace-heading-symbol), .inner-heading-row)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 12%, var(--ui-accent) 79%, var(--ui-primary));
+  mask: url("./summit.svg") right bottom / auto 100% no-repeat;
+  opacity: .5;
+}
+:root .inner-heading-row .workspace-heading::after,
+:root .alerts-embedded .alerts-title::after { content: none; }
+:root :is(.workspace-heading:has(.workspace-heading-actions),.profile-hero,.page-head:has(.head-actions),.inner-heading-row)::after {
+  mask-position: right bottom;
+  opacity: .34;
+}
+:root .crest-icon { border: 0; border-radius: 0; }
+:root .crest-icon svg { color: var(--metric-light); stroke-width: 2; }
+:root :is(.stat-card,.directory-stat,.inner-summary-card,.project-overview-card) {
+  font-variant-numeric: tabular-nums;
+  background-image: var(--ui-facets);
+}
+@media (max-width: 740px) {
+  :root :is(.workspace-heading,.lead-header,.profile-hero,.page-head,.training-dashboard .welcome-line,.alerts-title,.inner-heading-row)::after {
+    mask-size: auto 110px;
+    mask-position: right -42px bottom;
+    opacity: .21;
+  }
+}

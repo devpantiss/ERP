@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { useEffect, useMemo, useState } from "react";
 import {
   Building2,
@@ -24,22 +25,6 @@ const STATUS_BADGE = {
   Completed: "bg-violet-500/10 text-violet-400 border-violet-500/20",
   Submitted: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
 };
-
-function SummaryCard({ label, value, color = "text-white", children }) {
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">{label}</p>
-          <p className={`mt-2 text-2xl font-black ${color}`}>{value}</p>
-        </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function StatusBadge({ status }) {
   return (
@@ -212,7 +197,7 @@ export default function SuperAdminCommunityEngagementDrives() {
                       {drives} drives / {submitted} submitted
                     </p>
                   </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04]">
+                  <div className="crest-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04]">
                     <Megaphone size={18} className="text-slate-400" />
                   </div>
                 </div>
@@ -234,19 +219,19 @@ export default function SuperAdminCommunityEngagementDrives() {
           <BackButton onClick={backToProjects} label="Back to projects" />
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            <SummaryCard label="Drives" value={summary.total} color="text-red-400">
+            <SummaryCard label="Drives" value={summary.total} tone="red">
               <CalendarDays size={18} className="text-red-400" />
             </SummaryCard>
-            <SummaryCard label="Submitted" value={summary.submitted} color="text-emerald-400">
+            <SummaryCard label="Submitted" value={summary.submitted} tone="emerald">
               <FileImage size={18} className="text-emerald-400" />
             </SummaryCard>
-            <SummaryCard label="Participants" value={summary.participants} color="text-cyan-400">
+            <SummaryCard label="Participants" value={summary.participants} tone="sky">
               <Users size={18} className="text-cyan-400" />
             </SummaryCard>
-            <SummaryCard label="Enrolled" value={summary.enrolled} color="text-violet-400">
+            <SummaryCard label="Enrolled" value={summary.enrolled} tone="violet">
               <UserCheck size={18} className="text-violet-400" />
             </SummaryCard>
-            <SummaryCard label="Proof Images" value={summary.proofs} color="text-amber-400">
+            <SummaryCard label="Proof Images" value={summary.proofs} tone="amber">
               <ImageIcon size={18} className="text-amber-400" />
             </SummaryCard>
           </div>
