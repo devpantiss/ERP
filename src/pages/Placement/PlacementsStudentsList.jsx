@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -178,15 +179,15 @@ export default function CandidatePlacementSheetEnterpriseDark() {
       {/* ================= SUMMARY CARDS ================= */}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-        <StatCard title="Total Candidates" value={total} icon={<FaUsers />} />
-        <StatCard title="Placed" value={placed} icon={<FaCheckCircle />} />
-        <StatCard
-          title="Average Salary"
+        <SummaryCard label="Total Candidates" tone="sky" value={total} icon={<FaUsers />} />
+        <SummaryCard label="Placed" tone="emerald" value={placed} icon={<FaCheckCircle />} />
+        <SummaryCard
+          label="Average Salary" tone="amber"
           value={`₹ ${Math.round(avgSalary)}`}
           icon={<FaMoneyBillWave />}
         />
-        <StatCard
-          title="Documents Pending"
+        <SummaryCard
+          label="Documents Pending" tone="violet"
           value={documentsPending}
           icon={<FaFileAlt />}
         />
@@ -485,17 +486,6 @@ export default function CandidatePlacementSheetEnterpriseDark() {
 
 /* ================= CHILD COMPONENTS ================= */
 
-function StatCard({ title, value, icon }) {
-  return (
-    <div className="bg-linear-to-br from-[#0B1120] to-[#020617] border border-cyan-900 rounded-xl p-5 flex items-center gap-4">
-      <div className="text-cyan-400 text-xl">{icon}</div>
-      <div>
-        <p className="text-white/60 text-sm">{title}</p>
-        <h2 className="text-xl font-bold text-white">{value}</h2>
-      </div>
-    </div>
-  );
-}
 
 function StatusBadge({ status }) {
   const verified = status === "Verified";

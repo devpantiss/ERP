@@ -624,7 +624,7 @@ export default function SuperAdminUserManagement() {
           >
             <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+                <div className="crest-icon flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
                   <FolderKanban size={20} />
                 </div>
                 <div>

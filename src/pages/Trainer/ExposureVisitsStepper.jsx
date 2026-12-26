@@ -56,7 +56,7 @@ export default function ExposureVisitEnterprisePro({ trainerEmployeeId = "EMP-00
 
   return (
     <>
-      <SlidePanel open={true} onClose={onClose} title="Enterprise Exposure Visit" width="4xl">
+      <SlidePanel open={true} onClose={onClose} title="Enterprise Exposure Visit" width="4xl" portal managedFocus>
         <div className="space-y-6">
 
         {/* HEADER */}
@@ -130,26 +130,20 @@ function Header({ step }) {
         Exposure Visit Documentation
       </h1>
 
-      <div className="flex items-center justify-between">
-
+      <div className="visit-progress flex items-start justify-between">
         {steps.map((s, i) => {
           const Icon = s.icon;
           const active = step >= i + 1;
 
           return (
             <div
-              key={i}
-              className="flex flex-col items-center flex-1"
+              key={s.label}
+              aria-current={step === i + 1 ? "step" : undefined}
+              className="flex flex-col items-center flex-1 text-center gap-2"
             >
-              <div
-                className={`p-3 rounded-full mb-2 ${
-                  active
-                    ? "bg-emerald-500 text-black"
-                    : "bg-slate-700"
-                }`}
-              >
+              <span className="crest-icon" data-tone={active ? "emerald" : "inactive"} aria-hidden="true">
                 <Icon size={18} />
-              </div>
+              </span>
 
               <span className="text-xs">{s.label}</span>
             </div>

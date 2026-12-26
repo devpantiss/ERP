@@ -1,6 +1,6 @@
-export default function MetricCard({ title, icon, value, detail, chart }) {
+export default function MetricCard({ title, icon, value, detail, chart, tone }) {
   return (
-    <article className="workspace-metric">
+    <article className="workspace-metric" data-tone={tone}>
       <div className="workspace-metric-header">
         <p>{title}</p>
         <span className="workspace-metric-icon" aria-hidden="true">{icon}</span>

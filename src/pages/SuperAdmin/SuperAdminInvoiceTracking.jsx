@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import React, { useState, useMemo, useEffect } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -118,26 +119,14 @@ export default function SuperAdminInvoiceTracking() {
   return (
     <section className={`min-h-screen text-white/90 p-6 md:p-10 relative overflow-hidden bg-gradient-to-br from-[#0a0f18] to-[#121824] transition-opacity duration-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
       
-      {/* Background Orbs */}
-      <div className="absolute top-[-100px] left-[-100px] w-96 h-96 bg-red-600/20 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-[-100px] right-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
-
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
 
         {/* ─── Header ──────────────────────────────────────── */}
-        <div className="animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[10px] font-bold tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(239,68,68,0.1)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-            Global Finance Center
-          </div>
-          <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400 tracking-tight">
-            Project Invoice Tracking
-          </h1>
-          <p className="text-sm md:text-base text-white/60 mt-2 max-w-2xl font-medium">
-            Monitor, verify, and disburse Center Food Billing & Field Staff Invoices across all projects from a single authoritative dashboard.
-          </p>
-        </div>
+        <PageHeading
+          eyebrow="Finance"
+          title="Project Invoice Tracking"
+          description="Monitor, verify, and disburse Center Food Billing & Field Staff Invoices across all projects from a single authoritative dashboard."
+        />
 
         {/* ─── Summary Cards ───────────────────────────────── */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -286,7 +275,7 @@ export default function SuperAdminInvoiceTracking() {
       {/* ═══════════════════════════════════════════════════════
          DETAIL \& EVIDENCE MODAL
       ═══════════════════════════════════════════════════════ */}
-      <SlidePanel open={!!detailInv} onClose={() => setDetailInv(null)} title="Invoice Details" width="xl">
+      {detailInv && <SlidePanel open onClose={() => setDetailInv(null)} title="Invoice Details" width="xl">
           <div>
             {(() => {
               const inv = detailInv;
@@ -302,7 +291,7 @@ export default function SuperAdminInvoiceTracking() {
                     <div className="relative z-10 flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-transparent/80 border border-slate-700 flex items-center justify-center">
+                          <div className="crest-icon w-10 h-10 rounded-xl bg-transparent/80 border border-slate-700 flex items-center justify-center">
                             <FileText size={20} className="text-red-400" />
                           </div>
                           <div>
@@ -398,7 +387,7 @@ export default function SuperAdminInvoiceTracking() {
                     {inv.status === "Paid" && (
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 animate-fade-in">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                          <div className="crest-icon w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
                             <CheckCircle2 size={20} className="text-emerald-400" />
                           </div>
                           <div>
@@ -441,7 +430,7 @@ export default function SuperAdminInvoiceTracking() {
               );
             })()}
           </div>
-      </SlidePanel>
+      </SlidePanel>}
 
       {/* ═══════════════════════════════════════════════════════
          PAY MODAL

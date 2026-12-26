@@ -1,5 +1,6 @@
+import { HeadingSymbol } from "../../components/common/PageHeading";
 import { useState } from "react";
-import { ArrowUpRight, Search, Trophy } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Search, Trophy } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { mockDb, getRoleScopes } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
@@ -15,8 +16,50 @@ import { buildLeaderboard, LEADERBOARD_ROLES } from "./leaderboardModel";
 import "../../pages/ProjectLead/ProjectLead.css";
 import "../../components/monitoring/monitoring.css";
 import "./leaderboard.css";
+import "./dashboardMonitoring.css";
 
 const percent = (score) => score === null ? "Not scored" : `${score.toFixed(1)}%`;
+
+const rankTones = ["amber", "sky", "violet"];
+
+function DashboardRankings({ rows, centers, groupId, projectId, month, query }) {
+  if (!rows.length) return <p className="lead-notice">{query ? "No employees match this search." : "No employees in this scope."}</p>;
+  return (
+    <ul className="ranking-list">
+      {rows.map(row => {
+        const locations = centers.filter(center => groupId === "all" ? row.centerIds.includes(center.id) : center.id === groupId);
+        const initials = row.name.split(/\s+/).slice(0, 2).map(word => word[0]).join("");
+        return (
+          <li key={row.id}>
+            <span className="crest-icon" data-tone={rankTones[row.rank - 1] || "default"} aria-hidden="true">
+              {row.rank === null ? initials : '#' + row.rank}
+            </span>
+            <div className="ranking-person">
+              <EmployeeReportLink employeeId={row.id} projectId={projectId} month={month}>{row.name}</EmployeeReportLink>
+              <span>{row.role}</span>
+            </div>
+            <div className="ranking-score">
+              <strong>{percent(row.score)}</strong>
+              {row.score !== null && <progress value={row.score} max="100" aria-label={month ? "Month score" : "Cumulative score"} />}
+            </div>
+            <details>
+              <summary>
+                <span>{row.rank === null ? "Unranked" : "Rank " + row.rank} · {row.assignedTargets ? `${row.measuredTargets}/${row.assignedTargets} targets measured` : "No targets assigned"}</span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <div className="ranking-breakdown">
+                <p>{locations.map(center => center.name).join(", ") || "Unassigned"}</p>
+                {month && <p>Cumulative score · {percent(row.cumulativeScore)}</p>}
+                <p>Attendance · {row.attendance === null ? "Not recorded" : percent(row.attendance)} · {row.recordedDays} recorded {row.recordedDays === 1 ? "day" : "days"}</p>
+                {row.reason && <p>{row.reason}</p>}
+              </div>
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export default function EmployeeLeaderboard({ level = "vertical", projectId, pageTitle, projectLeads = false }) {
   const session = useAuthStore((state) => state.currentUser);
@@ -57,14 +100,15 @@ export default function EmployeeLeaderboard({ level = "vertical", projectId, pag
   if (!authorized) return <section className="lead-workspace lead-empty"><h1>Project Lead performance unavailable</h1><p>This view is available to the Super Admin for their assigned vertical.</p></section>;
 
   return <section className={`lead-workspace employee-leaderboard${pageTitle ? " performance-directory" : ""}`} aria-labelledby={`leaderboard-${level}-heading`}>
-    <header className="leaderboard-header">
+    <header className={pageTitle ? "leaderboard-header" : "signal-heading"}>
+      {pageTitle ? <HeadingSymbol /> : <span className="crest-icon" data-tone="amber"><Trophy size={23} aria-hidden="true" /></span>}
       <div>
-        <p className="lead-eyebrow">{level === "vertical" ? "Across your vertical" : projects[0]?.name || "Assigned project"}</p>
-        <Heading id={`leaderboard-${level}-heading`}><Trophy size={20} aria-hidden="true" />{pageTitle || "Employee Leaderboard"}</Heading>
-        <p>{projectLeads ? "Compare Project Leads across their assigned projects." : "Compare target performance and open individual dashboards."}</p>
+        {pageTitle && <p className="lead-eyebrow">{level === "vertical" ? "Across your vertical" : projects[0]?.name || "Assigned project"}</p>}
+        <Heading id={`leaderboard-${level}-heading`}>{pageTitle || "Employee Leaderboard"}</Heading>
+        <p>{!pageTitle ? (level === "vertical" ? "Across your vertical" : projects[0]?.name || "Assigned project") : projectLeads ? "Compare Project Leads across their assigned projects." : "Compare target performance and open individual dashboards."}</p>
       </div>
       <div className="leaderboard-period">
-        <label>Performance period
+        <label><span className={pageTitle ? undefined : "sr-only"}>Performance period</span>
           <select value={month} onChange={(event) => {
             const next = new URLSearchParams(queryParams);
             if (event.target.value) next.set("month", event.target.value);
@@ -79,22 +123,32 @@ export default function EmployeeLeaderboard({ level = "vertical", projectId, pag
         {projectLeads && <Link className="leaderboard-register" to="/super-admin/project-lead-work">Work register <ArrowUpRight size={15} aria-hidden="true" /></Link>}
       </div>
     </header>
-    <div className="dashboard-panel-scroll" role="region" aria-label="Performance rankings" tabIndex={0}>
-      <div className="leaderboard-controls">
-        {!projectLeads && <div className="leaderboard-segments" role="group" aria-label="Leaderboard segment">
+      <div className={pageTitle ? "leaderboard-controls" : "ranking-controls"}>
+        {!pageTitle && (
+          <select aria-label="Leaderboard segment" value={segment} onChange={event => { setSegment(event.target.value); setShowAll(false); }}>
+            <option value="">All roles</option>
+            {level === "vertical" ? LEADERBOARD_ROLES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)
+              : <option value="centers">Center-wise</option>}
+          </select>
+        )}
+        {pageTitle && !projectLeads && <div className="leaderboard-segments" role="group" aria-label="Leaderboard segment">
           <button aria-pressed={!segment} onClick={() => { setSegment(""); setShowAll(false); }}>All roles</button>
           {level === "vertical" ? LEADERBOARD_ROLES.map((item) => <button key={item.code} aria-pressed={segment === item.code} onClick={() => { setSegment(item.code); setShowAll(false); }}>{item.label}</button>)
             : <button aria-pressed={segment === "centers"} onClick={() => { setSegment("centers"); setShowAll(false); }}>Center-wise</button>}
         </div>}
         <label className="leaderboard-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label={`Search ${subject}s`} placeholder={`Search ${subject}s…`} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       </div>
+    <div className="dashboard-panel-scroll" role="region" aria-label="Performance rankings" tabIndex={0} key={segment + month}>
+      {!pageTitle && <div className="signal-caption"><strong>Employee</strong><span>{month ? "Month score" : "Cumulative score"}</span></div>}
       {!!work.errors.length && <p className="lead-error" role="alert">Some saved work records could not be read. Affected scores are unavailable.</p>}
       <div className="leaderboard-groups">{groups.map((group) => {
         const matching = group.rows.filter((row) => `${row.name} ${row.role} ${row.projectIds.map((id) => mockDb.projects.byId[id]?.name).join(" ")}`.toLowerCase().includes(query));
         const visible = projectLeads || showAll ? matching : matching.slice(0, 10);
         return <section key={group.id} aria-label={group.label}>
           {groups.length > 1 && <h3>{group.label}</h3>}
-          <div className="monitoring-table performance-table" tabIndex={0} role="region" aria-label={`${group.label} scores`}>
+          {!pageTitle ? (
+            <DashboardRankings rows={visible} centers={centers} groupId={group.id} projectId={projectId} month={month} query={query} />
+          ) : <div className="monitoring-table performance-table" tabIndex={0} role="region" aria-label={`${group.label} scores`}>
             <table role="table">
               <caption className="sr-only">{group.label} performance</caption>
               <thead role="rowgroup"><tr role="row">{columns.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -113,7 +167,7 @@ export default function EmployeeLeaderboard({ level = "vertical", projectId, pag
                 </tr>;
               }) : <tr role="row" className="performance-empty-row"><td role="cell" colSpan={columns.length}>{query ? `No ${subject}s match this search.` : `No ${subject}s in this scope.`}</td></tr>}</tbody>
             </table>
-          </div>
+          </div>}
           {matching.length > visible.length && <p className="lead-notice">Showing {visible.length} of {matching.length} employees.</p>}
         </section>;
       })}</div>

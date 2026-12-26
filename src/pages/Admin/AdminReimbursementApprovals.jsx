@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -104,16 +106,11 @@ export default function AdminReimbursementApprovals() {
   return (
     <section className="min-h-screen bg-transparent p-4 text-white/90 md:p-8">
       <div className="mx-auto max-w-7xl space-y-7">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-300">
-              Admin Approval Flow
-            </p>
-            <h1 className="text-3xl font-bold text-white">Reimbursement Approvals</h1>
-            <p className="mt-1 max-w-2xl text-sm text-white/50">
-              Review reimbursement claims only for your assigned project before sending them to Super Admin.
-            </p>
-          </div>
+        <PageHeading
+          eyebrow="Admin Approval Flow"
+          title="Reimbursement Approvals"
+          description="Review reimbursement claims only for your assigned project before sending them to Super Admin."
+        >
           <div className="rounded-2xl border border-violet-400/15 bg-violet-500/5 px-4 py-3">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-violet-200">
               <FolderKanban size={15} />
@@ -121,13 +118,13 @@ export default function AdminReimbursementApprovals() {
             </p>
             <p className="mt-1 text-sm font-semibold text-white">{adminProjectIds.map(projectName).join(", ")}</p>
           </div>
-        </div>
+        </PageHeading>
 
         <div className="grid gap-4 sm:grid-cols-4">
-          <Stat icon={Clock} label="Pending Admin" value={summary.pending} />
-          <Stat icon={ShieldCheck} label="Sent to Super Admin" value={summary.forwarded} />
-          <Stat icon={CheckCircle2} label="Approved" value={summary.approved} />
-          <Stat icon={XCircle} label="Rejected" value={summary.rejected} />
+          <SummaryCard icon={Clock} label="Pending Admin" value={summary.pending} />
+          <SummaryCard icon={ShieldCheck} label="Sent to Super Admin" value={summary.forwarded} />
+          <SummaryCard icon={CheckCircle2} label="Approved" value={summary.approved} />
+          <SummaryCard icon={XCircle} label="Rejected" value={summary.rejected} />
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] shadow-xl shadow-black/20">
@@ -251,17 +248,5 @@ export default function AdminReimbursementApprovals() {
         )}
       </SlidePanel>
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-violet-400/15 bg-violet-500/5 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
-        <Icon size={20} className="text-violet-300" />
-      </div>
-      <p className="text-2xl font-bold text-white">{value}</p>
-      <p className="text-sm text-white/45">{label}</p>
-    </div>
   );
 }

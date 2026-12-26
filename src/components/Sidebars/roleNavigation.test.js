@@ -140,6 +140,9 @@ const originalPaths = {
     "/center-incharge/project-details",
     "/center-incharge/student-credentials",
     "/center-incharge/ppe-upload",
+    "/center-incharge/documentation/medical",
+    "/center-incharge/documentation/insurance",
+    "/center-incharge/documentation/apaar",
     "/center-incharge/procurement",
     "/center-incharge/invoices",
     "/center-incharge/hr/attendance",
@@ -204,4 +207,14 @@ test("client Project Insights exposes exactly four destinations in order on desk
   const end = drawer.findIndex(({ heading }, index) => heading && index > start);
   assert.ok(start >= 0 && end > start);
   assert.deepEqual(drawer.slice(start + 1, end).map(({ label }) => label), labels);
+});
+
+test("Center Incharge documentation groups all four batch records on desktop and mobile", () => {
+  const labels = ["PPE Kit", "Medical Certificate", "Insurance", "APAAR ID"];
+  const group = ROLE_NAVIGATION.center.find(item => item.title === "Documentation");
+  assert.deepEqual(group.items.map(item => item.label), labels);
+  const mobile = getMobileNavigation("center", []);
+  const start = mobile.findIndex(item => item.heading === "Documentation");
+  assert.ok(start >= 0);
+  assert.deepEqual(mobile.slice(start + 1, start + 5).map(item => item.label), labels);
 });

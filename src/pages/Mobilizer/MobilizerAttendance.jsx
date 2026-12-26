@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { mockDb } from "../../mock-db";
 import { useEffect, useRef, useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -134,19 +136,18 @@ const MobilizerAttendance = () => {
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header */}
-        <div>
-          <h1 className="text-2xl font-semibold">Attendance Management</h1>
-          <p className="text-sm text-white/60">
-            Photo & location verified daily attendance
-          </p>
-        </div>
+        <PageHeading
+          eyebrow="My attendance"
+          title="Attendance Management"
+          description="Photo & location verified daily attendance"
+        />
 
         {/* Analytics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Stat label="Working Days" value={summary.workingDays} />
-          <Stat label="Present" value={summary.present} />
-          <Stat label="On-time" value={summary.onTime} />
-          <Stat label="Late" value={summary.late} />
+          <SummaryCard label="Working Days" value={summary.workingDays} />
+          <SummaryCard label="Present" value={summary.present} />
+          <SummaryCard label="On-time" value={summary.onTime} />
+          <SummaryCard label="Late" value={summary.late} />
         </div>
 
         {error && (
@@ -271,13 +272,6 @@ const MobilizerAttendance = () => {
 };
 
 /* ================= UI ================= */
-
-const Stat = ({ label, value }) => (
-  <div className="bg-[#020617] border border-yellow-400/20 rounded-xl p-4">
-    <p className="text-xs text-white/60">{label}</p>
-    <p className="text-2xl font-semibold text-yellow-400">{value}</p>
-  </div>
-);
 
 const StatusBadge = ({ status }) => {
   if (status === "On-time")

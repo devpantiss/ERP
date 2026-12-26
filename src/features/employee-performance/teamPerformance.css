@@ -1,0 +1,24 @@
+.team-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.team-tiers li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--role-line);
+  border-radius: 10px;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.team-tiers svg { color: var(--role-accent); }
+.team-tiers b { margin-inline-start: auto; }
+.team-empty { padding: 24px; color: var(--role-muted); }
+.team-table { overflow-x: auto; margin-block: 12px 4px; }
+.team-table table { width: 100%; text-align: right; border-collapse: collapse; }
+.team-table :is(th,td) { padding: 12px; border-bottom: 1px solid var(--role-line); white-space: nowrap; }
+.team-table th { font-weight: 500; }
+.team-table th:first-child { text-align: left; }
+.team-table td { color: var(--role-text); }
+.team-table button { color: var(--role-accent); text-decoration: underline; text-underline-offset: 3px; }
+.team-table:focus-visible { outline: 2px solid var(--role-accent); }
+@container (max-width: 320px) {
+  .team-tiers { grid-template-columns: 1fr; }
+}

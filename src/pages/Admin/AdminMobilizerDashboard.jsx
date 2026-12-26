@@ -1,3 +1,5 @@
+import ProfileAvatar from "../../components/common/ProfileAvatar";
+import SummaryCard from "../../components/common/SummaryCard";
 import Pagination from "../../components/common/Pagination";
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -58,12 +60,12 @@ export default function AdminMobilizerDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4">
+      <div className="profile-hero flex items-center gap-4">
         <button onClick={() => navigate("/admin/mobilizer-list")} className="p-2 rounded-lg bg-transparent hover:bg-slate-700 transition">
           <ArrowLeft size={18} className="text-white/80" />
         </button>
         <div className="flex items-center gap-4">
-          <img src={mobilizer.avatar} className="w-14 h-14 rounded-xl border border-slate-700" />
+          <ProfileAvatar src={mobilizer.avatar} name={mobilizer.name} />
           <div>
             <h1 className="text-xl font-semibold text-slate-100">{mobilizer.name}</h1>
             <p className="text-sm text-white/60 flex items-center gap-1"><MapPin size={12} /> {mobilizer.center} Center</p>
@@ -79,13 +81,7 @@ export default function AdminMobilizerDashboard() {
           { label: "Attendance Rate", value: "94%", icon: TrendingUp, color: "text-cyan-400" },
           { label: "Enrollment Rate", value: "69%", icon: CheckCircle2, color: "text-yellow-400" },
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <kpi.icon size={14} className={kpi.color} />
-              <span className="text-xs text-white/60">{kpi.label}</span>
-            </div>
-            <p className="text-2xl font-semibold text-slate-100">{kpi.value}</p>
-          </div>
+          <SummaryCard key={kpi.label} label={kpi.label} value={kpi.value} icon={kpi.icon} />
         ))}
       </div>
 

@@ -1,3 +1,6 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import { formatLeaveDate } from "../shared/formatLeaveDate";
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Clock, History, XCircle } from "lucide-react";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -8,13 +11,6 @@ import {
   ROLE_LABEL,
   writeLeaveRequests,
 } from "../shared/leaveWorkflow";
-
-const formatDate = (date) =>
-  new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${date}T00:00:00`));
 
 export default function AdminLeaveApprovals() {
   const [requests, setRequests] = useState(() => readLeaveRequests());
@@ -65,20 +61,16 @@ export default function AdminLeaveApprovals() {
   return (
     <section className="min-h-screen bg-transparent p-4 text-white/90 md:p-8">
       <div className="mx-auto max-w-7xl space-y-7">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-300">
-            Admin Approval Flow
-          </p>
-          <h1 className="text-3xl font-bold text-white">Leave Approvals</h1>
-          <p className="mt-1 text-sm text-white/50">
-            First-level approval for leave requests before Super Admin final approval.
-          </p>
-        </div>
+        <PageHeading
+          eyebrow="Admin Approval Flow"
+          title="Leave Approvals"
+          description="First-level approval for leave requests before Super Admin final approval."
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Stat icon={Clock} label="Pending Review" value={summary.pending} />
-          <Stat icon={CheckCircle2} label="Forwarded" value={summary.forwarded} />
-          <Stat icon={XCircle} label="Rejected" value={summary.rejected} />
+          <SummaryCard icon={Clock} label="Pending Review" value={summary.pending} />
+          <SummaryCard icon={CheckCircle2} label="Forwarded" value={summary.forwarded} />
+          <SummaryCard icon={XCircle} label="Rejected" value={summary.rejected} />
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] shadow-xl shadow-black/20">
@@ -98,7 +90,7 @@ export default function AdminLeaveApprovals() {
                   <tr key={request.id} className="hover:bg-white/[0.03]">
                     <td className="px-5 py-4">
                       <p className="font-semibold text-white">{request.id}</p>
-                      <p className="text-xs text-white/45">Applied {formatDate(request.appliedOn)}</p>
+                      <p className="text-xs text-white/45">Applied {formatLeaveDate(request.appliedOn)}</p>
                     </td>
                     <td className="px-5 py-4">
                       <p className="font-semibold text-white">{request.employee}</p>
@@ -106,7 +98,7 @@ export default function AdminLeaveApprovals() {
                     </td>
                     <td className="px-5 py-4 text-white/75">{request.type}</td>
                     <td className="px-5 py-4 text-white/75">
-                      {formatDate(request.from)} - {formatDate(request.to)}
+                      {formatLeaveDate(request.from)} - {formatLeaveDate(request.to)}
                     </td>
                     <td className="px-5 py-4 text-white/75">{request.days}</td>
                     <td className="max-w-[240px] px-5 py-4 text-white/55">
@@ -219,18 +211,6 @@ export default function AdminLeaveApprovals() {
         )}
       </SlidePanel>
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-violet-400/15 bg-violet-500/5 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
-        <Icon size={20} className="text-violet-300" />
-      </div>
-      <p className="text-xs uppercase tracking-wider text-white/40">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-white">{value}</p>
-    </div>
   );
 }
 

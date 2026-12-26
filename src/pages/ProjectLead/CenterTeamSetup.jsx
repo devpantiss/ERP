@@ -1,3 +1,4 @@
+import { HeadingSymbol } from "../../components/common/PageHeading";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check } from "lucide-react";
@@ -20,7 +21,7 @@ export default function CenterTeamSetup() {
   const [params] = useSearchParams();
   const [centerId, setCenterId] = useState(params.get("centerId") || centers[0]?.id || "");
   const center = centers.find((item) => item.id === centerId) || centers[0];
-  return <section className="lead-workspace"><header className="lead-header"><div><p className="lead-eyebrow">Project Lead / People</p><h1>Center-wise Team Setup</h1><p>Define the center incharge and delivery team for each training center.</p></div></header><div className="lead-toolbar"><label>Training center<select value={center?.id || ""} onChange={(event) => setCenterId(event.target.value)}>{centers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>{center ? <CenterSetup key={`${user.id}:${center.id}`} center={center} employees={employees.filter((person) => person.projectIds.includes(center.projectId))} project={projects.find((item) => item.id === center.projectId)} user={user} /> : <div className="lead-empty"><h2>No centers assigned</h2><p>Contact your Vertical Head to complete your project assignment.</p></div>}</section>;
+  return <section className="lead-workspace"><header className="lead-header"><HeadingSymbol /><div><p className="lead-eyebrow">Project Lead / People</p><h1>Center-wise Team Setup</h1><p>Define the center incharge and delivery team for each training center.</p></div></header><div className="lead-toolbar"><label>Training center<select value={center?.id || ""} onChange={(event) => setCenterId(event.target.value)}>{centers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>{center ? <CenterSetup key={`${user.id}:${center.id}`} center={center} employees={employees.filter((person) => person.projectIds.includes(center.projectId))} project={projects.find((item) => item.id === center.projectId)} user={user} /> : <div className="lead-empty"><h2>No centers assigned</h2><p>Contact your Vertical Head to complete your project assignment.</p></div>}</section>;
 }
 
 function CenterSetup({ center, employees, project, user }) {

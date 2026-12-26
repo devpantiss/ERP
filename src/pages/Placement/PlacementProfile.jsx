@@ -113,7 +113,7 @@ const PlacementProfile = () => {
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* ================= HEADER ================= */}
-        <div className="bg-[#020617] rounded-2xl p-6 border border-yellow-400/20 flex items-center gap-6">
+        <div className="profile-hero bg-[#020617] rounded-2xl p-6 border border-yellow-400/20 flex items-center gap-6">
           <div className="relative">
             <div className="w-24 h-24 rounded-full bg-transparent overflow-hidden flex items-center justify-center border border-yellow-400/30">
               {profileImage ? (

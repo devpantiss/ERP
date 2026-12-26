@@ -34,10 +34,10 @@ export function ProjectCard({ project, stats, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group relative w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-6 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
+      className="record-tile group relative w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-6 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
+        <div className="crest-icon flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
           <FolderKanban size={20} className="text-red-500" />
         </div>
         <div className="min-w-0 flex-1">
@@ -90,10 +90,10 @@ export function CenterCard({ center, stats, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
+      className="record-tile group w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10">
+        <div className="crest-icon flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10">
           <Building2 size={18} className="text-cyan-400" />
         </div>
         <div className="min-w-0 flex-1">
@@ -138,11 +138,11 @@ export function BatchCard({ batch, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group w-full overflow-hidden rounded-xl border border-slate-700/50 bg-[#111827]/80 p-4 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
+      className="record-tile group w-full overflow-hidden rounded-xl border border-slate-700/50 bg-[#111827]/80 p-4 text-left backdrop-blur-sm transition-all hover:border-red-500/30 hover:bg-[#151e2f]"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
+          <div className="crest-icon flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
             <GraduationCap size={16} className="text-violet-400" />
           </div>
           <div>

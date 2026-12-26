@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -16,25 +18,21 @@ export default function SuperAdminEnrollmentMonitor() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-slate-100 flex items-center gap-3 tracking-tighter">
-            <GraduationCap size={28} className="text-red-500" /> Enrollment Monitor
-          </h1>
-          <p className="text-sm text-white/60 mt-1 uppercase tracking-widest font-bold">Track all candidate enrollments across centers</p>
-        </div>
+      <PageHeading
+        eyebrow="Monitoring"
+        title="Enrollment Monitor"
+        icon={GraduationCap}
+        description="Track all candidate enrollments across centers"
+      >
         <button className="px-4 py-2 border border-slate-700 text-white/60 rounded-xl text-xs font-bold flex items-center gap-2 hover:border-slate-600 transition">
           <Download size={14} /> Export CSV
         </button>
-      </div>
+      </PageHeading>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map(s => (
-          <div key={s.label} className="bg-[#111827]/80 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">{s.label}</p>
-            <h3 className={`text-2xl font-black ${s.color}`}>{s.value}</h3>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 

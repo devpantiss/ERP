@@ -1,3 +1,4 @@
+import { HeadingSymbol } from "../../components/common/PageHeading";
 import VisitTracker from "./VisitTracker";
 import SlidePanel from "../../components/common/SlidePanel";
 import { useState } from "react";
@@ -73,7 +74,7 @@ function OperationsWorkspace({ kind, scope }) {
 
   return <section className="lead-workspace" aria-label={config.title}>
     {kind === "visits" ? <VisitTracker onEdit={editVisit} savedNotice={notice} /> : <>
-    <header className="lead-header"><div><p className="lead-eyebrow">Project Lead / Center Operations</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="lead-primary" onClick={() => open()} disabled={!centers.length}><Plus size={17} />{config.action}</button></header>
+    <header className="lead-header"><HeadingSymbol /><div><p className="lead-eyebrow">Project Lead / Center Operations</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="lead-primary" onClick={() => open()} disabled={!centers.length}><Plus size={17} />{config.action}</button></header>
     <p className="lead-notice" role="status">{notice || "Records and attachments are saved in this browser."}</p>
     <div className="lead-summary"><span><strong>{scoped.length}</strong> {kind === "reports" ? "Submissions" : "Total records"}</span><span><strong>{centers.length}</strong> Assigned centers</span><span><strong>{scoped.filter((record) => record.status === (kind === "audits" ? "Closed" : "Submitted")).length}</strong> {kind === "audits" ? "Closed audits" : "Submitted"}</span></div>
     <div className="lead-toolbar"><label className="lead-search"><Search size={16} /><input aria-label="Search records" placeholder="Search records…" value={search} onChange={(event) => setSearch(event.target.value)} /></label><select aria-label="Filter by center" value={centerFilter} onChange={(event) => setCenterFilter(event.target.value)}><option value="">All assigned centers</option>{centers.map((center) => <option key={center.id} value={center.id}>{center.name}</option>)}</select><select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option>{config.statuses.map((status) => <option key={status}>{status}</option>)}</select></div>

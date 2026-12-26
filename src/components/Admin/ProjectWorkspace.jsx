@@ -29,7 +29,7 @@ export function ProjectCards({
 
           <div className="relative flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="admin-project-card__icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
+              <div className="admin-project-card__icon crest-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
                 <BriefcaseBusiness size={19} />
               </div>
               <div className="min-w-0">

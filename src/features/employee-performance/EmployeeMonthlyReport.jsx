@@ -14,6 +14,13 @@ import { useEmployeeTargetStore } from "./employeeTargetStore";
 import { buildEmployeeMonthReport, employeeDataMonths, monthLabel, overallEmployeeReport, PROJECT_LEAD_METRICS, recentMonths, shiftMonth, validMonth } from "./employeeReportModel";
 import "../../pages/ProjectLead/ProjectLead.css";
 import "../../components/monitoring/monitoring.css";
+import { PerformanceOverviewView } from "./PerformanceOverview";
+import { PerformanceSummary } from "./QuarterlyPerformance";
+import { performancePeriod, performancePeriods, performanceRoles } from "./teamPerformanceModel";
+import { periodRange } from "./overview";
+import { targetAchievement } from "./quarterlyScore";
+import { completedTraining, performanceMonth } from "./goalProgress";
+import { readPunches } from "../project-details/sessionPhotos";
 import "./employeePerformance.css";
 
 const displayStatus = (status) => status?.replaceAll("_", " ").toLowerCase() || "Not recorded";
@@ -97,7 +104,7 @@ function ReportOverview({ report, metricLabels, history, projectIds, setMonth, s
   const overall = !report.month;
   return <ReportRecords label="Performance" scopeKey={scopeKey} sections={[
     {
-      id: "targets", tab: "Targets", title: overall ? "Targets across all months" : "Monthly targets & outcomes",
+      id: "targets", tab: "Targets", title: overall ? "Targets by month" : "Monthly targets & outcomes",
       headers: [...(overall ? ["Month"] : []), "Target", "Assigned", "Achieved", "Completion"],
       items: report.targets,
       empty: "No targets have been assigned.",
@@ -199,7 +206,7 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
   const invoices = useProjectExecutionStore((state) => state.invoices);
   const heading = useRef(null);
   const [tab, setTab] = useState("overview");
-  const [, refresh] = useState(0);
+  const [revision, refresh] = useState(0);
 
   useEffect(() => {
     heading.current?.focus();
@@ -221,23 +228,41 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
   const work = isLead ? readLeadWorkForEmployees(mockDb, [employee], projects) : { records: [], errors: [] };
   const sampleProfile = employee && demoPerformanceProfile(mockDb, employee, projectIds, { targets, today });
   const sample = query.get("data") === "recorded" ? null : sampleProfile;
+  const role = vertical && roleCodes.map(code => performanceRoles[code]).find(Boolean);
+  const [training, setTraining] = useState(null);
+  const batchIds = role === "trainer" && employee && !sample && !mockDb.trainingSessions
+    ? Object.values(mockDb.batches.byId).filter(batch => projectIds.includes(batch.projectId) &&
+      (batch.trainerEmployeeId === employee.id || employee.assignedBatchIds?.includes(batch.id))).map(batch => batch.id).join(",") : "";
+  useEffect(() => {
+    if (!batchIds) return;
+    let active = true;
+    Promise.all(batchIds.split(",").map(id => readPunches(employeeId, id)))
+      .then(records => { if (active) setTraining({ employeeId, batchIds, records: records.flat() }); })
+      .catch(() => { if (active) setTraining(null); });
+    return () => { active = false; };
+  }, [employeeId, batchIds, revision]);
+  const punches = training && training.employeeId === employeeId && training.batchIds === batchIds ? training.records : null;
   const reportDb = sample ? sample.db : mockDb;
   const reportEmployee = sample ? sample.employee : employee;
   const options = sample ? sample.options : { targets, invoices, operations: work.records, operationsUnavailable: work.errors.length > 0, today };
   const monthsWithData = employee ? employeeDataMonths(reportDb, reportEmployee, projectIds, options).filter((month) => month <= currentMonth) : [];
   const requestedMonth = query.get("month");
-  const defaultMonth = sample ? shiftMonth(currentMonth, -1) : monthsWithData[0] || currentMonth;
-  const selectedMonth = validMonth(requestedMonth) && requestedMonth <= currentMonth ? requestedMonth : defaultMonth;
-  const isOverall = query.get("period") === "overall";
-  const monthlyReport = employee && projectIds.length ? buildEmployeeMonthReport(reportDb, reportEmployee, selectedMonth, projectIds, options) : null;
+  const defaultMonth = role ? currentMonth : sample ? shiftMonth(currentMonth, -1) : monthsWithData[0] || currentMonth;
+  const lastMonth = role ? today.slice(0, 4) + "-12" : currentMonth;
+  const selectedMonth = validMonth(requestedMonth) && requestedMonth <= lastMonth ? requestedMonth : defaultMonth;
+  const period = role && ["Quarterly", "Annual"].includes(query.get("period")) ? query.get("period") : "Monthly";
+  const quarter = query.get("quarter");
+  const anchor = period === "Monthly" ? selectedMonth : period === "Quarterly" && validMonth(quarter)
+    && quarter.slice(0, 4) === today.slice(0, 4) ? quarter : currentMonth;
+  const range = periodRange(today, period, anchor);
+  const isOverall = !role && query.get("period") === "overall";
 
-  function setPeriod(period) {
-    setQuery((previous) => {
-      const next = new URLSearchParams(previous);
-      if (period === "overall") next.set("period", "overall");
-      else next.delete("period");
-      return next;
-    });
+  function setPeriod(value, start) {
+    const next = new URLSearchParams(query);
+    if (value === "Monthly" || value === "monthly") next.delete("period");
+    else next.set("period", value);
+    if (start) next.set(value === "Quarterly" ? "quarter" : "month", start);
+    setQuery(next, { state: location.state });
   }
 
   function setDataSource(source) {
@@ -246,17 +271,11 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
       if (source === "recorded") next.set("data", "recorded");
       else next.delete("data");
       return next;
-    });
+    }, { state: location.state });
   }
 
   function setMonth(month) {
-    if (!validMonth(month) || month > currentMonth) return;
-    setQuery((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set("month", month);
-      next.delete("period");
-      return next;
-    });
+    if (validMonth(month) && month <= lastMonth) setPeriod("Monthly", month);
   }
   function setProject(id) {
     setQuery((previous) => {
@@ -264,7 +283,7 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
       if (id) next.set("projectId", id);
       else next.delete("projectId");
       return next;
-    });
+    }, { state: location.state });
   }
 
   const from = location.state?.from;
@@ -272,28 +291,43 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
   const back = typeof from === "string" && (from.startsWith(`${base}/`) || (!vertical && from.startsWith("/admin/")))
     ? from : projectLead ? "/super-admin/project-lead-monitoring" : vertical ? "/super-admin/employee-performance" : "/admin/employee-list";
   const backText = projectLead ? "Back to Project Leads" : "Back to employees";
-  if (!employee || !monthlyReport) return <section className="lead-workspace">
+  if (!employee || !projectIds.length) return <section className="lead-workspace">
     <Link to={back} className="employee-back"><ArrowLeft size={16} aria-hidden="true" />{backText}</Link>
     <div className="lead-empty"><h1 ref={heading} tabIndex={-1}>Performance dashboard unavailable</h1><p>The person or selected project is outside your assigned scope, or the record is unavailable.</p></div>
   </section>;
 
   const cumulative = employeeTargetScore(reportDb, reportEmployee, projectIds, options);
   const name = [employee.firstName, employee.lastName].filter(Boolean).join(" ");
-  const historyMonths = isOverall && monthsWithData.length ? monthsWithData : recentMonths(selectedMonth);
-  const history = historyMonths.filter((month) => !employee.joinedOn || month >= employee.joinedOn.slice(0, 7))
-    .map((month) => month === monthlyReport.month ? monthlyReport : buildEmployeeMonthReport(reportDb, reportEmployee, month, projectIds, options));
-  const report = isOverall ? overallEmployeeReport(history, cumulative.score) : monthlyReport;
-  const scopeKey = JSON.stringify([employeeId, selectedProjectId, isOverall ? "overall" : selectedMonth, Boolean(sample)]);
+  const cache = new Map();
+  function readMonth(month) {
+    if (!cache.has(month)) {
+      const db = punches ? { ...reportDb, trainingSessions: completedTraining(punches, employeeId, month) } : reportDb;
+      cache.set(month, buildEmployeeMonthReport(db, reportEmployee, month, projectIds, options));
+    }
+    return cache.get(month);
+  }
+  const monthsFor = interval => interval.months.map(month => performanceMonth(readMonth(month), Boolean(sample)));
+  const annual = periodRange(today, "Annual");
+  const summary = role && performancePeriods(role, monthsFor(annual), annual, periodRange(today, "Quarterly"));
+  const overview = role && performancePeriod(role, monthsFor(range), range);
+  const historyMonths = role && period !== "Monthly" ? range.months.slice(0, range.elapsed).reverse()
+    : isOverall && monthsWithData.length ? monthsWithData : recentMonths(selectedMonth);
+  const history = historyMonths.filter(month => !employee.joinedOn || month >= employee.joinedOn.slice(0, 7)).map(readMonth);
+  const report = isOverall ? overallEmployeeReport(history, cumulative.score)
+    : period === "Monthly" ? readMonth(selectedMonth)
+    : overallEmployeeReport(range.months.map(readMonth).reverse(), targetAchievement(overview.rows));
+  const scopeKey = JSON.stringify([employeeId, selectedProjectId, isOverall ? "overall" : range.label, Boolean(sample)]);
+  const achievement = role ? targetAchievement(overview.rows) : report.targetRate;
   const activeTargets = report.targets.filter((target) => target.target > 0);
-  const metricLabels = isOverall ? [] : roleCodes.map((code) => METRICS[code]).find(Boolean) || [];
+  const metricLabels = role || isOverall ? [] : roleCodes.map((code) => METRICS[code]).find(Boolean) || [];
   const manager = mockDb.employees.byId[employee.managerEmployeeId];
   const centerNames = (employee.centerIds || []).map((id) => mockDb.centers.byId[id]).filter((center) => center && projectIds.includes(center.projectId)).map((center) => center.name);
   const kpis = [
-    ["Cumulative score", cumulative.score === null ? "Not scored" : rate(cumulative.score), `All months · ${cumulative.measuredTargets}/${cumulative.assignedTargets} targets measured`, Trophy],
+    [role ? "All-time target score" : "Cumulative score", cumulative.score === null ? "Not scored" : rate(cumulative.score), `All months · ${cumulative.measuredTargets}/${cumulative.assignedTargets} targets measured`, Trophy],
     ["Attendance", rate(report.attendanceRate), `${report.present} present / ${report.recordedDays} recorded days`, Activity],
     ["Completed work", report.completedWork, `${report.events.length} dated work records`, ClipboardCheck],
-    ["Target completion", rate(report.targetRate), activeTargets.length ? `${activeTargets.filter((target) => target.achievement !== null && target.achievement >= 100).length} of ${activeTargets.length} targets achieved` : "No targets assigned", Target],
-    ["Approved leave", report.leaveDays, isOverall ? "Calendar days across the period" : "Calendar days in this month", CalendarDays],
+    [role ? "Target achievement" : "Target completion", rate(achievement), role ? range.label : activeTargets.length ? `${activeTargets.filter((target) => target.achievement !== null && target.achievement >= 100).length} of ${activeTargets.length} targets achieved` : "No targets assigned", Target],
+    ["Approved leave", report.leaveDays, !report.month ? "Calendar days across the period" : "Calendar days in this month", CalendarDays],
   ];
 
   function navigateTab(event, index) {
@@ -306,9 +340,9 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
 
   return <section className="lead-workspace employee-month-report">
     <Link to={back} className="employee-back"><ArrowLeft size={16} aria-hidden="true" />{backText}</Link>
-    <header className="employee-report-header">
+    <header className="employee-report-header profile-hero">
       <div className="employee-person">
-        <span className="employee-avatar" aria-hidden="true">{[employee.firstName, employee.lastName].filter(Boolean).map((part) => part[0]).join("")}</span>
+        <span className="employee-avatar crest-icon" aria-hidden="true">{[employee.firstName, employee.lastName].filter(Boolean).map((part) => part[0]).join("")}</span>
         <div><p className="lead-eyebrow">{isLead ? "Project Lead Performance" : "Employee Performance"}</p>
           <h1 ref={heading} tabIndex={-1}>{name}</h1>
           <p>{employee.designation} · {employee.employeeCode || employee.id}</p>
@@ -323,13 +357,13 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
       <div><dt>Contact</dt><dd>{employee.email || "Not provided"}{employee.phone && <small>{employee.phone}</small>}</dd></div>
     </dl>
     <div className="lead-toolbar employee-month-toolbar">
-      <label>Performance period<select value={isOverall ? "overall" : "monthly"} onChange={(event) => setPeriod(event.target.value)}>
+      {!role && <label>Performance period<select value={isOverall ? "overall" : "monthly"} onChange={(event) => setPeriod(event.target.value)}>
         <option value="overall">Overall</option><option value="monthly">Monthly</option>
-      </select></label>
+      </select></label>}
       {sampleProfile && <label>Data source<select value={sample ? "sample" : "recorded"} onChange={(event) => setDataSource(event.target.value)}>
         <option value="sample">Sample data</option><option value="recorded">Recorded data</option>
       </select></label>}
-      {!isOverall && <div className="employee-month-picker">
+      {!role && !isOverall && <div className="employee-month-picker">
         <button type="button" onClick={() => setMonth(shiftMonth(selectedMonth, -1))} disabled={!!employee.joinedOn && shiftMonth(selectedMonth, -1) < employee.joinedOn.slice(0, 7)} aria-label="Previous month"><ChevronLeft size={16} aria-hidden="true" /></button>
         <label>Report month<input type="month" value={selectedMonth} max={currentMonth} min={employee.joinedOn?.slice(0, 7)} onChange={(event) => setMonth(event.target.value)} /></label>
         <button type="button" onClick={() => setMonth(shiftMonth(selectedMonth, 1))} disabled={selectedMonth >= currentMonth} aria-label="Next month"><ChevronRight size={16} aria-hidden="true" /></button>
@@ -339,8 +373,13 @@ export default function EmployeeMonthlyReport({ projectLead = false }) {
     </div>
     {sample && <p className="employee-section-note">Illustrative scores and records for this demo profile.</p>}
     {!sample && work.errors.length > 0 && <p className="lead-error" role="alert">Some saved work records could not be read. Affected scores are unavailable.</p>}
-    <section className="employee-score-section" aria-label="Performance summary">
-      <h2>{isOverall ? "Overall performance" : monthLabel(selectedMonth)}</h2>
+    {role && <div className="workspace-dashboard employee-dashboard">
+      <PerformanceOverviewView {...overview} historyMonths={monthsWithData} role={role} today={today} period={period} setPeriod={setPeriod}
+        onSelect={month => setPeriod(period, month)} />
+      <PerformanceSummary title="Performance summary" quarterly={summary.quarterly} annual={summary.yearly} />
+    </div>}
+    <section className="employee-score-section" aria-label="Report metrics">
+      <h2>{isOverall ? "Overall performance" : range.label}</h2>
       <dl className="employee-kpis">{kpis.map(([label, value, detail, Icon]) =>
         <div key={label}><dt><Icon size={16} aria-hidden="true" />{label}</dt><dd>{value}<small>{detail}</small></dd></div>
       )}</dl>

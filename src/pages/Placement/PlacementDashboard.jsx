@@ -1,7 +1,7 @@
-import MonthlyGoals from "../../features/employee-performance/MonthlyGoals";
+import QuarterlyPerformance from "../../features/employee-performance/QuarterlyPerformance";
 import PageHeading from "../../components/common/PageHeading";
 import React, { useState } from "react";
-import Section1 from "../../components/PlacementPage/PlacementDashboard/Section1";
+import PerformanceOverview from "../../features/employee-performance/PerformanceOverview";
 import Section2 from "../../components/PlacementPage/PlacementDashboard/Section2";
 import Section4 from "../../components/PlacementPage/PlacementDashboard/Section4";
 
@@ -34,9 +34,9 @@ const PlacementDashboard = () => {
         </label>
       </PageHeading>
 
-      <MonthlyGoals fallbackUserId="USR-0005" />
+      <QuarterlyPerformance role="placement" project={selectedProject} fallbackUserId="USR-0005" />
       {/* Sections */}
-      <Section1 project={selectedProject} />
+      <PerformanceOverview role="placement" fallbackUserId="USR-0005" project={selectedProject} />
       <Section2 project={selectedProject} />
       <Section4 project={selectedProject} />
 

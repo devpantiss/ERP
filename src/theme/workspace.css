@@ -1,8 +1,8 @@
 /* Shared presentation only: page fields, layout structure and event handlers stay intact.
    Role tokens live on the root so body-mounted dialogs inherit the same design. */
 :root[data-role-theme] {
-  --workspace-radius: 14px;
-  --workspace-control-radius: 8px;
+  --workspace-radius: var(--ui-radius);
+  --workspace-control-radius: var(--ui-control);
   --workspace-hover: color-mix(in srgb, var(--role-text) 4%, transparent);
   --workspace-focus: color-mix(in srgb, var(--role-accent) 22%, transparent);
   --workspace-inset: color-mix(in srgb, var(--role-panel) 65%, var(--role-canvas));
@@ -70,8 +70,8 @@
 /* Text, date, search and select fields share the same geometry in pages and portals.
    Hidden/file/toggle/range controls keep their existing native behavior and sizing. */
 :root[data-role-theme] :is(input, select, textarea):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) {
-  background-color: var(--role-surface) !important;
-  border: 1px solid var(--role-line);
+  background-color: var(--ui-field-fill) !important;
+  border: 1px solid var(--ui-stroke);
   border-radius: var(--workspace-control-radius);
   color: var(--role-text);
   min-height: 44px;
@@ -79,7 +79,7 @@
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
-  box-shadow: none;
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--ui-ink) 5%, transparent);
   transition: border-color .16s ease, box-shadow .16s ease;
   color-scheme: dark;
 }
@@ -132,9 +132,9 @@
 @media (prefers-color-scheme: light) {
   :root[data-role-theme] { color-scheme: light; --workspace-success: #21734f; --workspace-warning: #87600b; --workspace-danger: #b63b3b; }
   :root[data-role-theme] :is(input, select, textarea) { color-scheme: light !important; }
-  :root[data-role-theme] :where(.text-emerald-300, .text-emerald-400, .text-green-300, .text-green-400) { color: var(--workspace-success); }
-  :root[data-role-theme] :where(.text-amber-300, .text-amber-400, .text-yellow-300, .text-yellow-400) { color: var(--workspace-warning); }
-  :root[data-role-theme] :where(.text-red-300, .text-red-400, .text-rose-300, .text-rose-400) { color: var(--workspace-danger); }
+  :root[data-role-theme] :where(.text-emerald-200, .text-emerald-300, .text-emerald-400, [class*="text-emerald-300/"], .text-green-200, .text-green-300, .text-green-400) { color: var(--workspace-success); }
+  :root[data-role-theme] :where(.text-amber-200, .text-amber-300, .text-amber-400, [class*="text-amber-300/"], .text-yellow-200, .text-yellow-300, .text-yellow-400) { color: var(--workspace-warning); }
+  :root[data-role-theme] :where(.text-red-200, .text-red-300, .text-red-400, [class*="text-red-300/"], .text-rose-200, .text-rose-300, .text-rose-400) { color: var(--workspace-danger); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-role-theme] *, :root[data-role-theme] *::before, :root[data-role-theme] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

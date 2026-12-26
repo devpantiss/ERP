@@ -1,3 +1,5 @@
+import ProfileAvatar from "../../components/common/ProfileAvatar";
+import SummaryCard from "../../components/common/SummaryCard";
 import { useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -92,16 +94,13 @@ export default function TrainerProfile() {
 
 function ProfileHeader({ profile, onEdit }) {
   return (
-    <div className="bg-[#020617]/60 border border-white/[0.08] rounded-2xl p-6 backdrop-blur-xl">
+    <div className="profile-hero bg-[#020617]/60 border border-white/[0.08] rounded-2xl p-6 backdrop-blur-xl">
 
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
 
         <div className="flex items-center gap-5">
 
-          <img
-            src={profile.avatar}
-            className="w-20 h-20 rounded-xl object-cover border border-slate-700"
-          />
+          <ProfileAvatar src={profile.avatar} name={profile.name} />
 
           <div>
             <h2 className="text-2xl font-semibold">{profile.name}</h2>
@@ -133,44 +132,29 @@ function StatsGrid({ profile }) {
   return (
     <div className="grid md:grid-cols-4 gap-4 mt-6">
 
-      <StatCard
+      <SummaryCard
         icon={<BookOpen />}
         label="Modules Completed"
         value="128"
       />
 
-      <StatCard
+      <SummaryCard
         icon={<Users />}
         label="Students Trained"
         value="540"
       />
 
-      <StatCard
+      <SummaryCard
         icon={<Briefcase />}
         label="Hours Completed"
         value={`${profile.hoursCompleted.toLocaleString()} hrs`}
       />
 
-      <StatCard
+      <SummaryCard
         icon={<Star />}
         label="Rating"
         value="4.8 / 5"
       />
-
-    </div>
-  );
-}
-
-function StatCard({ icon, label, value }) {
-  return (
-    <div className="bg-[#020617]/60 border border-white/[0.08] rounded-xl p-4 backdrop-blur-xl">
-
-      <div className="flex items-center gap-3 mb-2 text-emerald-400">
-        {icon}
-        <span className="text-sm">{label}</span>
-      </div>
-
-      <p className="text-xl font-semibold">{value}</p>
 
     </div>
   );

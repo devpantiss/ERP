@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from "recharts";
 import { Download, TrendingUp, Users, Briefcase } from "lucide-react";
@@ -11,15 +13,15 @@ export default function AdminReports() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Reports & Analytics</h1>
-          <p className="text-sm text-white/60 mt-1">Comprehensive platform analytics and insights</p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Reports & Analytics"
+        description="Comprehensive platform analytics and insights"
+      >
         <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-400 transition">
           <Download size={14} /> Export Report
         </button>
-      </div>
+      </PageHeading>
 
       {/* Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -27,20 +29,13 @@ export default function AdminReports() {
           const icons = [Users, Briefcase, TrendingUp, TrendingUp];
           const Icon = icons[index] || TrendingUp;
           return (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-white/60">{s.label}</span>
-              <Icon size={16} className="text-violet-400" />
-            </div>
-            <p className="text-xl font-semibold text-slate-100">{s.value}</p>
-            <p className="text-xs text-emerald-400 mt-1">{s.change}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} icon={Icon} sub={s.change} />
           );
         })}
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {["enrollment", "placement", "training", "sectors"].map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-4 py-1.5 text-sm rounded-lg capitalize transition ${activeTab === tab ? "bg-violet-500 text-white" : "bg-[#111827] text-white/60 border border-slate-700 hover:border-violet-500/30"}`}>

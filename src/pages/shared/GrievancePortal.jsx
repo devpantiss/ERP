@@ -168,7 +168,7 @@ export default function GrievancePortal() {
               className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-11 pr-4 py-3 text-sm text-white/90 focus:border-yellow-400/50 focus:outline-none placeholder:text-slate-600 transition-all"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {["All", "Open", "Under Review", "Resolved", "Escalated"].map((s) => (
               <button
                 key={s}

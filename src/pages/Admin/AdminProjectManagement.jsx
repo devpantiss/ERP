@@ -3,6 +3,7 @@ import EmployeeReportLink from "../../features/employee-performance/EmployeeRepo
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import ProjectFinancialPanel from "../../features/project-finance/ProjectFinancialPanel";
 import ProjectClosurePanel from "../../features/project-finance/ProjectClosurePanel";
+import BatchDocumentation from "../../features/center-documents/BatchDocumentation.jsx";
 import CenterDocumentation from "../../features/center-documents/CenterDocumentation.jsx";
 import { documentationAccess, watchDocumentation } from "../../features/center-documents/centerDocumentationStore";
 import ProjectEventsTable from "../../features/project-events/ProjectEventsTable";
@@ -22,8 +23,8 @@ import {
   CircleAlert,
   ExternalLink,
   FileText,
+  ShieldCheck,
   MapPin,
-  Search,
   Sparkles,
   Target,
   TrendingUp,
@@ -39,6 +40,7 @@ import {
   Upload,
 } from "lucide-react";
 import SlidePanel from "../../components/common/SlidePanel";
+import { TableToolbar, FilterSelect, RosterStatus } from "../../features/candidate-roster/RosterControls";
 import TableExportActions from "../../components/common/TableExportActions";
 import { useProjectStore } from "../../stores/projectStore";
 import { selectAdminProjectReports } from "../../stores/selectors/projectSelectors";
@@ -1135,6 +1137,7 @@ export default function AdminProjectManagement({ readOnly = false, theme = "viol
         />
       ) : center ? (
         <EnterpriseCenterView
+          centerScoped={centerScoped}
           project={project}
           center={center}
           centers={centers}
@@ -1159,6 +1162,7 @@ export default function AdminProjectManagement({ readOnly = false, theme = "viol
           scopeUser={scopeUser}
           view={view}
           onViewSelect={openProjectView}
+          onDocumentationChange={fetchProjects}
           onBack={() => setSearchParams({})}
           onCenterSelect={openCenter}
         />
@@ -1218,9 +1222,17 @@ function EnterprisePortfolioView({ projects, centerScoped, loading, error, onRet
   );
 }
 
-function EnterpriseProjectView({ project, centers, readOnly, level, scopeUser, view, onViewSelect, onBack, onCenterSelect }) {
+const complianceTab = ["compliance", "Compliance", ShieldCheck];
+
+function EnterpriseProjectView({ project, centers, readOnly, level, scopeUser, view, onViewSelect, onBack, onCenterSelect, onDocumentationChange }) {
+  const [selectedCenterId, setSelectedCenterId] = useState("");
+  const complianceCenters = level === "center" ? [] : centers.filter(center =>
+    documentationAccess(project.id, center.id, scopeUser).read);
+  const complianceCenter = complianceCenters.find(center => center.id === selectedCenterId) || complianceCenters[0];
   const views = [
     ["centers", "Centers", MapPin],
+    ["documentation", "Documentations", FileText],
+    ...(complianceCenter ? [complianceTab] : []),
     ["daily-photos", "Daily Photos", Images],
     ["finance", "Budget & Invoices", FileText],
     ["alerts", "Alerts", CircleAlert],
@@ -1240,6 +1252,17 @@ function EnterpriseProjectView({ project, centers, readOnly, level, scopeUser, v
       />
       <ProjectOverviewCards projectId={project.id} centers={centers} />
       <ProjectViewNavigation label="Project sections" views={views} active={active} onSelect={onViewSelect} />
+      {active === "documentation" && <BatchDocumentation key={project.id} projectId={project.id} user={scopeUser} />}
+      {active === "compliance" && <div className="grid min-w-0 gap-5">
+        <div className="project-roster-controls">
+          <label className="col-span-full">Center
+            <select value={complianceCenter.id} onChange={event => setSelectedCenterId(event.target.value)}>
+              {complianceCenters.map(center => <option key={center.id} value={center.id}>{center.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <CenterDocumentation key={complianceCenter.id} project={project} center={complianceCenter} user={scopeUser} onChange={onDocumentationChange} />
+      </div>}
       {active === "centers" && <CenterDirectory projectId={project.id} centers={centers} onSelect={onCenterSelect} />}
       {active === "daily-photos" && <DailyPhotos key={project.id} projectId={project.id} centers={centers} user={scopeUser} />}
       {active === "finance" && <ProjectFinancialPanel key={project.id} projectId={project.id} showExpenditure={false} />}
@@ -1374,13 +1397,15 @@ function getEmployeeStatusClass(status) {
 }
 
 function EnterpriseCenterView({
+  centerScoped,
   project, center, centers, selectedBatch, scopeUser, requestedRosterTab, readOnly, theme, view, onViewSelect, onBack, onCenterSelect, onBatchSelect, onDocumentationChange,
 }) {
   const views = [
     ["roster", "Candidate Roster", Users],
     ["daily-photos", "Daily Photos", Images],
     ["events", "Events", CalendarRange],
-    ...(documentationAccess(project.id, center.id, scopeUser).read ? [["documentation", "Documentations", FileText]] : []),
+    ["documentation", "Documentations", FileText],
+    ...(!centerScoped && documentationAccess(project.id, center.id, scopeUser).read ? [complianceTab] : []),
     ["gallery", "Gallery", Eye],
   ];
   const active = views.some(([id]) => id === view) ? view : "roster";
@@ -1413,7 +1438,12 @@ function EnterpriseCenterView({
       </div>
       {active === "daily-photos" && <DailyPhotos key={center.id} projectId={project.id} centers={[center]} user={scopeUser} initialBatch={selectedBatch?.recordId} />}
       {active === "events" && <ProjectEventsTable key={center.id} projectId={project.id} centers={[center]} editable={!readOnly && !["CLOSED", "CANCELLED"].includes(project.status.toUpperCase())} />}
-      {active === "documentation" && <CenterDocumentation key={center.id} project={project} center={center} user={scopeUser} onChange={onDocumentationChange} />}
+      {active === "documentation" && (
+        <BatchDocumentation key={center.id} projectId={project.id} centerId={center.id} initialBatch={selectedBatch?.recordId} user={scopeUser} />
+      )}
+      {active === "compliance" && (
+        <CenterDocumentation key={center.id} project={project} center={center} user={scopeUser} onChange={onDocumentationChange} />
+      )}
       {active === "gallery" && (
         <ProjectGallerySection
           items={buildProjectGalleryItems(project, center, selectedBatch)}
@@ -1750,12 +1780,6 @@ function getKitStatus(issued) {
   return "Partial";
 }
 
-function getKitStatusClass(status) {
-  if (status === "Completed") return "border-emerald-500/25 bg-emerald-500/10 text-emerald-300";
-  if (status === "Partial") return "border-amber-500/25 bg-amber-500/10 text-amber-300";
-  return "border-slate-500/25 bg-slate-500/10 text-slate-300";
-}
-
 function buildInsuranceRecord(candidate, index) {
   const seed = getCandidateSeed(candidate, index);
   const status = INSURANCE_STATUSES[seed % INSURANCE_STATUSES.length];
@@ -1913,70 +1937,6 @@ function CandidateRosterTabs({
         />
       )}
     </section>
-  );
-}
-
-function TableToolbar({
-  children,
-  onClear,
-  onSearchChange,
-  resultCount,
-  searchPlaceholder,
-  searchTerm,
-}) {
-  return (
-    <div className="border-b border-white/10 bg-[#0b1220]/80 p-3">
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1 max-w-sm">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-            <input
-              value={searchTerm}
-              onChange={(event) => onSearchChange(event.target.value)}
-              placeholder={searchPlaceholder}
-              className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-400/40 focus:ring-1 focus:ring-violet-500/30"
-            />
-          </div>
-          {children}
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-            {formatNumber(resultCount)} rows
-          </span>
-          <button
-            type="button"
-            onClick={onClear}
-            className="rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-violet-400/30 hover:text-slate-200"
-          >
-            Clear
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FilterSelect({ label, onChange, options, value }) {
-  return (
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="h-10 min-w-[150px] rounded-xl border border-white/10 bg-[#111827] px-3 text-sm font-medium text-slate-200 outline-none transition hover:border-violet-400/30 focus:border-violet-400/40 focus:ring-1 focus:ring-violet-500/30"
-    >
-      <option value="">{label}</option>
-      {options.map((option) => {
-        const optionValue = typeof option === "string" ? option : option.value;
-        const optionLabel = typeof option === "string" ? option : option.label;
-        return (
-          <option key={optionValue} value={optionValue}>
-            {optionLabel}
-          </option>
-        );
-      })}
-    </select>
   );
 }
 
@@ -2277,9 +2237,7 @@ function KitDistributionTable({ candidates, project, center, batchLabel, readOnl
                   <KitProofUploadCell candidate={candidate} readOnly={readOnly || candidate.demo} onUpload={uploadProofImage} />
                 </td>
                 <td className="px-4 py-4">
-                  <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${getKitStatusClass(candidate.status)}`}>
-                    {candidate.status}
-                  </span>
+                  <RosterStatus status={candidate.status} />
                 </td>
               </tr>
             ))}

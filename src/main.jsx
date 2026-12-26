@@ -9,6 +9,9 @@ import './theme/innerPages.css'
 import './theme/workspaceRevamp.css'
 import App from './App.jsx'
 import './theme/brand.css'
+import './theme/finish.css'
+import './theme/workspaceFinish.css'
+import './features/employee-performance/dashboardCards.css'
 import "leaflet/dist/leaflet.css";
 
 

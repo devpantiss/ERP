@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { SalaryRequestQueue } from "../../features/salary/SalaryRequests";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Ban, CheckCircle2, Clock, FolderKanban, History, Search, ShieldCheck, Wallet } from "lucide-react";
@@ -71,9 +72,9 @@ export default function SuperAdminSalaryApprovals() {
 
       {!selectedProject && <h2 className="text-lg font-semibold">Payroll records by project</h2>}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Metric icon={ShieldCheck} label="Admin Approved" value={totals.total} />
-        <Metric icon={Clock} label="Pending Final Review" value={totals.pending} />
-        <Metric icon={CheckCircle2} label="Paid" value={totals.paid} />
+        <SummaryCard icon={ShieldCheck} label="Admin Approved" value={totals.total} />
+        <SummaryCard icon={Clock} label="Pending Final Review" value={totals.pending} />
+        <SummaryCard icon={CheckCircle2} label="Paid" value={totals.paid} />
       </div>
 
       {!selectedProject ? (
@@ -81,7 +82,7 @@ export default function SuperAdminSalaryApprovals() {
           {projects.map((project) => (
             <button key={project.name} type="button" onClick={() => setSelectedProject(project.name)} className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 text-left transition hover:border-red-400/35 hover:bg-[#151e2f]">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
+                <div className="crest-icon flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
                 <div className="min-w-0">
                   <p className="truncate text-base font-black text-white">{project.name}</p>
                   <p className="mt-1 text-xs text-slate-500">{project.count} admin-approved records</p>
@@ -218,16 +219,6 @@ function summarizeTotals(rows) {
     pending: rows.filter((row) => row.superStatus === "Pending Review").length,
     paid: rows.filter((row) => row.superStatus === "Paid").length,
   };
-}
-
-function Metric({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><Icon size={20} /></div>
-      <p className="text-2xl font-black text-white">{value}</p>
-      <p className="text-sm text-slate-500">{label}</p>
-    </div>
-  );
 }
 
 function MiniStat({ label, value, accent = "slate" }) {

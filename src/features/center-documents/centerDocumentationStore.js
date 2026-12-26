@@ -61,17 +61,19 @@ export function updateDocumentation(current, { centerId, kind, submission, expec
 function openDatabase() {
   if (!globalThis.indexedDB) throw new Error("Document storage is unavailable in this browser.");
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("skillaxis-center-documentation", 1);
+    const request = indexedDB.open("skillaxis-center-documentation", 2);
     request.onupgradeneeded = () => {
-      request.result.createObjectStore("documents", { keyPath: "projectId" });
-      request.result.createObjectStore("starts", { keyPath: "projectId" });
+      const db = request.result;
+      if (!db.objectStoreNames.contains("documents")) db.createObjectStore("documents", { keyPath: "projectId" });
+      if (!db.objectStoreNames.contains("starts")) db.createObjectStore("starts", { keyPath: "projectId" });
+      db.createObjectStore("batchDocuments", { keyPath: ["batchId", "studentId", "kind"] }).createIndex("batchId", "batchId");
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
 }
 
-async function transaction(mode, stores, operation) {
+export async function documentationTransaction(mode, stores, operation) {
   const db = await openDatabase();
   try {
     return await new Promise((resolve, reject) => {
@@ -96,7 +98,7 @@ export function watchDocumentation(listener) {
 
 export async function readDocumentation(projectId, centerId, user) {
   if (!documentationAccess(projectId, centerId, user).read) throw new Error("You cannot access this center’s documentation.");
-  return transaction("readonly", ["documents"], (tx, done) => {
+  return documentationTransaction("readonly", ["documents"], (tx, done) => {
     const request = tx.objectStore("documents").get(projectId);
     request.onsuccess = () => done({
       documents: request.result?.centers[centerId] || {},
@@ -114,7 +116,7 @@ export async function changeDocumentation({ projectId, centerId, kind, file, exp
   const at = new Date().toISOString();
   const requiredCenterIds = Object.values(mockDb.centers.byId).filter((center) => center.projectId === projectId).map((center) => center.id);
   const pendingStartup = mockDb.projects.byId[projectId].status === PENDING_DOCUMENTATION;
-  const result = await transaction("readwrite", ["documents", "starts"], (tx, done, fail) => {
+  const result = await documentationTransaction("readwrite", ["documents", "starts"], (tx, done, fail) => {
     const store = tx.objectStore("documents");
     const request = store.get(projectId);
     request.onsuccess = () => {
@@ -140,7 +142,7 @@ export async function changeDocumentation({ projectId, centerId, kind, file, exp
 export async function applyDocumentationStart(projects) {
   if (!projects.some((project) => project.status === PENDING_DOCUMENTATION)) return projects;
   // shortcut: approval files and startup status share this browser’s database until a backend owns the workflow.
-  const starts = await transaction("readonly", ["starts"], (tx, done) => {
+  const starts = await documentationTransaction("readonly", ["starts"], (tx, done) => {
     const request = tx.objectStore("starts").getAll();
     request.onsuccess = () => done(new Map(request.result.map(({ projectId, startedAt }) => [projectId, startedAt])));
   }).catch(() => new Map());

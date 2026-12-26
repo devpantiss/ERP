@@ -1,3 +1,6 @@
+import PageHeading from "../../components/common/PageHeading";
+import SummaryCard from "../../components/common/SummaryCard";
+import { Megaphone as MegaphoneSymbol, BadgeCheck as BadgeCheckSymbol, CheckCircle2 as CheckCircle2Symbol } from "lucide-react";
 import { mockDb, getRoleScopes } from "../../mock-db";
 import { useAuthStore } from "../../stores/authStore";
 import { placementService } from "../../services/placement.service";
@@ -254,24 +257,22 @@ export default function PlacementDrivesPage({ role = "placement" }) {
   return (
     <>
       <section className="space-y-6 rounded-xl border border-white/10 bg-[#0b1220]/95 p-5 shadow-2xl shadow-black/20 md:p-6">
-        <div className="flex flex-col gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">Placement Operations</p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-50">Placement Drives</h2>
-            <p className="mt-1 text-sm text-slate-400">Manage approved drives, completion evidence, and placed-student outcomes.</p>
-          </div>
-
+        <PageHeading
+          eyebrow="Placement Operations"
+          title="Placement Drives"
+          description="Manage approved drives, completion evidence, and placed-student outcomes."
+        >
           <div className="flex flex-wrap gap-2">
             <button onClick={exportExcel} className="btn">Export Excel</button>
             <button onClick={exportPDF} className="btn">Export PDF</button>
             <button onClick={() => setShowForm(true)} className="btn-primary">Add Drive</button>
           </div>
-        </div>
+        </PageHeading>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <SummaryCard label="Total Drives" value={summary.total} />
-          <SummaryCard label="Approved" value={summary.approved} />
-          <SummaryCard label="Completed" value={summary.completed} />
+          <SummaryCard label="Total Drives" icon={<MegaphoneSymbol size={19} />} tone="sky" value={summary.total} />
+          <SummaryCard label="Approved" icon={<BadgeCheckSymbol size={19} />} tone="violet" value={summary.approved} />
+          <SummaryCard label="Completed" icon={<CheckCircle2Symbol size={19} />} tone="emerald" value={summary.completed} />
         </div>
 
         <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
@@ -470,14 +471,6 @@ export default function PlacementDrivesPage({ role = "placement" }) {
    COMPONENTS
 ========================================================= */
 
-function SummaryCard({ label, value }) {
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4 shadow-lg shadow-black/10">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-slate-50">{value}</p>
-    </div>
-  );
-}
 
 function TypeBadge({ type }) {
   return (

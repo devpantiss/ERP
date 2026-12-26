@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarCheck, Users, ChevronDown, ChevronUp
@@ -27,19 +29,16 @@ export default function SuperAdminAttendanceMonitor() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div>
-        <h1 className="text-2xl font-black text-slate-100 flex items-center gap-3 tracking-tighter">
-          <CalendarCheck size={28} className="text-red-500" /> Attendance Monitor
-        </h1>
-        <p className="text-sm text-white/60 mt-1 uppercase tracking-widest font-bold">Global attendance tracking across all staff</p>
-      </div>
+      <PageHeading
+        eyebrow="Monitoring"
+        title="Attendance Monitor"
+        icon={CalendarCheck}
+        description="Global attendance tracking across all staff"
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map(s => (
-          <div key={s.label} className="bg-[#111827]/80 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm">
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">{s.label}</p>
-            <h3 className={`text-2xl font-black ${s.color}`}>{s.value}</h3>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 

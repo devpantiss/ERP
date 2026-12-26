@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import {
@@ -90,17 +92,13 @@ export default function PlacementRevenue() {
   ═══════════════════════════════════════════════════════════ */
   return (
     <section className="min-h-screen bg-[#060810] text-white/90 p-6 md:p-10 relative overflow-hidden">
-      {/* Background Ambient Glow Orbs */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-violet-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto space-y-8 relative z-10">
         {/* ─── Header ──────────────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in-up">
-          <div>
-            <p className="text-xs tracking-widest text-cyan-400/80 uppercase mb-2 font-medium">Placement Revenue</p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white drop-shadow-md">Monthly Earnings</h1>
-          </div>
+        <PageHeading
+          eyebrow="Placement Revenue"
+          title="Monthly Earnings"
+        >
           <div className="relative w-56 animate-scale-up" style={{ animationDelay: "100ms" }}>
             <select
               value={selectedMonth}
@@ -116,14 +114,14 @@ export default function PlacementRevenue() {
             </select>
             <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
           </div>
-        </div>
+        </PageHeading>
 
         {/* ─── Overview Cards ──────────────────────────────── */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <Card delay="150ms" icon={IndianRupee}  label="Base Salary"         value={`₹${BASE_SALARY.toLocaleString("en-IN")}`}           accent="cyan" />
-          <Card delay="250ms" icon={Users}        label="Placement Comp."     value={`₹${earnings.placedAmt.toLocaleString("en-IN")}`}    sub={`${(earnings.placedPct * 100).toFixed(0)}% of ₹${(BASE_SALARY * PLACEMENT_COMPONENT).toLocaleString("en-IN")}`} accent="sky" />
-          <Card delay="350ms" icon={CalendarCheck} label="Drives Comp."       value={`₹${earnings.drivesAmt.toLocaleString("en-IN")}`}    sub={`${(earnings.drivesPct * 100).toFixed(0)}% of ₹${(BASE_SALARY * DRIVES_COMPONENT).toLocaleString("en-IN")}`} accent="violet" />
-          <Card delay="450ms" icon={TrendingUp}   label="Net Payable"         value={`₹${earnings.net.toLocaleString("en-IN")}`}          accent="cyan" highlight />
+          <SummaryCard icon={IndianRupee}  label="Base Salary"         value={`₹${BASE_SALARY.toLocaleString("en-IN")}`}           tone="sky" />
+          <SummaryCard icon={Users}        label="Placement Comp."     value={`₹${earnings.placedAmt.toLocaleString("en-IN")}`}    sub={`${(earnings.placedPct * 100).toFixed(0)}% of ₹${(BASE_SALARY * PLACEMENT_COMPONENT).toLocaleString("en-IN")}`} tone="sky" />
+          <SummaryCard icon={CalendarCheck} label="Drives Comp."       value={`₹${earnings.drivesAmt.toLocaleString("en-IN")}`}    sub={`${(earnings.drivesPct * 100).toFixed(0)}% of ₹${(BASE_SALARY * DRIVES_COMPONENT).toLocaleString("en-IN")}`} tone="violet" />
+          <SummaryCard icon={TrendingUp}   label="Net Payable"         value={`₹${earnings.net.toLocaleString("en-IN")}`}          tone="sky" />
         </div>
 
         {/* ─── Detailed Breakdown ──────────────────────────── */}
@@ -131,7 +129,7 @@ export default function PlacementRevenue() {
           {/* placements */}
           <div className="bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 sm:p-8 space-y-6 animate-fade-in-up hover:bg-white/[0.03] transition-colors shadow-lg shadow-black/20" style={{ animationDelay: "550ms" }}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20">
+              <div className="crest-icon w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20">
                 <Users size={18} className="text-sky-400" />
               </div>
               <h2 className="text-base font-semibold text-white tracking-wide">Placement Component <span className="text-slate-500 font-normal">— 80%</span></h2>
@@ -164,7 +162,7 @@ export default function PlacementRevenue() {
           {/* drives */}
           <div className="bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 sm:p-8 space-y-6 animate-fade-in-up hover:bg-white/[0.03] transition-colors shadow-lg shadow-black/20" style={{ animationDelay: "650ms" }}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center border border-violet-500/20">
+              <div className="crest-icon w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center border border-violet-500/20">
                 <CalendarCheck size={18} className="text-violet-400" />
               </div>
               <h2 className="text-base font-semibold text-white tracking-wide">Drives Conducted <span className="text-slate-500 font-normal">— 20%</span></h2>
@@ -325,28 +323,6 @@ export default function PlacementRevenue() {
    SUB-COMPONENTS
 ═══════════════════════════════════════════════════════════════ */
 
-function Card({ icon: Icon, label, value, sub, accent = "cyan", highlight, delay }) {
-  const accentConfigs = {
-    cyan:    { bg: "bg-cyan-500/10",    border: "border-cyan-500/20",    text: "text-cyan-400",    ring: "ring-cyan-500/30 shadow-cyan-500/10" },
-    sky:     { bg: "bg-sky-500/10",     border: "border-sky-500/20",     text: "text-sky-400",     ring: "ring-sky-500/30 shadow-sky-500/10" },
-    violet:  { bg: "bg-violet-500/10",  border: "border-violet-500/20",  text: "text-violet-400",  ring: "ring-violet-500/30 shadow-violet-500/10" },
-  };
-  const c = accentConfigs[accent] || accentConfigs.cyan;
-  const ring = highlight ? `ring-1 ${c.ring} shadow-xl bg-white/[0.04] scale-[1.02]` : "shadow-lg shadow-black/20 hover:bg-white/[0.04]";
-  
-  return (
-    <div className={`bg-white/[0.02] backdrop-blur-md rounded-2xl border border-white/[0.05] p-6 transition-all duration-300 animate-scale-up ${ring}`} style={{ animationDelay: delay }}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center border ${c.border}`}>
-          <Icon size={18} className={c.text} />
-        </div>
-        <span className="text-xs text-white/60 uppercase tracking-widest font-medium">{label}</span>
-      </div>
-      <p className={`text-2xl sm:text-3xl font-bold ${highlight ? c.text : "text-white"} drop-shadow-sm`}>{value}</p>
-      {sub && <p className="text-xs text-slate-500 mt-2 font-medium">{sub}</p>}
-    </div>
-  );
-}
 
 function ProgressRow({ label, value, unit, highlight }) {
   return (

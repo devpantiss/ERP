@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import { useState, useMemo } from "react";
@@ -48,10 +49,11 @@ export default function AdminCommunityEvents() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">Community Events</h1>
-        <p className="text-sm text-white/60 mt-1">Track community-level events conducted by mobilizers</p>
-      </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Community Events"
+        description="Track community-level events conducted by mobilizers"
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">

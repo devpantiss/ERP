@@ -71,7 +71,7 @@ export default function Home2({ training }) {
     }
   }
 
-  const theme = ROLE_THEME.Trainer;
+  const theme = ROLE_THEME[role] || ROLE_THEME.Trainer;
 
   return (
     <main className={`login-page staff-access-login${lms ? " lms-access-login" : ""}${state?.authSwitch ? " login-portal-switch" : ""}`} style={lms ? undefined : {

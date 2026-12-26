@@ -1,3 +1,4 @@
+import { HeadingSymbol } from "../common/PageHeading";
 import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, FlaskConical, Radio, Search, Video, VideoOff } from "lucide-react";
 import DemoLiveSession from "./DemoLiveSession";
@@ -62,7 +63,7 @@ export default function BatchLiveSessions({ title = "Live Feed", clientProjectId
   const back = () => setSelectedId("");
 
   return <section className="lead-workspace live-sessions">
-    <header className="lead-header sessions-header"><div><p className="lead-eyebrow">Training operations / Live sessions</p><h1>{title}</h1><p>{host ? "Your batches. One workspace for every broadcast." : "A clear view of training, batch by batch."}</p></div><div className="sessions-sync"><span className="session-sync-dot" aria-hidden="true" />Status refreshes automatically<small>Every 5 seconds · This browser</small></div></header>
+    <header className="lead-header sessions-header"><HeadingSymbol /><div><p className="lead-eyebrow">Training operations / Live sessions</p><h1>{title}</h1><p>{host ? "Your batches. One workspace for every broadcast." : "A clear view of training, batch by batch."}</p></div><div className="sessions-sync"><span className="session-sync-dot" aria-hidden="true" />Status refreshes automatically<small>Every 5 seconds · This browser</small></div></header>
     {selected ? <>
       <button className="monitoring-back sessions-back" onClick={back}><ArrowLeft size={16} />All batch sessions</button>
       <div className="sessions-selected-heading"><div><p className="lead-eyebrow">{mockDb.centers.byId[selected.centerId]?.name}</p><h2 ref={selectedHeading} tabIndex={-1}>{selected.trade || "Training session"}</h2><p>{selected.code} · {mockDb.projects.byId[selected.projectId]?.name}</p></div><div className="sessions-badges">{selected.demo && <span className="session-demo-label"><FlaskConical size={13} />Demo preview</span>}<SessionBadge live={live} /></div></div>

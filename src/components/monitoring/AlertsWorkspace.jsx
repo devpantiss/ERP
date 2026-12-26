@@ -1,3 +1,4 @@
+import { HeadingSymbol } from "../common/PageHeading";
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, ArrowUpRight, Bell, BellRing, CalendarDays, CheckCircle2, ChevronRight, CircleAlert, ClipboardCheck, Clock3, Filter, Layers, List, ReceiptText, Search, ShieldCheck, SlidersHorizontal, Target, TrendingDown, Users } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import SlidePanel from "../common/SlidePanel";
 import "./alertsWorkspace.css";
 
 const missed = (alert) => ["Deadline missed", "Overdue"].includes(alert.severity);
+const alertTone = alert => alert.resolution ? "emerald" : missed(alert) ? "red" : alert.category === "Approval" ? "amber" : "violet";
 const urgency = (alert) => missed(alert) ? 0 : alert.category === "Approval" ? 1 : 2;
 const typeNames = { Approval: "Pending approvals", Staffing: "Staffing gaps", Invoice: "Tranche invoices", Delivery: "Delivery targets", Delay: "Schedule delays", Performance: "Employee performance" };
 const typeIcons = { Approval: ClipboardCheck, Staffing: Users, Invoice: ReceiptText, Delivery: Target, Delay: Clock3, Performance: TrendingDown };
@@ -26,7 +28,7 @@ function AlertRow({ alert, project, center, onView }) {
   return <tr role="row">
     <th role="rowheader" scope="row">
       <div className="alerts-subject">
-        <Icon size={17} aria-hidden="true" />
+        <span className="crest-icon" data-tone={alertTone(alert)} aria-hidden="true"><Icon size={17} /></span>
         <div><span>{alert.title}</span><small>{alert.demo && <span className="alerts-demo-label">Demo</span>}{typeNames[alert.category] || alert.category}</small></div>
       </div>
     </th>
@@ -147,7 +149,7 @@ export default function AlertsWorkspace({ alerts: open, resolvedAlerts: resolved
 
   return <section className={`lead-workspace alerts-workspace${embedded ? " alerts-embedded" : ""}`}>
     <div className="alerts-title">
-      <BellRing size={24} aria-hidden="true" />
+      {embedded ? <BellRing size={24} aria-hidden="true" /> : <HeadingSymbol icon={BellRing} />}
       <div><Heading>{embedded ? "Project alerts" : "Alerts"}</Heading><p>{selectedProject?.name || `${roleNames[level]} · Assigned ${level === "center" ? "center" : "projects"}`}</p></div>
       {!embedded && <Link className="alerts-link" to={selectedProjectId ? `${projectPath}?projectId=${encodeURIComponent(selectedProjectId)}` : projectPath}>Project details <ArrowUpRight size={15} aria-hidden="true" /></Link>}
     </div>
@@ -160,9 +162,9 @@ export default function AlertsWorkspace({ alerts: open, resolvedAlerts: resolved
     <div className="alerts-queue-metrics" role="group" aria-label="Filter by alert queue">
       {summaries.map(([label, count, Icon, queue, nextCategory, nextSeverity]) => <button key={label} type="button"
         aria-pressed={status === queue && category === nextCategory && severity === nextSeverity && !projectId && !search}
-        data-tone={nextSeverity ? "danger" : nextCategory ? "review" : queue === "resolved" ? "success" : "neutral"}
+        data-tone={nextSeverity ? "red" : nextCategory ? "amber" : queue === "resolved" ? "emerald" : "sky"}
         onClick={() => switchQueue(queue, nextCategory, nextSeverity)}>
-        <Icon size={18} aria-hidden="true" /><span>{label}</span><strong>{count}</strong>
+        <span className="crest-icon" aria-hidden="true"><Icon size={20} /></span><span>{label}</span><strong>{count}</strong>
       </button>)}
     </div>
 
@@ -248,7 +250,7 @@ function AlertDetails({ alert, project, center, actorLabel, userId, onClose, onR
 
   return <SlidePanel open managedFocus portal title="Alert details" width="lg" onClose={onClose}>
     <div className="alerts-detail">
-      <header><p>{alert.demo && "Demo · "}{typeNames[alert.category] || alert.category}</p><AlertStatus alert={alert} /><h2>{alert.title}</h2></header>
+      <header data-tone={alertTone(alert)}><p>{alert.demo && "Demo · "}{typeNames[alert.category] || alert.category}</p><AlertStatus alert={alert} /><h2>{alert.title}</h2></header>
       <dl className="alerts-detail-context">
         <div><dt>Project</dt><dd>{project?.name || "Assigned scope"}</dd></div>
         <div><dt>Center</dt><dd>{center?.name || "Project-wide"}</dd></div>

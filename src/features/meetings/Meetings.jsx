@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CalendarDays, Globe2, Plus } from "lucide-react";
@@ -82,15 +83,22 @@ export default function Meetings({ basePath }) {
     }
   }, [seenKey, unread, upcoming, history]);
 
-  if (error) return <p role="alert">{error}</p>;
-  if (!viewer) return <p>Sign in to this workspace to view invitations. <Link className="underline" to={basePath === "/client" ? "/client-login" : "/"}>Sign in</Link></p>;
+  if (error) return <div role="alert"><PageHeading title="Meetings" description={error} /></div>;
+  if (!viewer) return (
+    <PageHeading eyebrow="Schedule" title="Meetings" icon={CalendarDays} description="Sign in to this workspace to view invitations.">
+      <Link className="workspace-primary px-5 inline-flex items-center" to={basePath === "/client" ? "/client-login" : "/"}>Sign in</Link>
+    </PageHeading>
+  );
   const admin = viewer.role === "SUPER_ADMIN";
   const items = history ? past : upcoming;
   return <div className="meetings">
-    <div className="meeting-heading">
-      <h1><CalendarDays size={26} />Meetings</h1>
+    <PageHeading
+      eyebrow="Schedule"
+      title="Meetings"
+      icon={CalendarDays}
+    >
       {admin && <button type="button" className={primary} onClick={() => setOpen(true)}><Plus size={17} />Schedule meeting</button>}
-    </div>
+    </PageHeading>
     {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
     <div className="meeting-toolbar">
       <div className="meeting-tabs" role="group" aria-label="Meeting period">

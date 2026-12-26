@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
 import ExportPDFButton from "../../components/common/ExportPDFButton";
@@ -7,6 +9,7 @@ import {
   Search,
   Filter,
   UserPlus,
+  Users,
   MoreVertical,
   Eye,
   Edit,
@@ -64,15 +67,11 @@ export default function AdminUserManagement() {
     <div className="space-y-6">
 
       {/* ================= HEADER ================= */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">
-            User Management
-          </h1>
-          <p className="text-sm text-white/60 mt-1">
-            Manage all platform users across roles
-          </p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="User Management"
+        description="Manage all platform users across roles"
+      >
         <div className="flex items-center gap-3">
           <ExportPDFButton
             title="User Management"
@@ -86,28 +85,21 @@ export default function AdminUserManagement() {
             Add User
           </button>
         </div>
-      </div>
+      </PageHeading>
 
       {/* ================= ROLE SUMMARY CARDS ================= */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {roles.filter((r) => r !== "All" && r !== "Client" && r !== "Executive" && r !== "Super Admin").map((role) => (
-          <div
+          <button
+            type="button"
             key={role}
-            className="bg-[#111827] border border-slate-700 rounded-xl p-4 hover:border-violet-500/30 transition cursor-pointer"
+            aria-pressed={roleFilter === role}
             onClick={() => setRoleFilter(role === roleFilter ? "All" : role)}
           >
-            <p className="text-xs text-white/60">{role}s</p>
-            <p className="text-xl font-semibold text-violet-400 mt-1">
-              {roleCounts[role] || 0}
-            </p>
-          </div>
+            <SummaryCard label={role + "s"} value={roleCounts[role] || 0} icon={Users} />
+          </button>
         ))}
-        <div className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-          <p className="text-xs text-white/60">Total Users</p>
-          <p className="text-xl font-semibold text-slate-100 mt-1">
-            {users.length}
-          </p>
-        </div>
+        <SummaryCard label="Total Users" value={users.length} icon={Users} tone="emerald" />
       </div>
 
       {/* ================= FILTERS ================= */}
@@ -273,7 +265,7 @@ export default function AdminUserManagement() {
       </div>
 
       {/* ================= VIEW MODAL ================= */}
-      <SlidePanel open={!!viewModal} onClose={() => setViewModal(null)} title="User Details" width="md">
+      {viewModal && <SlidePanel open onClose={() => setViewModal(null)} title="User Details" width="md">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-slate-100">
                 User Details
@@ -330,7 +322,7 @@ export default function AdminUserManagement() {
             >
               Close
             </button>
-      </SlidePanel>
+      </SlidePanel>}
     </div>
   );
 }

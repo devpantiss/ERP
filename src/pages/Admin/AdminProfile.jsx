@@ -1,3 +1,5 @@
+import ProfileAvatar from "../../components/common/ProfileAvatar";
+import SummaryCard from "../../components/common/SummaryCard";
 import { useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import { User, Phone, Mail, MapPin, Briefcase, Edit, BookOpen, Users, Star } from "lucide-react";
@@ -26,10 +28,10 @@ export default function AdminProfile({ initialProfile = INITIAL_PROFILE, stats, 
   return (
     <div className="p-0 sm:p-4 lg:p-8 bg-transparent min-h-screen text-white/90">
       {/* Header */}
-      <div className="bg-[#111827] border border-slate-700 rounded-2xl p-6">
+      <div className="profile-hero bg-[#111827] border border-slate-700 rounded-2xl p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="flex items-center gap-5">
-            {profile.avatar ? <img src={profile.avatar} alt={`${profile.name} profile`} className="w-20 h-20 rounded-xl object-cover border border-slate-700" /> : <div aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-violet-500/10 text-2xl font-semibold text-violet-300">{profile.name.split(" ").map((part) => part[0]).join("")}</div>}
+            <ProfileAvatar src={profile.avatar} name={profile.name} />
             <div>
               <h2 className="text-2xl font-semibold">{profile.name}</h2>
               <p className="text-white/60">{profile.role}</p>
@@ -51,10 +53,7 @@ export default function AdminProfile({ initialProfile = INITIAL_PROFILE, stats, 
           { icon: <Briefcase />, label: "Active Projects", value: "8" },
           { icon: <Star />, label: "Platform Uptime", value: "99.9%" },
         ]).map((s) => (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <div className="flex items-center gap-3 mb-2 text-violet-400">{s.icon}<span className="text-sm">{s.label}</span></div>
-            <p className="text-xl font-semibold">{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} icon={s.icon} />
         ))}
       </div>
 

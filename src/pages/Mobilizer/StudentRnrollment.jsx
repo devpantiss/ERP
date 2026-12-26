@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import { Users as UsersSymbol, BadgeCheck as BadgeCheckSymbol, GraduationCap as GraduationCapSymbol, Search, Plus } from "lucide-react";
 import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import SlidePanel from "../../components/common/SlidePanel";
@@ -302,25 +304,25 @@ export default function CandidatesTableDark() {
         {/* ================= STATS ================= */}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatCard title="Total Candidates" value={total} />
-          <StatCard title="Verified" value={verified} />
-          <StatCard title="Enrolled" value={enrolled} />
+          <SummaryCard label="Total Candidates" icon={<UsersSymbol size={19} />} tone="sky" value={total} />
+          <SummaryCard label="Verified" icon={<BadgeCheckSymbol size={19} />} tone="emerald" value={verified} />
+          <SummaryCard label="Enrolled" icon={<GraduationCapSymbol size={19} />} tone="violet" value={enrolled} />
         </div>
 
         {/* ================= FILTER BAR ================= */}
 
-        <div className="rounded-xl border border-yellow-400/20 bg-[#020617]/70 backdrop-blur p-3 mb-6">
+        <div className="inner-toolbar rounded-xl border border-yellow-400/20 bg-[#020617]/70 backdrop-blur p-3 mb-6">
 
           <div className="flex items-center gap-3 flex-wrap">
 
             {/* SEARCH */}
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">
-                🔍
+                <Search size={16} aria-hidden="true" />
               </span>
 
               <input
-                placeholder="Search candidate..."
+                aria-label="Search candidates" placeholder="Search candidates"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9 pr-3 py-2 text-sm rounded-md
@@ -397,11 +399,11 @@ export default function CandidatesTableDark() {
               />
               <button
                 onClick={() => setShowEnrollmentForm(true)}
-                className="px-4 py-2 text-sm rounded-md
+                className="workspace-primary inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md
                 bg-yellow-400 text-black font-semibold
                 hover:bg-yellow-300 transition shadow-lg shadow-yellow-400/10 cursor-pointer"
               >
-                + Enroll Candidate
+                <Plus size={16} aria-hidden="true" /> Enroll Candidate
               </button>
             </div>
 
@@ -593,18 +595,11 @@ export default function CandidatesTableDark() {
 
 /* ===================== COMPONENTS ===================== */
 
-function StatCard({ title, value }) {
-  return (
-    <div className="bg-[#020617] border border-yellow-400/20 rounded-xl p-4">
-      <p className="text-xs text-white/60">{title}</p>
-      <p className="text-2xl font-semibold text-yellow-400 mt-1">{value}</p>
-    </div>
-  );
-}
 
 function Select({ options, value, setValue, label }) {
   return (
     <select
+      aria-label={label}
       value={value}
       onChange={(e) => setValue(e.target.value)}
       className="px-3 py-2 text-sm rounded-md

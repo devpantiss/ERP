@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import Pagination from "../../components/common/Pagination";
 import ExportPDFButton from "../../components/common/ExportPDFButton";
 import { useEffect, useState, useMemo } from "react";
@@ -47,11 +49,11 @@ export default function AdminMobilizerList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-100">Mobilizer Management</h1>
-          <p className="text-sm text-white/60 mt-1">View and monitor all mobilizers under your center</p>
-        </div>
+      <PageHeading
+        eyebrow="Administration"
+        title="Mobilizer Management"
+        description="View and monitor all mobilizers under your center"
+      >
         <ExportPDFButton
           title="Mobilizer List"
           columns={["Name","Center","Candidates Mobilized","Events","Attendance","Status"]}
@@ -59,7 +61,7 @@ export default function AdminMobilizerList() {
           fileName="mobilizer_list"
           accent="violet"
         />
-      </div>
+      </PageHeading>
 
       {/* Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -69,13 +71,7 @@ export default function AdminMobilizerList() {
           { label: "Events Completed", value: totalEvents, icon: BarChart3 },
           { label: "Avg. Attendance", value: `${avgAttendance}%`, icon: TrendingUp },
         ].map((s) => (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <s.icon size={14} className="text-violet-400" />
-              <span className="text-xs text-white/60">{s.label}</span>
-            </div>
-            <p className="text-xl font-semibold text-slate-100">{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} icon={s.icon} />
         ))}
       </div>
 
@@ -83,7 +79,7 @@ export default function AdminMobilizerList() {
       <div className="flex flex-wrap items-center gap-4">
         <input placeholder="Search mobilizer..." value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
           className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-[#111827] border border-slate-700 text-sm text-white/90 focus:border-violet-400 outline-none" />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {centers.map((c) => (
             <button key={c} onClick={() => { setCenterFilter(c); setCurrentPage(1); }}
               className={`px-3 py-1.5 text-sm rounded-lg transition ${centerFilter === c ? "bg-violet-500 text-white" : "bg-[#111827] text-white/60 border border-slate-700 hover:border-violet-500/30"}`}>

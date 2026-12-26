@@ -1,3 +1,5 @@
+import SummaryCard from "../../components/common/SummaryCard";
+import PageHeading from "../../components/common/PageHeading";
 import { useProjectLeadScope } from "../ProjectLead/useProjectLeadScope";
 import { mockDb } from "../../mock-db";
 import { placementService } from "../../services/placement.service";
@@ -61,10 +63,11 @@ export default function AdminPlacementDriveApprovals() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-100">Placement Drive Approvals</h1>
-        <p className="text-sm text-white/60 mt-1">Approve placement drives planned by placement officers</p>
-      </div>
+      <PageHeading
+        eyebrow="Approvals"
+        title="Placement Drive Approvals"
+        description="Approve placement drives planned by placement officers"
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
@@ -73,10 +76,7 @@ export default function AdminPlacementDriveApprovals() {
           { label: "Approved", value: summary.approved, cls: "text-emerald-400" },
           { label: "Completed", value: summary.completed, cls: "text-cyan-400" },
         ].map((s) => (
-          <div key={s.label} className="bg-[#111827] border border-slate-700 rounded-xl p-4">
-            <p className="text-xs text-white/60">{s.label}</p>
-            <p className={`text-xl font-semibold mt-1 ${s.cls}`}>{s.value}</p>
-          </div>
+          <SummaryCard key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
 
@@ -85,7 +85,7 @@ export default function AdminPlacementDriveApprovals() {
           className="px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-sm text-white/90">
           {officers.map((o) => <option key={o} value={o}>{o === "All" ? "All Officers" : o}</option>)}
         </select>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {["All", "Pending", "Approved", "Completed", "Rejected"].map((s) => (
             <button key={s} onClick={() => setStatusFilter(s)}
               className={`px-3 py-1.5 text-sm rounded-lg transition ${statusFilter === s ? "bg-violet-500 text-white" : "bg-[#111827] text-white/60 border border-slate-700"}`}>

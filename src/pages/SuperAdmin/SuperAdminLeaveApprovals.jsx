@@ -1,3 +1,4 @@
+import SummaryCard from "../../components/common/SummaryCard";
 import { useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, FolderKanban, History, ShieldCheck, XCircle } from "lucide-react";
 import { Breadcrumb, PageHeader } from "./SuperAdminSharedComponents";
@@ -92,9 +93,9 @@ export default function SuperAdminLeaveApprovals() {
       <Breadcrumb items={selectedProject ? ["Super Admin", "Leave Approvals", selectedProject] : ["Super Admin", "Leave Approvals"]} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Metric icon={Clock} label="Pending Final Review" value={totals.pending} />
-        <Metric icon={CheckCircle2} label="Approved" value={totals.approved} />
-        <Metric icon={XCircle} label="Rejected" value={totals.rejected} />
+        <SummaryCard icon={Clock} label="Pending Final Review" value={totals.pending} />
+        <SummaryCard icon={CheckCircle2} label="Approved" value={totals.approved} />
+        <SummaryCard icon={XCircle} label="Rejected" value={totals.rejected} />
       </div>
 
       {!selectedProject ? (
@@ -250,7 +251,7 @@ function ProjectGrid({ projects, onSelect }) {
       {projects.map((project) => (
         <button key={project.name} type="button" onClick={() => onSelect(project.name)} className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5 text-left transition hover:border-red-400/35 hover:bg-[#151e2f]">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
+            <div className="crest-icon flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><FolderKanban size={20} /></div>
             <div className="min-w-0">
               <p className="truncate text-base font-black text-white">{project.name}</p>
               <p className="mt-1 text-xs text-slate-500">Admin-forwarded leave requests</p>
@@ -263,16 +264,6 @@ function ProjectGrid({ projects, onSelect }) {
           </div>
         </button>
       ))}
-    </div>
-  );
-}
-
-function Metric({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-2xl border border-slate-700/50 bg-[#111827]/80 p-5">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-red-400/20 bg-red-500/10 text-red-300"><Icon size={20} /></div>
-      <p className="text-2xl font-black text-white">{value}</p>
-      <p className="text-sm text-slate-500">{label}</p>
     </div>
   );
 }

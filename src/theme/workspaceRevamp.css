@@ -25,12 +25,12 @@
 :root[data-role-theme] .workspace-inner-page :is(.lead-header,.alerts-page-header,.sessions-header,.inner-client-heading),
 :root[data-role-theme] .workspace-inner-page .inner-heading-row {
   position: relative; display: flex; align-items: center; gap: 22px;
-  padding: 28px 30px; margin: 0 0 26px; min-height: 154px;
+  padding: 24px 28px; margin: 0 0 24px; min-height: 134px;
   border: 1px solid color-mix(in srgb, var(--role-primary) 28%, var(--role-line));
-  border-radius: var(--console-radius); background: var(--console-accent-surface) !important;
-  box-shadow: inset 4px 0 var(--role-primary); overflow-wrap: anywhere;
+  border-radius: var(--console-radius); background: var(--ui-heading-fill) !important;
+  box-shadow: var(--ui-shadow); overflow-wrap: anywhere;
 }
-:root[data-role-theme] .workspace-page-body .workspace-heading-symbol { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border-radius: 17px; background: var(--role-primary); color: var(--role-on-primary); }
+:root[data-role-theme] .workspace-page-body .workspace-heading-symbol { display: grid; place-items: center; width: 56px; height: 62px; flex: 0 0 56px; }
 :root[data-role-theme] .workspace-page-body .workspace-heading-copy { flex: 1; max-width: none; }
 :root[data-role-theme] .workspace-page-body .workspace-heading-eyebrow { margin-bottom: 9px; letter-spacing: .1em; font-size: 10px; text-transform: uppercase; }
 :root[data-role-theme] .workspace-page-body .workspace-heading-eyebrow::before { display: none; }
@@ -69,8 +69,8 @@
 /* Record directories read as a ledger with a distinct column band. */
 :root[data-role-theme] .workspace-inner-page :is(.inner-records-panel,.monitoring-table,.inner-panel,.sessions-directory,.alerts-inbox) { border-radius: 18px; background: var(--console-muted-surface); }
 :root[data-role-theme] .workspace-inner-page table { border-collapse: separate; border-spacing: 0; font-size: 13px; }
-:root[data-role-theme] .workspace-inner-page table th { background: var(--console-surface); font-size: 11px; padding-block: 17px; border-bottom: 1px solid var(--console-divider); }
-:root[data-role-theme] .workspace-inner-page table td { padding-block: 20px; border-bottom: 1px solid var(--workspace-subtle-line); }
+:root[data-role-theme] .workspace-inner-page table th { background: var(--ui-wash); font-size: 12px; padding-block: 15px; border-bottom: 1px solid var(--console-divider); }
+:root[data-role-theme] .workspace-inner-page table td { padding-block: 16px; border-bottom: 1px solid var(--workspace-subtle-line); }
 :root[data-role-theme] .workspace-inner-page table tbody tr:last-child td { border-bottom: 0; }
 :root[data-role-theme] .workspace-inner-page table td:first-child { box-shadow: inset 3px 0 var(--role-soft); }
 :root[data-role-theme] .workspace-inner-page table tbody tr:hover td:first-child { box-shadow: inset 3px 0 var(--role-accent); }

@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useMemo, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -444,7 +445,7 @@ function NewEntryOverlay({ batch, month, onAdd, onClose, batchOption }) {
               </div>
             ) : (
               <label className="group flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#111827]/50 px-4 py-5 transition hover:border-violet-400/40 hover:bg-violet-500/[0.03]">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-white/25 transition group-hover:bg-violet-500/15 group-hover:text-violet-300">
+                <div className="crest-icon flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-white/25 transition group-hover:bg-violet-500/15 group-hover:text-violet-300">
                   <Upload size={18} />
                 </div>
                 <div className="text-center">
@@ -865,19 +866,8 @@ export default function AdminFeeCollection() {
 
       {/* ─── Zoho-style Top Bar ─── */}
       <div className="rounded-t-2xl border border-slate-700/60 bg-[#111827] px-5 py-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {/* Left: title + context */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
-              <IndianRupee size={18} />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white">Fee Collection</h1>
-              <p className="text-[11px] text-white/40">
-                Record & track student fee payments · batch-wise, monthly
-              </p>
-            </div>
-          </div>
+        <div className="directory-intro">
+          <PageHeading icon={IndianRupee} eyebrow="Finance" title="Fee Collection" description="Record & track student fee payments · batch-wise, monthly" />
 
           {/* Right: quick stats */}
           <div className="flex items-center gap-4">
@@ -1010,7 +1000,7 @@ export default function AdminFeeCollection() {
 
       {/* ─── Batch context bar ─── */}
       {target && (
-        <div className="flex items-center gap-4 border-x border-slate-700/60 bg-[#0a0f1a] px-5 py-2">
+        <div className="flex flex-wrap items-center gap-4 border-x border-slate-700/60 bg-[#0a0f1a] px-5 py-2">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold text-violet-300/80">
               {selectedOption?.project?.name}

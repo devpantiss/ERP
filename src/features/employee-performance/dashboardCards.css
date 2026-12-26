@@ -1,0 +1,76 @@
+:root[data-role-theme] .workspace-dashboard .workspace-summary-metric[data-tone] > div:first-child > p {
+  font-size: 13px;
+  color: var(--role-text);
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+:root[data-role-theme] .workspace-dashboard .performance-grid .workspace-metric-header { gap: 8px; }
+.performance-grid .workspace-metric-content { container-type: inline-size; }
+.performance-grid .performance-ratio { font-size: clamp(20px, 13cqi, 32px); }
+.performance-grid .performance-ratio:has(+ .workspace-metric-detail button) { font-size: clamp(18px, 10cqi, 30px); }
+.performance-grid .performance-comparison strong { color: color-mix(in srgb, var(--metric-tone) 45%, var(--role-text)); }
+:root[data-role-theme] .workspace-dashboard > section.grid > .dashboard-activity,
+:root[data-role-theme] .workspace-dashboard > section.grid > div.rounded-2xl {
+  background: radial-gradient(ellipse at top right, var(--role-soft), transparent 56%), var(--role-panel) !important;
+  border-color: var(--role-line);
+  border-radius: 18px;
+  box-shadow: var(--role-shadow);
+}
+:root[data-role-theme] .workspace-dashboard > section.grid .rounded-full.border-4 {
+  border: 3px solid var(--role-panel);
+  box-shadow: 0 0 0 2px var(--role-accent), 0 0 0 8px var(--role-soft);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :root[data-role-theme] .workspace-dashboard :is(.workspace-metric, .workspace-summary-metric)[data-tone] {
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  :root[data-role-theme] .workspace-dashboard :is(.workspace-metric, .workspace-summary-metric)[data-tone]:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--metric-tone) 55%, var(--role-line));
+  }
+  .workspace-dashboard [data-tone] .workspace-metric-icon { transition: transform .2s ease; }
+  .workspace-dashboard [data-tone]:hover .workspace-metric-icon { transform: scale(1.06); }
+}
+.dashboard-activity {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 20px;
+  color: var(--role-text);
+  border: 1px solid var(--role-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dashboard-activity h3 { font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.dashboard-activity table { width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+.dashboard-activity tr > :last-child { width: 22%; }
+.dashboard-activity tbody tr { border-top: 1px solid var(--role-line); }
+.dashboard-activity th > div { display: flex; align-items: center; gap: 10px; }
+.dashboard-activity td { font-size: 20px; font-weight: 550; }
+.dashboard-activity td:last-child { color: var(--role-accent); }
+.dashboard-activity thead, .dashboard-activity p { color: var(--role-muted); font-size: 12px; }
+.dashboard-activity p { margin-top: auto; }
+:root[data-role-theme] .workspace-dashboard .dashboard-activity [data-tone] .workspace-metric-icon { width: 32px; height: 36px; }
+@container (max-width: 340px) {
+  .dashboard-activity th > div { gap: 5px; }
+  .dashboard-activity td { font-size: 17px; }
+}
+/* Keep this three-column summary compact inside the workspace's wide table layout. */
+:root[data-role-theme] .workspace-dashboard .dashboard-activity > table {
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+:root[data-role-theme] .workspace-dashboard .dashboard-activity table :is(th, td) {
+  min-width: 0;
+  white-space: normal;
+  padding: 12px 2px;
+  text-align: right;
+  letter-spacing: normal;
+}
+:root[data-role-theme] .workspace-dashboard .dashboard-activity table th:first-child {
+  width: 48%;
+  text-align: left;
+}
+:root[data-role-theme] .workspace-dashboard .dashboard-activity table tbody th { font-size: 13px; font-weight: 500; }
+:root[data-role-theme] .workspace-dashboard .dashboard-activity table thead { background: transparent; }

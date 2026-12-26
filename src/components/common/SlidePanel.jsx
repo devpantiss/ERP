@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { PanelsTopLeft, X } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════
    SLIDE PANEL — Zoho Projects-style right-side slide-in drawer
@@ -76,7 +76,7 @@ export default function SlidePanel({ open, onClose, title, width = "md", managed
     <div className={`fixed inset-0 flex justify-end ${portal ? "z-[1200]" : "z-50"}`}>
       {/* ─── Backdrop ─────────────────────────────── */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-[fadeIn_0.2s_ease]"
+        className="workspace-scrim absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-[fadeIn_0.2s_ease]"
         onClick={onClose}
       />
 
@@ -99,9 +99,10 @@ export default function SlidePanel({ open, onClose, title, width = "md", managed
         {/* ─── Header ───────────────────────────── */}
         {title && (
           <div className="workspace-slide-panel-heading flex items-center justify-between px-6 py-4 border-b border-white/[0.08] shrink-0">
-            <h3 className="text-lg font-semibold text-white truncate pr-4">{title}</h3>
+            <span className="crest-icon" aria-hidden="true"><PanelsTopLeft size={19} /></span>
+            <h3 className="flex-1 text-lg font-semibold text-white pr-4">{title}</h3>
             <button
-              aria-label="Close panel"
+              type="button" aria-label="Close panel"
               onClick={onClose}
               className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
             >
@@ -113,7 +114,7 @@ export default function SlidePanel({ open, onClose, title, width = "md", managed
         {/* Close button when no title */}
         {!title && (
           <button
-            aria-label="Close panel"
+            type="button" aria-label="Close panel"
             onClick={onClose}
             className="absolute top-4 right-4 z-10 p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
           >

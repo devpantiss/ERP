@@ -1,3 +1,4 @@
+import PageHeading from "../../components/common/PageHeading";
 import { useEffect, useMemo, useState } from "react";
 import SlidePanel from "../../components/common/SlidePanel";
 import MentionInput from "../../components/common/MentionInput";
@@ -154,15 +155,12 @@ export default function AdminGrievancePortal() {
   return (
     <div className="space-y-6">
       {/* ─── Header ─── */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-400 mb-1">Support & Compliance</p>
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-            <MessageSquareWarning size={28} className="text-violet-400" />
-            Grievance Portal
-          </h1>
-          <p className="text-sm text-white/50 mt-1">Track employee grievances & raise concerns to Super Admin</p>
-        </div>
+      <PageHeading
+        eyebrow="Support & Compliance"
+        title="Grievance Portal"
+        icon={MessageSquareWarning}
+        description="Track employee grievances & raise concerns to Super Admin"
+      >
         {activeTab === "raise" && (
           <button
             onClick={() => setShowForm(true)}
@@ -171,7 +169,7 @@ export default function AdminGrievancePortal() {
             <Plus size={16} /> Raise to Super Admin
           </button>
         )}
-      </div>
+      </PageHeading>
 
       {/* ─── Tabs ─── */}
       <div className="flex gap-2 p-1 bg-white/[0.03] rounded-xl border border-white/[0.06] w-fit">

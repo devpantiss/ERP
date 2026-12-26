@@ -215,7 +215,7 @@ function roleLabel(employee) {
 }
 
 function employeeCenter(employee) {
-  return mockDb.centers.byId[employee.centerIds?.[0]]
+  return mockDb.centers.byId[employee?.centerIds?.[0]]
 }
 
 function attendanceRate(subjectType, subjectId) {
