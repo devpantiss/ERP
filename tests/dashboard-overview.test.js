@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { monthlyGoals } from "../src/features/employee-performance/goalProgress.js";
+import { mockDb } from "../src/mock-db/index.js";
 import { overviewRows, periodRange } from "../src/features/employee-performance/overview.js";
 
 const quarter = periodRange("2026-05-08", "Quarterly");
@@ -53,4 +55,36 @@ test("selected periods count past months fully and leave future achievements bla
   const rows = overviewRows("mobilizer", future, demo);
   assert.equal(rows[0].target, 360);
   assert.ok(rows.every(row => row.actual === null));
+});
+
+test("project head center selection isolates targets and completed visits", () => {
+  const employee = mockDb.employees.byId["EMP-0007"];
+  const projectId = employee.projectIds[0];
+  const centers = ["A", "B"].map(id => ({ id, projectId }));
+  const db = { ...mockDb, centers: { byId: { A: centers[0], B: centers[1] } } };
+  const targets = ["A", "B", null].map((centerId, i) => ({
+    empId: employee.id, month: "2026-05", projectId, centerId, t1Label: "Client Visits Completed", t1: i + 2,
+  }));
+  const operations = ["A", "B", "B"].map((centerId, id) => ({
+    id, projectId, centerId, employeeId: employee.id, kind: "visits", status: "COMPLETED", date: "2026-05-01",
+  }));
+  const report = center => monthlyGoals(db, employee, "2026-05", { today: "2026-05-08", targets, operations, center });
+  assert.equal(report().assigned.length, 3);
+  assert.deepEqual(report(centers[0]).assigned.map(row => [row.actual, row.target]), [[1, 2]]);
+  assert.deepEqual(report(centers[1]).assigned.map(row => [row.actual, row.target]), [[2, 3]]);
+});
+
+test("illustrative project volumes reconcile across centers for each period", () => {
+  for (const period of ["Monthly", "Quarterly", "Annual"]) {
+    const range = periodRange("2026-05-08", period);
+    const overall = overviewRows("project", range, demo);
+    const centers = Array.from({ length: 5 }, (_, index) =>
+      overviewRows("project", range, demo, undefined, { index, count: 5 }));
+    overall.forEach((metric, i) => {
+      if (metric.rate) return;
+      for (const key of ["actual", "target"]) {
+        assert.equal(centers.reduce((sum, rows) => sum + rows[i][key], 0), metric[key]);
+      }
+    });
+  }
 });

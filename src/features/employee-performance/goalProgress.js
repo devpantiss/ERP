@@ -27,9 +27,16 @@ export function performanceMonth(report, sample) {
 }
 
 export function monthlyGoals(db, employee, month, options, sample = demoPerformanceProfile(db, employee, employee.projectIds || [], options)) {
-  const projectIds = employee.projectIds || [];
+  const { center } = options;
+  const projectIds = center && !sample ? [center.projectId] : employee.projectIds || [];
+  let source = sample?.options || options;
+  if (center && !sample) {
+    const onlyCenter = !Object.values(db.centers.byId).some(item => item.projectId === center.projectId && item.id !== center.id);
+    const targets = (source.targets || []).filter(target => target.centerId ? target.centerId === center.id : onlyCenter);
+    source = { ...source, targets };
+  }
   const report = buildEmployeeMonthReport(sample?.db || db, sample?.employee || employee, month,
-    projectIds, sample?.options || options);
+    projectIds, source);
   const performance = performanceMonth(report, Boolean(sample));
   const { assigned } = performance;
   const current = month === options.today.slice(0, 7);

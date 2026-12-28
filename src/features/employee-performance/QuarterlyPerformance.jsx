@@ -1,25 +1,43 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { usePerformanceSummary } from "./useOverview";
-import { annualTier, bonusThreshold, levels, quarterlyScore, scoreOutcome, targetAchievement, targetWeight } from "./quarterlyScore";
+import { annualTier, bonusThreshold, levels, quarterlyScore, scoreOutcome, targetAchievement, targetWeight, tierProgress } from "./quarterlyScore";
 import TierEmblem from "./TierEmblem";
 import { percentage, truncate, QuarterlyBonus, ScoreSummary } from "./PerformanceCards";
 
+function ScoreArc({ radius, fraction, tone }) {
+  const path = `M ${110 - radius} 110 A ${radius} ${radius} 0 0 1 ${110 + radius} 110`;
+  return <g strokeWidth="9" strokeLinecap="round" fill="none">
+    <path d={path} stroke="var(--role-line)" />
+    {fraction > 0 && <path d={path} pathLength="100" stroke={tone} strokeDasharray={`${fraction * 100} 100`} />}
+    <circle cx={110 - radius} cy="110" r="6" stroke="var(--role-panel)" strokeWidth="2"
+      fill={tone} transform={`rotate(${fraction * 180} 110 110)`} />
+  </g>;
+}
+
 function AnnualRanking({ achievement, year }) {
-  const { level, next } = annualTier(achievement);
-  const gap = next && Math.ceil((next.minimum - achievement) * 10) / 10;
+  const progress = tierProgress(achievement);
+  const heading = <h3>Annual tier ranking · {year}</h3>;
+  if (!progress) return <section>{heading}<small>Awaiting annual targets and measurements</small></section>;
+  const { level, next, score, earned, required, remaining } = progress;
   return <section>
-    <h3>Annual tier ranking · {year}</h3>
-    {level ? <div className="tier-current">
-      <TierEmblem tier={level.name} />
-      <div className="tier-status">
-        <div><strong>{level.name}</strong><span>{percentage(achievement)}</span></div>
-        <div className="quarter-track" aria-hidden="true">
-          <span style={{ width: percentage(achievement) }} />
-        </div>
-        <small>{next ? `${gap} more ${gap === 1 ? "point" : "points"} to ${next.name}` : "Highest tier reached"}</small>
+    {heading}
+    <div className="tier-current">
+      <div className="tier-meter">
+        <svg viewBox="0 0 220 120" aria-hidden="true">
+          <ScoreArc radius={101} fraction={score / 100} tone="var(--gauge-mint)" />
+          <ScoreArc radius={83} fraction={earned / required} tone="var(--gauge-blue)" />
+        </svg>
+        <TierEmblem tier={level.name} />
+        <strong>{level.name}</strong>
       </div>
-    </div> : <small>Awaiting annual targets</small>}
+      <dl className="tier-scores">
+        <div><dt>Annual score</dt><dd><b>{score}</b> / 100</dd></div>
+        <div><dt>{next ? `To ${next.name}` : "To full score"}</dt><dd><b>{earned}</b> / {required} pts</dd></div>
+      </dl>
+      <small>{next ? <><b>{remaining} more {remaining === 1 ? "point" : "points"}</b> to reach {next.name} by 31 Dec {year}</>
+        : score === 100 ? "Highest tier reached · Perfect score" : "Diamond unlocked · Highest tier reached"}</small>
+    </div>
   </section>;
 }
 

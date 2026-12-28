@@ -8,7 +8,7 @@ import { useEmployeeTargetStore } from "./employeeTargetStore";
 import { completedTraining, monthlyGoals } from "./goalProgress.js";
 import { demoPerformanceProfile } from "./demoPerformance.js";
 
-export function useGoalReports(fallbackUserId, monthKeys, today) {
+export function useGoalReports(fallbackUserId, monthKeys, today, center) {
   const user = useAuthStore(state => state.currentUser) || mockDb.users.byId[fallbackUserId];
   const employee = mockDb.employees.byId[user.employeeId];
   const targets = useEmployeeTargetStore(state => state.targets);
@@ -37,8 +37,8 @@ export function useGoalReports(fallbackUserId, monthKeys, today) {
       const db = needsHours && training?.user === user && training.sessions
         ? { ...mockDb, trainingSessions: completedTraining(training.sessions, user.employeeId, month) } : mockDb;
       return monthlyGoals(db, employee, month, {
-        today, targets, invoices, operations: work?.records, operationsUnavailable: Boolean(work?.errors.length),
+        today, targets, invoices, center, operations: work?.records, operationsUnavailable: Boolean(work?.errors.length),
       }, sample);
     });
-  }, [employee, months, today, targets, invoices, needsHours, training, user]);
+  }, [employee, months, today, targets, invoices, needsHours, training, user, center]);
 }

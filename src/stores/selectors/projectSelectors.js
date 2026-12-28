@@ -282,6 +282,7 @@ export function selectAdminDashboardData(projectRecords = denormalize(mockDb.pro
       overallAttendance: attendance.length ? Math.round((present / attendance.length) * 100) : 0,
       attendanceTarget: 95,
     },
+    centers: projects.flatMap(project => project.centers),
     projectCards: projects.map((project) => ({
       project: project.name,
       center: project.centers[0]?.name || "Unassigned",
