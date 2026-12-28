@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annualTier, quarterlyScore, targetAchievement, scoreOutcome } from "../src/features/employee-performance/quarterlyScore.js";
+import { annualTier, tierProgress, quarterlyScore, targetAchievement, scoreOutcome } from "../src/features/employee-performance/quarterlyScore.js";
 
 function calculate(values, attendance = 100) {
   return quarterlyScore({
@@ -50,4 +50,18 @@ test("annual ranking is independent of quarterly achievement and personal attend
   assert.deepEqual(scoreOutcome(100, 0), { score: 70, bonus: 100 });
   assert.equal(annualTier(targetAchievement([])).level, null);
   assert.equal(scoreOutcome(79.9, 100).bonus, 0);
+});
+
+test("annual score tracks points within each tier without rounding up a promotion", () => {
+  assert.equal(tierProgress(null), null);
+  assert.equal(tierProgress(0).required, 75);
+  const gold = tierProgress(80.3);
+  assert.equal(gold.earned, 5.3);
+  assert.equal(gold.required, 10);
+  assert.equal(gold.remaining, 4.7);
+  assert.equal(tierProgress(84.999).remaining, 0.1);
+  assert.equal(tierProgress(85).earned, 0);
+  assert.equal(tierProgress(95).next, null);
+  assert.equal(tierProgress(100).remaining, 0);
+  assert.equal(tierProgress(100).earned, 5);
 });

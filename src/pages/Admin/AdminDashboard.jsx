@@ -16,6 +16,7 @@ import { mockDb } from "../../mock-db";
 
 const AdminDashboard = ({ level = "project" }) => {
   const isCenter = level === "center";
+  const [centerId, setCenterId] = useState("");
   const [alertProjectId, setAlertProjectId] = useState("");
   const session = useAuthStore((state) => state.currentUser);
   const currentUser = session || mockDb.users.byId[isCenter ? "USR-0007" : "USR-0002"];
@@ -28,6 +29,13 @@ const AdminDashboard = ({ level = "project" }) => {
     [employeeRecords, projectRecords, currentUser]
   );
 
+  const { centers } = dashboardData;
+  const index = centers.findIndex(item => item.id === centerId);
+  const center = !isCenter && index >= 0 ? { ...centers[index], index, count: centers.length } : undefined;
+  const centerProject = center && dashboardData.projects.find(project => project.id === center.projectId);
+  const overviewProjects = centerProject
+    ? [{ project: centerProject.name, center: center.name, status: centerProject.status }]
+    : dashboardData.projectCards;
   const alertProject = dashboardData.projects.find((project) => project.id === alertProjectId) || dashboardData.projects[0];
 
   useEffect(() => {
@@ -44,8 +52,15 @@ const AdminDashboard = ({ level = "project" }) => {
       />
       <QuarterlyPerformance role={level} fallbackUserId={isCenter ? "USR-0007" : "USR-0002"} />
       {isCenter && <OperationalAlerts level="center" compact />}
-      <PerformanceOverview role={level} fallbackUserId={isCenter ? "USR-0007" : "USR-0002"}>
-        <OverviewProjects projects={dashboardData.projectCards} />
+      <PerformanceOverview role={level} fallbackUserId={isCenter ? "USR-0007" : "USR-0002"}
+        center={center} centerControl={!isCenter && (
+          <select aria-label="Performance center" className="performance-center-select"
+            value={center?.id || ""} onChange={event => setCenterId(event.target.value)}>
+            <option value="">Overall</option>
+            {centers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        )}>
+        <OverviewProjects projects={overviewProjects} />
       </PerformanceOverview>
       {!isCenter && alertProject && <div className="my-6 space-y-4">
         {dashboardData.projects.length > 1 && <div className="lead-workspace"><label>Monitoring project <select aria-label="Monitoring project" value={alertProject.id} onChange={(event) => setAlertProjectId(event.target.value)}>{dashboardData.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div>}

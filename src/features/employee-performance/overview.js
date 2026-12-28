@@ -55,7 +55,15 @@ export const metrics = {
   ],
 };
 
-export function overviewRows(role, range, reports, project) {
+// Distribute only illustrative volumes. Rotate the remainder so monthly counts
+// sum to the same totals across centers, quarters and years.
+function sampleShare(value, month, center) {
+  if (!center) return value;
+  const position = (center.index + Number(month.slice(5))) % center.count;
+  return Math.floor(value / center.count) + Number(position < value % center.count);
+}
+
+export function overviewRows(role, range, reports, project, center) {
   const sample = reports.some(report => report.sample);
   const assigned = reports.flatMap((report, index) => report.assigned.map(row => ({
     ...row, elapsed: index < range.elapsed,
@@ -64,6 +72,9 @@ export function overviewRows(role, range, reports, project) {
     const matches = assigned.filter(row => row.label === (metric.source ?? metric.label) &&
       (!project || row.project === project));
     if (matches.length) {
+      if (sample && center && !matches.some(row => row.projectId === center.projectId)) {
+        return { ...metric, actual: null, target: null };
+      }
       const measured = matches.filter(row => row.elapsed && row.actual != null);
       const weight = row => row.attendanceCount ?? 1;
       const units = measured.reduce((sum, row) => sum + weight(row), 0);
@@ -85,10 +96,10 @@ export function overviewRows(role, range, reports, project) {
     const values = months.slice(0, elapsed).map(month => {
       const variation = (Number(month.slice(5)) + index) % 5 - 2;
       if (metric.rate) return (data?.[index]?.[0] ?? metric.rate) + variation * (metric.stars ? 0.1 : 1);
-      return Math.round(volume * (1 + variation * 0.06));
+      return sampleShare(Math.round(volume * (1 + variation * 0.06)), month, center);
     });
     const sum = values.reduce((a, b) => a + b, 0);
-    return { ...metric, target: metric.rate ? target : target * months.length, actual: !elapsed ? null : metric.rate ? sum / elapsed : sum };
+    return { ...metric, target: metric.rate ? target : months.reduce((total, month) => total + sampleShare(target, month, center), 0), actual: !elapsed ? null : metric.rate ? sum / elapsed : sum };
   });
   if (sample && role === "mobilizer") {
     const enrollment = rows[0];

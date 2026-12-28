@@ -53,17 +53,17 @@ function PerformanceCard({ metric, icon: Icon, onBankDetails }) {
     </>} />;
 }
 
-export default function PerformanceOverview({ role, fallbackUserId, project, onBankDetails, children }) {
+export default function PerformanceOverview({ role, fallbackUserId, project, onBankDetails, center, centerControl, children }) {
   const [period, setPeriod] = useState("Monthly");
   const [selections, setSelections] = useState({});
-  const overview = useOverview(role, fallbackUserId, period, project, selections[period]);
-  return <PerformanceOverviewView {...overview} role={role} period={period} setPeriod={setPeriod}
+  const overview = useOverview(role, fallbackUserId, period, project, selections[period], center);
+  return <PerformanceOverviewView {...overview} centerControl={centerControl} role={role} period={period} setPeriod={setPeriod}
     onSelect={month => setSelections({ ...selections, [period]: month })} onBankDetails={onBankDetails}>
     {children}
   </PerformanceOverviewView>;
 }
 
-export function PerformanceOverviewView({ role, range, rows, scope, sample, today, period, setPeriod, onSelect, onBankDetails, historyMonths = [], children }) {
+export function PerformanceOverviewView({ role, range, rows, scope, sample, today, period, setPeriod, onSelect, onBankDetails, centerControl, historyMonths = [], children }) {
   const starts = periodRange(today, "Annual").months.filter((_, index) => index % periods[period] === 0);
   if (period === "Monthly") {
     const previous = new Set([range.months[0], ...historyMonths]);
@@ -76,6 +76,7 @@ export function PerformanceOverviewView({ role, range, rows, scope, sample, toda
         <p aria-live="polite">{range.label} · Achievement / Target{scope && " · " + scope}{sample && " · Sample data"}</p>
       </div>
       <div className="performance-controls">
+        {centerControl}
         <div className="performance-period" role="group" aria-label="Performance period">
           {Object.keys(periods).map(name => <button type="button" key={name}
             aria-pressed={period === name} onClick={() => setPeriod(name)}>{name}</button>)}

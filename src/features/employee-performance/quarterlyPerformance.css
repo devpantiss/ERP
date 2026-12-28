@@ -16,7 +16,7 @@
   --metal: #b3c5db;
   --metal-deep: #546982;
 }
-.quarter-performance > header, .quarter-summary, .quarter-bonus, .tier-current, .quarter-performance button {
+.quarter-performance > header, .quarter-summary, .quarter-bonus, .quarter-performance button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -61,12 +61,19 @@
 .quarter-bonus strong { margin-inline-start: auto; font-size: 20px; letter-spacing: -.04em; }
 .bonus-coins { width: min(22%, 65px); flex-shrink: 0; filter: drop-shadow(0 3px 7px color-mix(in srgb, var(--metal) 20%, transparent)); }
 .quarter-achievement + .quarter-track span { background: linear-gradient(90deg, var(--reward-bronze), var(--reward-gold)); }
-.tier-current { min-height: 126px; gap: 14px; }
-.tier-status { flex: 1; min-width: 0; }
-.tier-status > div:first-child { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
-.tier-status strong { font-size: 22px; letter-spacing: -.03em; }
-.tier-status span { font-size: 16px; }
-.tier-status .quarter-track { margin: 12px 0 6px; }
+.tier-current { display: grid; gap: 8px; justify-items: center; font-variant-numeric: tabular-nums; }
+.tier-meter { width: min(100%, 208px); aspect-ratio: 220 / 120; position: relative; display: grid; justify-items: center; align-content: end; }
+.tier-meter > svg:first-child { position: absolute; inset: 0; width: 100%; }
+.tier-meter .tier-emblem { width: 66px; }
+.tier-meter strong { font-size: 17px; letter-spacing: -.025em; line-height: 1.15; }
+.tier-scores { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; }
+.tier-scores > div { display: grid; justify-items: center; gap: 1px; font-size: 12px; color: var(--role-muted); }
+.tier-scores dt { display: flex; align-items: center; gap: 6px; }
+.tier-scores dt::before { content: ""; border-radius: 50%; width: 8px; height: 8px; background: var(--gauge-mint); }
+.tier-scores > div + div dt::before { background: var(--gauge-blue); }
+.tier-scores b { color: var(--role-text); font-size: 17px; font-weight: 600; }
+.tier-current small { text-align: center; }
+.tier-current small b { color: var(--role-text); font-weight: 600; }
 .tier-emblem {
   --crest-ink: #151c32;
   width: min(36%, 118px);

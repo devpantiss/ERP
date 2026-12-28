@@ -35,6 +35,20 @@ export function annualTier(achievement) {
   };
 }
 
+export function tierProgress(achievement) {
+  const { level, next } = annualTier(achievement);
+  if (!level) return null;
+  // Keep displayed tenths below the next threshold until the tier is earned.
+  const score = Math.floor(achievement * 10);
+  const goal = next?.minimum ?? 100;
+  return {
+    level, next, score: score / 10,
+    earned: (score - level.minimum * 10) / 10,
+    required: goal - level.minimum,
+    remaining: (goal * 10 - score) / 10,
+  };
+}
+
 export function scoreOutcome(fulfillment, attendance) {
   const score = attendance == null || fulfillment == null ? null
     : normalize((fulfillment * targetWeight + attendance * (100 - targetWeight)) / 100);
