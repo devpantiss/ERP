@@ -56,7 +56,7 @@ const AdminDashboard = ({ level = "project" }) => {
         center={center} centerControl={!isCenter && (
           <select aria-label="Performance center" className="performance-center-select"
             value={center?.id || ""} onChange={event => setCenterId(event.target.value)}>
-            <option value="">Overall</option>
+            <option value="">Overall · All centers</option>
             {centers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         )}>
